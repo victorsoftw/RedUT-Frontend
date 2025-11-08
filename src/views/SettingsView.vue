@@ -1,0 +1,220 @@
+<!-- frontend/src/views/SettingsView.vue -->
+<template>
+  <div class="settings-view">
+    
+    <div class="settings-container">
+      
+      <!-- Header -->
+      <div class="settings-header">
+        <h1>Configuración</h1>
+        <p class="header-subtitle">Administra tu cuenta y preferencias</p>
+      </div>
+
+      <!-- Tabs Navigation -->
+      <div class="tabs-nav">
+        <button
+          v-for="tab in tabs"
+          :key="tab.id"
+          :class="['tab-btn', { active: activeTab === tab.id }]"
+          @click="activeTab = tab.id"
+        >
+          <span class="tab-icon">{{ tab.icon }}</span>
+          <span class="tab-label">{{ tab.label }}</span>
+        </button>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="tab-content">
+        
+        <!-- General Settings -->
+        <div v-show="activeTab === 'general'" class="tab-panel">
+          <GeneralSettings :settings="userSettings" @updated="handleSettingsUpdated" />
+        </div>
+
+        <!-- Privacy -->
+        <div v-show="activeTab === 'privacy'" class="tab-panel">
+          <PrivacySettings :settings="userSettings" @updated="handleSettingsUpdated" />
+        </div>
+
+        <!-- Security -->
+        <div v-show="activeTab === 'security'" class="tab-panel">
+          <SecuritySettings />
+        </div>
+
+        <!-- Notifications -->
+        <div v-show="activeTab === 'notifications'" class="tab-panel">
+          <NotificationsSettings :settings="userSettings" @updated="handleSettingsUpdated" />
+        </div>
+
+        <!-- Account -->
+        <div v-show="activeTab === 'account'" class="tab-panel">
+          <AccountSettings />
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { getSettings } from '../services/settings'
+import GeneralSettings from '../components/Settings/GeneralSettings.vue'
+import PrivacySettings from '../components/Settings/PrivacySettings.vue'
+import SecuritySettings from '../components/Settings/SecuritySettings.vue'
+import NotificationsSettings from '../components/Settings/NotificationsSettings.vue'
+import AccountSettings from '../components/Settings/AccountSettings.vue'
+
+const activeTab = ref('general')
+const userSettings = ref(null)
+
+const tabs = [
+  { id: 'general', label: 'General', icon: '⚙️' },
+  { id: 'privacy', label: 'Privacidad', icon: '🔒' },
+  { id: 'security', label: 'Seguridad', icon: '🛡️' },
+  { id: 'notifications', label: 'Notificaciones', icon: '🔔' },
+  { id: 'account', label: 'Cuenta', icon: '👤' }
+]
+
+onMounted(async () => {
+  await loadSettings()
+})
+
+const loadSettings = async () => {
+  try {
+    const response = await getSettings()
+    userSettings.value = response.data
+  } catch (error) {
+    console.error('Error al cargar configuración:', error)
+  }
+}
+
+const handleSettingsUpdated = (updatedSettings) => {
+  userSettings.value = { ...userSettings.value, ...updatedSettings }
+}
+</script>
+
+<style scoped>
+.settings-view {
+  background: #f0f2f5;
+  min-height: calc(100vh - 60px);
+  padding: 2rem 0;
+}
+
+.settings-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Header */
+.settings-header {
+  margin-bottom: 2rem;
+}
+
+.settings-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #050505;
+  margin: 0 0 0.5rem 0;
+}
+
+.header-subtitle {
+  font-size: 1rem;
+  color: #65676b;
+  margin: 0;
+}
+
+/* Tabs */
+.tabs-nav {
+  display: flex;
+  gap: 0.5rem;
+  background: white;
+  padding: 0.5rem;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  color: #65676b;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.tab-btn:hover {
+  background: #f0f2f5;
+  color: #050505;
+}
+
+.tab-btn.active {
+  background: #e7f3f1;
+  color: #00b49d;
+}
+
+.tab-icon {
+  font-size: 1.2rem;
+}
+
+.tab-label {
+  font-weight: 600;
+}
+
+/* Tab Content */
+.tab-content {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.tab-panel {
+  padding: 2rem;
+}
+
+/* Scrollbar para tabs en móvil */
+.tabs-nav::-webkit-scrollbar {
+  height: 4px;
+}
+
+.tabs-nav::-webkit-scrollbar-track {
+  background: #f0f2f5;
+}
+
+.tabs-nav::-webkit-scrollbar-thumb {
+  background: #ccd0d5;
+  border-radius: 2px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .settings-view {
+    padding: 1rem 0;
+  }
+
+  .settings-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .tab-btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .tab-panel {
+    padding: 1.5rem;
+  }
+}
+</style>

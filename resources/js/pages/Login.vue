@@ -87,7 +87,7 @@
       <div class="absolute inset-0 bg-gradient-to-r from-green-900/70 to-green-700/50 flex flex-col justify-center items-center text-white p-10">
         <h2 class="text-4xl font-bold mb-4">RedUT</h2>
         <p class="text-lg text-center max-w-md leading-relaxed">
-          La red social universitaria que conecta a estudiantes, profesores y egresados de la UTC.
+          La red social universitaria que conecta a estudiantes de la UT de la costa.
         </p>
         <ul class="mt-6 space-y-2 text-sm">
           <li>✅ Conecta con compañeros de tu carrera</li>

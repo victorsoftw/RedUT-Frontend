@@ -1,12 +1,12 @@
-// resources/js/main.js
+// frontend/src/main.js
 import { createApp } from 'vue'
-import App from 'App.vue'
-import router from '/router' // si tienes router
-// importa el CSS correcto según tu estructura:
-import './src/assets/main.css'
+import App from './App.vue'
+import router from './router'
+import './index.css'   // Tailwind / CSS base
+import './style.css'   // tus reglas personalizadas
 
 const app = createApp(App)
 
-if (router) app.use(router)
+app.use(router)
 
 app.mount('#app')
