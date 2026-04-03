@@ -1,0 +1,355 @@
+<!-- frontend/src/components/Sidebar/SuggestionsCard.vue -->
+<template>
+  <div class="suggestions-card">
+    <div class="card-header">
+      <h3 class="card-title">Sugerencias</h3>
+      <button @click="loadSuggestions" class="refresh-btn" :disabled="loading">
+        <svg viewBox="0 0 24 24" fill="currentColor" :class="{ 'spinning': loading }">
+          <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+        </svg>
+      </button>
+    </div>
+    
+    <p class="card-subtitle">Conecta con más estudiantes de tu carrera</p>
+
+    <!-- Loading state -->
+    <div v-if="loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Buscando estudiantes...</p>
+    </div>
+
+    <!-- Suggestions list -->
+    <div v-else-if="suggestions.length > 0" class="suggestions-list">
+      <router-link
+        v-for="user in suggestions"
+        :key="user.id"
+        :to="`/perfil/${user.username}`"
+        class="suggestion-item"
+      >
+        <img 
+          :src="user.foto || getDefaultAvatar(user.genero)" 
+          :alt="getUserName(user)"
+          class="suggestion-avatar"
+        />
+        <div class="suggestion-info">
+          <p class="suggestion-name">{{ getUserName(user) }}</p>
+          <p class="suggestion-connection">{{ user.connection }}</p>
+          <p class="suggestion-career">{{ user.carrera }}</p>
+        </div>
+        <button 
+          @click.prevent="handleFollow(user.id)" 
+          class="btn-follow"
+          :disabled="followingIds.has(user.id)"
+        >
+          {{ followingIds.has(user.id) ? 'Siguiendo' : 'Seguir' }}
+        </button>
+      </router-link>
+    </div>
+
+    <!-- Empty state -->
+    <div v-else class="empty-state">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+      </svg>
+      <p>No hay sugerencias disponibles</p>
+      <button @click="loadSuggestions" class="btn-secondary">
+        Buscar de nuevo
+      </button>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { getSuggestions, followUser } from '../../services/users' // ✅ IMPORTACIÓN CORRECTA
+
+const suggestions = ref([])
+const loading = ref(true)
+const followingIds = ref(new Set())
+
+const loadSuggestions = async () => {
+  loading.value = true
+  try {
+    const response = await getSuggestions(5)
+    
+    console.log('📥 Response COMPLETO:', response)
+    console.log('📥 response.suggestions:', response.suggestions)
+    console.log('📥 response.users:', response.users)
+    
+    // Extraer lista de usuarios
+    let usersList = []
+    if (response && response.suggestions) {
+      usersList = response.suggestions
+    } else if (response && response.users) {
+      usersList = response.users
+    } else if (Array.isArray(response)) {
+      usersList = response
+    }
+    
+    console.log('📋 usersList:', usersList)
+    console.log('📋 usersList.length:', usersList.length)
+    
+    // Limitar a 5
+    suggestions.value = usersList.slice(0, 5)
+    
+    console.log('✅ suggestions.value:', suggestions.value)
+    console.log('✅ Cantidad final:', suggestions.value.length)
+  } catch (error) {
+    console.error('❌ Error:', error)
+    suggestions.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleFollow = async (userId) => {
+  if (followingIds.value.has(userId)) return
+  
+  try {
+    await followUser(userId)
+    followingIds.value.add(userId)
+    console.log('✅ Usuario seguido:', userId)
+  } catch (error) {
+    console.error('❌ Error al seguir:', error)
+    alert('Error al seguir al usuario')
+  }
+}
+
+const getUserName = (user) => {
+  const nombre = user.nombre || ''
+  const apellidos = user.apellidos || ''
+  return `${nombre} ${apellidos}`.trim() || user.username
+}
+
+const getDefaultAvatar = (genero) => {
+  if (genero === 'masculino') return '/avatar-male.svg'
+  if (genero === 'femenino') return '/avatar-female.svg'
+  return '/avatar-default.svg'
+}
+
+onMounted(() => {
+  loadSuggestions()
+})
+</script>
+
+<style scoped>
+.suggestions-card {
+  background: white;
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #050505;
+  margin: 0;
+}
+
+.refresh-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f0f2f5;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.refresh-btn:hover:not(:disabled) {
+  background: #e4e6eb;
+}
+
+.refresh-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.refresh-btn svg {
+  width: 20px;
+  height: 20px;
+  color: #050505;
+}
+
+.refresh-btn svg.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.card-subtitle {
+  font-size: 0.85rem;
+  color: #65676b;
+  margin: 0 0 1rem 0;
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem;
+  gap: 1rem;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #f0f2f5;
+  border-top-color: #00b49d;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.loading-state p {
+  color: #65676b;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.suggestions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.2s;
+}
+
+.suggestion-item:hover {
+  background: #f0f2f5;
+}
+
+.suggestion-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f0f2f5;
+  flex-shrink: 0;
+}
+
+.suggestion-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.suggestion-name {
+  font-weight: 600;
+  color: #050505;
+  margin: 0 0 0.25rem 0;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.suggestion-connection {
+  color: #00b49d;
+  font-size: 0.8rem;
+  margin: 0 0 0.25rem 0;
+  font-weight: 600;
+}
+
+.suggestion-career {
+  color: #65676b;
+  font-size: 0.8rem;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-follow {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #00b49d;
+  color: white;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-follow:hover:not(:disabled) {
+  background: #009688;
+}
+
+.btn-follow:disabled {
+  background: #e4e6eb;
+  color: #65676b;
+  cursor: not-allowed;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.empty-state svg {
+  width: 64px;
+  height: 64px;
+  color: #65676b;
+  opacity: 0.5;
+  margin-bottom: 1rem;
+}
+
+.empty-state p {
+  color: #65676b;
+  margin: 0 0 1rem 0;
+}
+
+.btn-secondary {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #e4e6eb;
+  color: #050505;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-secondary:hover {
+  background: #d8dadf;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .suggestion-avatar {
+    width: 48px;
+    height: 48px;
+  }
+  
+  .btn-follow {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+  }
+}
+</style>

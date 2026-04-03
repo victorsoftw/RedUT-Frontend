@@ -1,4 +1,4 @@
-<!-- frontend/src/layouts/MainLayout.vue -->
+<!-- frontend/src/layouts/MainLayout.vue - CORREGIDO -->
 <template>
   <div class="main-layout">
     
@@ -31,11 +31,11 @@
             </svg>
             <span v-if="notificationsCount" class="badge">{{ notificationsCount }}</span>
           </button>
-
+          
           <!-- Menú de usuario -->
           <div class="user-menu" @click="toggleUserMenu">
-            <img :src="user?.foto || '/default-avatar.png'" alt="Usuario" class="user-avatar" />
-            <span class="user-name">{{ user?.nombre || 'Usuario' }}</span>
+            <img :src="userAvatar" alt="Usuario" class="user-avatar" />
+            <span class="user-name">{{ userName }}</span>
             <svg class="dropdown-icon" viewBox="0 0 24 24" fill="currentColor">
               <path d="M7 10l5 5 5-5z"/>
             </svg>
@@ -83,27 +83,19 @@
             <span class="sidebar-icon">👥</span>
             <span>Amigos</span>
           </RouterLink>
-          <RouterLink to="/grupos" class="sidebar-link">
-            <span class="sidebar-icon">🎓</span>
-            <span>Grupos</span>
-          </RouterLink>
           <RouterLink to="/mensajes" class="sidebar-link">
             <span class="sidebar-icon">💬</span>
             <span>Mensajes</span>
           </RouterLink>
+          <RouterLink to="/mercado" class="sidebar-link">
+            <span class="sidebar-icon">🛒</span>
+            <span>Marketplace</span>
+          </RouterLink>
           <RouterLink to="/eventos" class="sidebar-link">
             <span class="sidebar-icon">📅</span>
-            <span>Eventos</span>
+            <span>Noticias y Eventos</span>
           </RouterLink>
         </nav>
-
-        <!-- Info del usuario -->
-        <div class="sidebar-user-card">
-          <img :src="user?.foto || '/default-avatar.png'" alt="Tu foto" class="user-card-avatar" />
-          <h4>{{ user?.nombre }}</h4>
-          <p class="user-card-email">{{ user?.email }}</p>
-          <p class="user-card-career">{{ carreraName }}</p>
-        </div>
       </aside>
 
       <!-- Contenido principal -->
@@ -111,12 +103,9 @@
         <RouterView />
       </main>
 
-      <!-- Sidebar derecho (opcional) -->
+      <!-- Sidebar derecho -->
       <aside class="sidebar-right">
-        <div class="widget">
-          <h3>Sugerencias</h3>
-          <p>Conecta con más estudiantes de tu carrera</p>
-        </div>
+        <SuggestionsCard />
         
         <div class="widget">
           <h3>Próximos Eventos</h3>
@@ -133,12 +122,14 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { logout } from '../services/auth'
-import { CARRERAS_MAP } from '../services/auth'
+import SuggestionsCard from '../components/Sidebar/SuggestionsCard.vue'
 
 const router = useRouter()
 const user = ref(null)
 const showUserMenu = ref(false)
 const notificationsCount = ref(0)
+
+const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
 
 // Cargar datos del usuario
 onMounted(() => {
@@ -151,10 +142,36 @@ onMounted(() => {
 // Computed properties
 const isAdmin = computed(() => user.value?.rol_id === 1)
 
+const userName = computed(() => {
+  if (!user.value) return 'Usuario'
+  return user.value.nombre || 'Usuario'
+})
+
+const userAvatar = computed(() => {
+  if (!user.value?.foto) return '/avatar-default.svg'
+  return `${apiUrl}/storage/${user.value.foto}`
+})
+
 const carreraName = computed(() => {
   if (!user.value?.matricula) return ''
-  const prefijo = `al${user.value.matricula.substring(0, 2)}`
-  return CARRERAS_MAP[prefijo]?.nombre || ''
+  
+  // Extraer prefijo de matrícula (ej: al05 -> 05)
+  const prefijo = user.value.matricula.substring(0, 4).toLowerCase()
+  
+  // Mapeo de carreras según tu base de datos
+  const CARRERAS_MAP = {
+    'al01': 'Administración',
+    'al02': 'Agrobiotecnología',
+    'al03': 'Mercadotecnia',
+    'al04': 'Procesos Alimentarios',
+    'al05': 'Desarrollo de Software',
+    'al06': 'Acuicultura',
+    'al07': 'Turismo',
+    'al08': 'Gastronomía',
+    'al09': 'Contaduria',
+  }
+  
+  return CARRERAS_MAP[prefijo] || 'Sin carrera'
 })
 
 // Métodos
@@ -223,8 +240,8 @@ onUnmounted(() => {
 }
 
 .navbar-logo {
-  width: 40px;
-  height: 40px;
+  width: 60px;
+  height: 60px;
 }
 
 .navbar-title {
@@ -381,6 +398,7 @@ onUnmounted(() => {
   grid-template-columns: 280px 1fr 320px;
   gap: 1rem;
   padding: 1rem;
+  background: rgb(0, 180, 156);
 }
 
 /* === SIDEBAR LEFT === */

@@ -10,9 +10,10 @@
 
       <!-- Links de navegación -->
       <div class="nav-links">
-        <a href="#" @click.prevent="scrollToTop" class="nav-link">Inicio</a>
-        <a href="#acerca" class="nav-link">Acerca de</a>
-        <a href="#ayuda" class="nav-link">Ayuda</a>
+        <RouterLink to="/" class="nav-link">Inicio</RouterLink>
+        <RouterLink to="/acerca" class="nav-link">Acerca de</RouterLink>
+        <RouterLink to="/ayuda" class="nav-link">Ayuda</RouterLink>
+        <RouterLink to="/faq" class="nav-link">FAQ</RouterLink>
       </div>
 
       <!-- Botones de acción -->
@@ -25,11 +26,10 @@
 </template>
 
 <script setup>
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 
-const scrollToTop = () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' })
-}
+const router = useRouter()
+const goHome = () => router.push('/')
 </script>
 
 <style scoped>

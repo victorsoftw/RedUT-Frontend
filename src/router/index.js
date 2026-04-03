@@ -1,13 +1,36 @@
-// frontend/src/router/index.js
+// frontend/src/router/index.js - CON VALIDACIÓN ESTRICTA
 import { createRouter, createWebHistory } from 'vue-router'
+import api from '@/services/api'
+
+// Layouts
+import AuthLayout from '../layouts/AuthLayout.vue'
+import MainLayout from '../layouts/MainLayout.vue'
+import AdminLayout from '@/components/admin/AdminLayout.vue'
+
+// Auth Views
 import HomeView from '../views/HomeView.vue'
-import LoginView from '../views/LoginView.vue'
-import RegisterView from '../views/RegisterView.vue'
 import GoogleCallbackView from '../views/GoogleCallbackView.vue'
+import EmailVerifiedView from '../views/EmailVerifiedView.vue'
+
+// Main App Views (ESTUDIANTES)
 import DashboardView from '../views/DashboardView.vue'
 import ProfileView from '../views/ProfileView.vue'
+import SettingsView from '../views/SettingsView.vue'
+
+// Public Views
+import AcercaDe from '../views/AcercaDe.vue'
+import Ayuda from '../views/Ayuda.vue'
+import FAQ from '../views/FAQ.vue'
+import TerminosUso from '../views/TerminosUso.vue'
+import PoliticaPrivacidad from '../views/PoliticaPrivacidad.vue'
+import Cookies from '../views/Cookies.vue'
+import Contacto from '../views/Contacto.vue'
+import FriendsView from '@/views/FriendsView.vue'
 
 const routes = [
+  // ==========================================
+  // RUTAS PÚBLICAS
+  // ==========================================
   {
     path: '/',
     name: 'Home',
@@ -17,13 +40,13 @@ const routes = [
   {
     path: '/login',
     name: 'Login',
-    component: LoginView,
+    component: AuthLayout,
     meta: { requiresGuest: true }
   },
   {
     path: '/register',
     name: 'Register',
-    component: RegisterView,
+    component: AuthLayout,
     meta: { requiresGuest: true }
   },
   {
@@ -32,22 +55,184 @@ const routes = [
     component: GoogleCallbackView
   },
   {
+    path: '/email/verified',
+    name: 'EmailVerified',
+    component: EmailVerifiedView
+  },
+  {
+    path: '/acerca',
+    name: 'AcercaDe',
+    component: AcercaDe
+  },
+  {
+    path: '/ayuda',
+    name: 'Ayuda',
+    component: Ayuda
+  },
+  {
+    path: '/faq',
+    name: 'FAQ',
+    component: FAQ
+  },
+  {
+    path: '/terminos',
+    name: 'TerminosUso',
+    component: TerminosUso
+  },
+  {
+    path: '/privacidad',
+    name: 'PoliticaPrivacidad',
+    component: PoliticaPrivacidad
+  },
+  {
+    path: '/cookies',
+    name: 'Cookies',
+    component: Cookies
+  },
+  {
+    path: '/contacto',
+    name: 'Contacto',
+    component: Contacto
+  },
+
+  // ==========================================
+  // RUTAS DE ESTUDIANTES (SOLO rol_id = 3)
+  // ==========================================
+  {
     path: '/dashboard',
     name: 'Dashboard',
     component: DashboardView,
-    meta: { requiresAuth: true, layout: 'main' }
+    meta: { 
+      requiresAuth: true, 
+      layout: 'main',
+      roles: [3], // ✅ SOLO ESTUDIANTES
+      blockAdmin: true // ✅ BLOQUEAR ADMIN EXPLÍCITAMENTE
+    }
   },
   {
     path: '/perfil',
     name: 'Profile',
     component: ProfileView,
-    meta: { requiresAuth: true, layout: 'main' }
+    meta: { 
+      requiresAuth: true, 
+      layout: 'main',
+      roles: [3],
+      blockAdmin: true
+    }
   },
   {
-    path: '/perfil/:id',
+    path: '/perfil/:username',
     name: 'UserProfile',
     component: ProfileView,
-    meta: { requiresAuth: true, layout: 'main' }
+    meta: { 
+      requiresAuth: true, 
+      layout: 'main',
+      roles: [3],
+      blockAdmin: true
+    }
+  },
+  {
+    path: '/settings',
+    name: 'Settings',
+    component: SettingsView,
+    meta: { 
+      requiresAuth: true, 
+      layout: 'main',
+      roles: [3],
+      blockAdmin: true
+    }
+  },
+  {
+    path: '/grupos',
+    name: 'Grupos',
+    component: DashboardView,
+    meta: { 
+      requiresAuth: true, 
+      layout: 'main',
+      roles: [3],
+      blockAdmin: true
+    }
+  },
+  {
+  path: '/mensajes',
+  name: 'Messages',
+  component: () => import('@/views/MessagesView.vue'),
+  meta: { requiresAuth: true, requiresStudent: true }
+  },
+  {
+    path: '/eventos',
+    name: 'Eventos',
+    component: DashboardView,
+    meta: { 
+      requiresAuth: true, 
+      layout: 'main',
+      roles: [3],
+      blockAdmin: true
+    }
+  },
+    {
+    path: '/amigos',
+    name: 'Friends',
+    component: FriendsView,
+    meta: { requiresAuth: true }
+  },
+
+  // ==========================================
+  // RUTAS DE ADMINISTRACIÓN (SOLO rol_id = 1, 2)
+  // ==========================================
+  {
+    path: '/admin',
+    component: AdminLayout,
+    meta: { 
+      requiresAuth: true,
+      roles: [1, 2], // ✅ SOLO ADMIN/SUPERADMIN
+      blockStudent: true // ✅ BLOQUEAR ESTUDIANTES EXPLÍCITAMENTE
+    },
+    children: [
+      {
+        path: '',
+        redirect: '/admin/dashboard'
+      },
+      {
+        path: 'dashboard',
+        name: 'AdminDashboard',
+        component: () => import('@/views/admin/DashboardView.vue'),
+        meta: { 
+          requiresAuth: true,
+          roles: [1, 2],
+          blockStudent: true
+        }
+      },
+      {
+        path: 'users',
+        name: 'AdminUsers',
+        component: () => import('@/views/admin/UsersView.vue'),
+        meta: { 
+          requiresAuth: true,
+          roles: [1, 2],
+          blockStudent: true
+        }
+      },
+      {
+        path: 'users/:id/edit',
+        name: 'AdminUserEdit',
+        component: () => import('@/views/admin/UserEditView.vue'),
+        props: true,
+        meta: { 
+          requiresAuth: true,
+          roles: [1, 2],
+          blockStudent: true
+        }
+      },
+    ]
+  },
+
+  // ==========================================
+  // 404
+  // ==========================================
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/'
   }
 ]
 
@@ -56,20 +241,127 @@ const router = createRouter({
   routes
 })
 
-// Guard de navegación
-router.beforeEach((to, from, next) => {
+// ==========================================
+// GUARDS CON VALIDACIÓN ESTRICTA
+// ==========================================
+
+router.beforeEach(async (to, from, next) => {
   const token = localStorage.getItem('access_token')
-  const isAuthenticated = !!token
-  
-  if (to.meta.requiresAuth && !isAuthenticated) {
-    return next('/login')
+  const requiresAuth = to.meta.requiresAuth
+  const requiresGuest = to.meta.requiresGuest
+  const allowedRoles = to.meta.roles || []
+  const blockAdmin = to.meta.blockAdmin || false
+  const blockStudent = to.meta.blockStudent || false
+
+  console.log('═══════════════════════════════════')
+  console.log(`🧭 RUTA: ${to.path}`)
+  console.log(`🔐 Token: ${token ? 'SÍ' : 'NO'}`)
+  console.log('═══════════════════════════════════')
+
+  // ==========================================
+  // RUTAS QUE REQUIEREN AUTENTICACIÓN
+  // ==========================================
+  if (requiresAuth) {
+    if (!token) {
+      console.log('❌ NO HAY TOKEN')
+      return next({ name: 'Login', query: { redirect: to.fullPath } })
+    }
+
+    try {
+      const response = await api.get('/user')
+      const user = response.data
+
+      if (!user) {
+        console.log('❌ Usuario no encontrado')
+        localStorage.removeItem('access_token')
+        localStorage.removeItem('user')
+        return next({ name: 'Login' })
+      }
+
+      // Actualizar usuario en localStorage
+      localStorage.setItem('user', JSON.stringify(user))
+      
+      console.log(`✅ Usuario: ${user.nombre} (rol: ${user.rol_id})`)
+
+      // ==========================================
+      // VALIDACIÓN DE ROLES
+      // ==========================================
+      
+      // 🔴 BLOQUEO EXPLÍCITO: Admin intentando acceder a rutas de estudiante
+      if (blockAdmin && [1, 2].includes(user.rol_id)) {
+        console.log('🚫 ADMIN BLOQUEADO - Redirigiendo a /admin/dashboard')
+        return next({ name: 'AdminDashboard' })
+      }
+
+      // 🔴 BLOQUEO EXPLÍCITO: Estudiante intentando acceder a rutas de admin
+      if (blockStudent && user.rol_id === 3) {
+        console.log('🚫 ESTUDIANTE BLOQUEADO - Redirigiendo a /dashboard')
+        return next({ name: 'Dashboard' })
+      }
+
+      // ✅ VALIDACIÓN DE ROLES PERMITIDOS
+      if (allowedRoles.length > 0 && !allowedRoles.includes(user.rol_id)) {
+        console.log(`❌ Rol ${user.rol_id} no permitido`)
+        
+        if (user.rol_id === 3) {
+          return next({ name: 'Dashboard' })
+        } else if ([1, 2].includes(user.rol_id)) {
+          return next({ name: 'AdminDashboard' })
+        }
+        
+        return next({ name: 'Home' })
+      }
+
+      console.log('✅ ACCESO PERMITIDO')
+      next()
+
+    } catch (error) {
+      console.error('❌ ERROR:', error)
+      
+      if (error.response?.status === 401) {
+        localStorage.removeItem('access_token')
+        localStorage.removeItem('user')
+        return next({ name: 'Login' })
+      }
+      
+      next({ name: 'Login' })
+    }
   }
-  
-  if (to.meta.requiresGuest && isAuthenticated) {
-    return next('/dashboard')
+  // ==========================================
+  // RUTAS PARA INVITADOS
+  // ==========================================
+  else if (requiresGuest) {
+    if (token) {
+      try {
+        const response = await api.get('/user')
+        const user = response.data
+
+        if (user) {
+          if ([1, 2].includes(user.rol_id)) {
+            console.log('🔄 Admin → /admin/dashboard')
+            return next({ name: 'AdminDashboard' })
+          } else {
+            console.log('🔄 Estudiante → /dashboard')
+            return next({ name: 'Dashboard' })
+          }
+        }
+      } catch (error) {
+        localStorage.removeItem('access_token')
+        localStorage.removeItem('user')
+      }
+    }
+    next()
   }
-  
-  next()
+  // ==========================================
+  // RUTAS PÚBLICAS
+  // ==========================================
+  else {
+    next()
+  }
+})
+
+router.afterEach((to) => {
+  console.log(`✅ Navegación completada: ${to.path}`)
 })
 
 export default router

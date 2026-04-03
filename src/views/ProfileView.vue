@@ -1,55 +1,161 @@
-<!-- frontend/src/views/ProfileView.vue -->
+<!-- frontend/src/views/ProfileView.vue - HEADER FIXED -->
 <template>
   <div class="profile-view">
     
-    <!-- Cover Photo -->
-    <div class="profile-cover">
-      <div class="cover-gradient"></div>
+    <!-- Loading state -->
+    <div v-if="loading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Cargando perfil...</p>
     </div>
 
-    <!-- Profile Header -->
-    <div class="profile-header">
-      <div class="profile-header-content">
-        
-        <!-- Avatar -->
-        <div class="avatar-section">
-          <div class="avatar-container">
-            <img 
-              :src="userProfile?.foto || '/default-avatar.png'" 
-              alt="Foto de perfil" 
-              class="profile-avatar"
-            />
-            <button v-if="isOwnProfile" class="edit-avatar-btn" @click="showPhotoModal = true">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
-              </svg>
-            </button>
-          </div>
-          
-          <div class="user-main-info">
-            <h1 class="user-name">{{ userProfile?.nombre }} {{ userProfile?.apellidos || '' }}</h1>
-            <p class="user-username">@{{ userProfile?.username }}</p>
-            <p class="user-career">{{ carreraName }}</p>
-          </div>
-        </div>
+    <!-- Profile not found -->
+    <div v-else-if="profileNotFound" class="error-container">
+      <div class="error-icon">😕</div>
+      <h2>Perfil no encontrado</h2>
+      <p>El usuario que buscas no existe o ha sido eliminado.</p>
+      <button @click="$router.push('/inicio')" class="btn-primary">Volver al inicio</button>
+    </div>
 
-        <!-- Actions -->
-        <div class="profile-actions">
-          <button v-if="isOwnProfile" class="btn-primary" @click="isEditing = !isEditing">
-            {{ isEditing ? 'Cancelar' : 'Editar Perfil' }}
-          </button>
-          <button v-else class="btn-primary">
-            Agregar Amigo
-          </button>
-        </div>
-
+    <!-- Profile content -->
+    <template v-else>
+      <!-- Cover con gradiente fijo -->
+      <div class="profile-cover">
+        <div class="cover-gradient"></div>
       </div>
-    </div>
 
-    <!-- Profile Content -->
-    <div class="profile-content">
-      
-      <!-- Sidebar con información -->
+      <!-- Profile Header - REDISEÑADO -->
+      <div class="profile-header">
+        <div class="profile-header-content">
+          
+          <!-- Avatar a la izquierda -->
+          <div class="avatar-wrapper">
+            <div class="avatar-container">
+              <img 
+                :src="userAvatar" 
+                alt="Foto de perfil" 
+                class="profile-avatar"
+              />
+              <button v-if="isOwnProfile && !previewMode" class="edit-avatar-btn" @click="showPhotoMenu = !showPhotoMenu">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                </svg>
+              </button>
+              
+              <!-- Menú de opciones de foto -->
+              <div v-if="showPhotoMenu" class="photo-menu">
+                <button @click="handleChangePhoto" class="menu-item">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                  </svg>
+                  <span>Cambiar foto</span>
+                </button>
+                <button 
+                  v-if="userProfile?.foto && !isGooglePhoto" 
+                  @click="handleDeletePhoto" 
+                  class="menu-item delete"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                  </svg>
+                  <span>Eliminar foto</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Info central - TODO EN FONDO BLANCO -->
+          <div class="user-info-section">
+            <h1 class="user-name">{{ userName }}</h1>
+            <p class="user-username">@{{ userProfile?.username }}</p>
+            
+            <div class="user-academic-info">
+              <p class="user-career">{{ carreraName }}</p>
+              <p class="user-direccion">{{ direccionName }}</p>
+              <p class="user-universidad">{{ universidadName }}</p>
+            </div>
+          </div>
+
+          <!-- Actions a la derecha -->
+          <div class="profile-actions">
+            <!-- Vista previa para propietario -->
+            <div v-if="isOwnProfile" class="action-buttons">
+              <button 
+                v-if="!isEditing" 
+                class="btn-secondary" 
+                @click="togglePreviewMode"
+                :class="{ 'active': previewMode }"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                </svg>
+                {{ previewMode ? 'Volver a mi vista' : 'Ver como visitante' }}
+              </button>
+              <button class="btn-primary" @click="isEditing = !isEditing">
+                <svg viewBox="0 0 24 24" fill="currentColor" v-if="!isEditing">
+                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                </svg>
+                {{ isEditing ? 'Cancelar' : 'Editar Perfil' }}
+              </button>
+            </div>
+            
+            <!-- Botones para visitantes -->
+            <div v-else class="action-buttons">
+              <button 
+                class="btn-secondary" 
+                @click="handleMessage"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
+                </svg>
+                Mensaje
+              </button>
+              <button 
+                v-if="!isFollowing" 
+                class="btn-primary" 
+                @click="handleFollow"
+                :disabled="followLoading"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                </svg>
+                {{ followLoading ? 'Cargando...' : 'Seguir' }}
+              </button>
+              <button 
+                v-else 
+                class="btn-secondary" 
+                @click="handleUnfollow"
+                :disabled="followLoading"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>
+                </svg>
+                {{ followLoading ? 'Cargando...' : 'Siguiendo' }}
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Alerta de modo preview -->
+      <div v-if="previewMode" class="preview-alert">
+        <div class="preview-alert-content">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+          </svg>
+          <span>Estás viendo tu perfil como lo ven otros usuarios. Los campos con 🔒 están ocultos para visitantes.</span>
+          <button @click="togglePreviewMode" class="close-preview">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Profile Content -->
+      <div class="profile-content">
+        
+       <!-- Sidebar con información -->
       <aside class="profile-sidebar">
         
         <!-- Información personal -->
@@ -57,84 +163,149 @@
           <h3 class="card-title">Información</h3>
           
           <div class="info-items">
-            <div class="info-item" v-if="userProfile?.email">
+            
+            <!-- NOMBRE COMPLETO - NUEVO -->
+            <div class="info-item" v-if="shouldShowField('name') && userName !== 'Usuario'">
+              <span class="info-icon">👤</span>
+              <div class="info-content">
+                <p class="info-label">
+                  Nombre completo
+                  <span v-if="isOwnProfile && !showName && !previewMode" class="privacy-indicator">🔒</span>
+                </p>
+                <p class="info-value">{{ userName }}</p>
+              </div>
+            </div>
+
+            <!-- Email (con privacidad) -->
+            <div class="info-item" v-if="shouldShowField('email') && userProfile?.email">
               <span class="info-icon">📧</span>
-              <div>
-                <p class="info-label">Email</p>
+              <div class="info-content">
+                <p class="info-label">
+                  Email
+                  <span v-if="isOwnProfile && !showEmail && !previewMode" class="privacy-indicator">🔒</span>
+                </p>
                 <p class="info-value">{{ userProfile.email }}</p>
               </div>
             </div>
 
-            <div class="info-item" v-if="profileData?.telefono">
+            <!-- Matrícula (con privacidad NUEVA) -->
+            <div class="info-item" v-if="shouldShowField('matricula') && userProfile?.matricula">
+              <span class="info-icon">🎓</span>
+              <div class="info-content">
+                <p class="info-label">
+                  Matrícula
+                  <span v-if="isOwnProfile && !showMatricula && !previewMode" class="privacy-indicator">🔒</span>
+                </p>
+                <p class="info-value">{{ userProfile.matricula }}</p>
+              </div>
+            </div>
+
+            <!-- Teléfono (con privacidad) -->
+            <div class="info-item" v-if="profileData?.telefono && shouldShowField('phone')">
               <span class="info-icon">📱</span>
-              <div>
-                <p class="info-label">Teléfono</p>
+              <div class="info-content">
+                <p class="info-label">
+                  Teléfono
+                  <span v-if="isOwnProfile && !showPhone && !previewMode" class="privacy-indicator">🔒</span>
+                </p>
                 <p class="info-value">{{ profileData.telefono }}</p>
               </div>
             </div>
 
-            <div class="info-item" v-if="profileData?.birthday">
+            <!-- Cumpleaños (con privacidad) -->
+            <div class="info-item" v-if="profileData?.birthday && shouldShowField('birthday')">
               <span class="info-icon">🎂</span>
-              <div>
-                <p class="info-label">Cumpleaños</p>
+              <div class="info-content">
+                <p class="info-label">
+                  Cumpleaños
+                  <span v-if="isOwnProfile && !showBirthday && !previewMode" class="privacy-indicator">🔒</span>
+                </p>
                 <p class="info-value">{{ formatDate(profileData.birthday) }}</p>
               </div>
             </div>
 
-            <div class="info-item" v-if="profileData?.genero">
+            <!-- Género (con privacidad) -->
+            <div class="info-item" v-if="profileData?.genero && shouldShowField('genero')">
               <span class="info-icon">👤</span>
-              <div>
-                <p class="info-label">Género</p>
-                <p class="info-value">{{ profileData.genero }}</p>
+              <div class="info-content">
+                <p class="info-label">
+                  Género
+                  <span v-if="isOwnProfile && !showGenero && !previewMode" class="privacy-indicator">🔒</span>
+                </p>
+                <p class="info-value">{{ formatGenero(profileData.genero) }}</p>
               </div>
             </div>
 
-            <div class="info-item" v-if="profileData?.ubicacion">
+            <!-- Ubicación (con privacidad) -->
+            <div class="info-item" v-if="profileData?.ubicacion && shouldShowField('ubicacion')">
               <span class="info-icon">📍</span>
-              <div>
-                <p class="info-label">Ubicación</p>
+              <div class="info-content">
+                <p class="info-label">
+                  Ubicación
+                  <span v-if="isOwnProfile && !showUbicacion && !previewMode" class="privacy-indicator">🔒</span>
+                </p>
                 <p class="info-value">{{ profileData.ubicacion }}</p>
               </div>
             </div>
 
-            <div class="info-item" v-if="sentimentalStatus">
-              <span class="info-icon">❤️</span>
-              <div>
-                <p class="info-label">Estado sentimental</p>
-                <p class="info-value">{{ sentimentalStatus }}</p>
-              </div>
-            </div>
-
-            <div class="info-item" v-if="extracurricularActivity">
-              <span class="info-icon">🎯</span>
-              <div>
-                <p class="info-label">Actividad extracurricular</p>
-                <p class="info-value">{{ extracurricularActivity }}</p>
-              </div>
-            </div>
-
-            <div class="info-item" v-if="profileData?.website">
+            <!-- Website (con privacidad) -->
+            <div class="info-item" v-if="profileData?.website && shouldShowField('website')">
               <span class="info-icon">🌐</span>
-              <div>
-                <p class="info-label">Sitio web</p>
+              <div class="info-content">
+                <p class="info-label">
+                  Sitio web
+                  <span v-if="isOwnProfile && !showWebsite && !previewMode" class="privacy-indicator">🔒</span>
+                </p>
                 <a :href="profileData.website" target="_blank" class="info-link">
                   {{ profileData.website }}
                 </a>
               </div>
             </div>
+
+            <!-- Estado sentimental (con privacidad) -->
+            <div class="info-item" v-if="sentimentalStatus && shouldShowField('sentimental')">
+              <span class="info-icon">💝</span>
+              <div class="info-content">
+                <p class="info-label">
+                  Estado sentimental
+                  <span v-if="isOwnProfile && !showSentimental && !previewMode" class="privacy-indicator">🔒</span>
+                </p>
+                <p class="info-value">{{ sentimentalStatus.status }}</p>
+              </div>
+            </div>
+
+            <!-- Actividad extracurricular (con privacidad) -->
+            <div class="info-item" v-if="actividadExtracurricular && shouldShowField('actividad')">
+              <span class="info-icon">🎯</span>
+              <div class="info-content">
+                <p class="info-label">
+                  Actividad extracurricular
+                  <span v-if="isOwnProfile && !showActividad && !previewMode" class="privacy-indicator">🔒</span>
+                </p>
+                <p class="info-value">{{ actividadExtracurricular.nombre }}</p>
+              </div>
+            </div>
+
           </div>
 
-          <div v-if="profileData?.description" class="bio-section">
-            <h4>Acerca de mí</h4>
+          <!-- Biografía (con privacidad) -->
+          <div v-if="profileData?.description && shouldShowField('bio')" class="bio-section">
+            <h4>
+              Acerca de mí
+              <span v-if="isOwnProfile && !showBio && !previewMode" class="privacy-indicator">🔒</span>
+            </h4>
             <p class="bio-text">{{ profileData.description }}</p>
           </div>
         </div>
 
-        <!-- Hobbies -->
-        <div class="info-card">
+        <!-- Hobbies (con privacidad) -->
+        <div class="info-card" v-if="shouldShowField('hobbies')">
           <div class="card-header">
-            <h3 class="card-title">Hobbies</h3>
-            <button v-if="isOwnProfile" class="btn-icon" @click="showHobbiesModal = true">
+            <h3 class="card-title">
+              Hobbies
+              <span v-if="isOwnProfile && !showHobbies && !previewMode" class="privacy-indicator">🔒</span>
+            </h3>
+            <button v-if="isOwnProfile && !previewMode" class="btn-icon" @click="showHobbiesModal = true">
               <svg viewBox="0 0 24 24" fill="currentColor">
                 <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
               </svg>
@@ -151,69 +322,87 @@
           </div>
         </div>
 
-        <!-- Estadísticas -->
-        <div class="info-card">
+        <!-- Estadísticas CLICKEABLES -->
+        <div class="info-card stats-card">
           <h3 class="card-title">Estadísticas</h3>
-          <div class="stats-list">
-            <div class="stat-row">
-              <span>Publicaciones</span>
-              <span class="stat-value">0</span>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-icon">📝</span>
+              <div class="stat-content">
+                <p class="stat-value">{{ postsCount }}</p>
+                <p class="stat-label">Publicaciones</p>
+              </div>
             </div>
-            <div class="stat-row">
-              <span>Amigos</span>
-              <span class="stat-value">0</span>
+            <div class="stat-item clickeable" @click="openFollowersModal('followers')">
+              <span class="stat-icon">👥</span>
+              <div class="stat-content">
+                <p class="stat-value">{{ followersCount }}</p>
+                <p class="stat-label">Seguidores</p>
+              </div>
             </div>
-            <div class="stat-row">
-              <span>Grupos</span>
-              <span class="stat-value">0</span>
+            <div class="stat-item clickeable" @click="openFollowersModal('following')">
+              <span class="stat-icon">➕</span>
+              <div class="stat-content">
+                <p class="stat-value">{{ followingCount }}</p>
+                <p class="stat-label">Siguiendo</p>
+              </div>
             </div>
           </div>
         </div>
 
       </aside>
 
-      <!-- Contenido principal -->
-      <main class="profile-main">
-        
-        <!-- Formulario de edición -->
-        <div v-if="isEditing" class="edit-profile-section">
-          <EditProfileForm 
-            :profile="profileData"
-            @updated="handleProfileUpdated"
-            @cancel="isEditing = false"
-          />
-        </div>
-
-        <!-- Posts del usuario -->
-        <div v-else class="user-posts">
-          <h3 class="section-title">Publicaciones</h3>
+        <!-- Contenido principal -->
+        <main class="profile-main">
           
-          <div v-if="loadingPosts" class="loading-state">
-            <div class="spinner"></div>
-            <p>Cargando publicaciones...</p>
-          </div>
-
-          <div v-else-if="userPosts.length === 0" class="empty-state">
-            <div class="empty-icon">📝</div>
-            <h4>Sin publicaciones</h4>
-            <p>{{ isOwnProfile ? 'Comparte tu primera publicación' : 'Este usuario aún no ha publicado nada' }}</p>
-          </div>
-
-          <div v-else class="posts-list">
-            <PostCard 
-              v-for="post in userPosts" 
-              :key="post.id" 
-              :post="post"
-              @like="handleLike"
-              @comment="handleComment"
-              @share="handleShare"
+          <!-- Formulario de edición -->
+          <div v-if="isEditing" class="edit-profile-section">
+            <EditProfileForm 
+              :profile="editFormData"
+              @updated="handleProfileUpdated"
+              @cancel="isEditing = false"
             />
           </div>
-        </div>
 
-      </main>
+          <!-- Posts del usuario -->
+          <div v-else class="user-posts">
+            <h3 class="section-title">Publicaciones</h3>
+            
+            <!-- DEBUG: Mostrar info -->
+            <div v-if="postsError" class="error-debug">
+              <p><strong>Error al cargar posts:</strong></p>
+              <p>{{ postsError }}</p>
+            </div>
 
-    </div>
+            <!-- Loading posts -->
+            <div v-if="postsLoading" class="posts-loading">
+              <div class="spinner"></div>
+              <p>Cargando publicaciones...</p>
+            </div>
+
+            <!-- Lista de posts -->
+            <div v-else-if="userPosts.length > 0" class="posts-list">
+              <PostCard 
+                v-for="post in userPosts" 
+                :key="post.id" 
+                :post="post"
+                @updated="loadUserPosts"
+                @deleted="loadUserPosts"
+              />
+            </div>
+
+            <!-- Empty state -->
+            <div v-else class="empty-state">
+              <div class="empty-icon">📝</div>
+              <h4>{{ isOwnProfile ? 'Aún no has publicado nada' : 'Sin publicaciones' }}</h4>
+              <p>{{ isOwnProfile ? 'Comparte tu primera publicación en Inicio' : 'Este usuario aún no ha publicado nada' }}</p>
+            </div>
+          </div>
+
+        </main>
+
+      </div>
+    </template>
 
     <!-- Modales -->
     <PhotoUploadModal 
@@ -226,109 +415,364 @@
       v-if="showHobbiesModal"
       :userHobbies="userHobbies"
       @close="showHobbiesModal = false"
-      @updated="loadHobbies"
+      @updated="loadProfile"
+    />
+
+    <FollowersModal
+      v-if="showFollowersModal"
+      :userId="userProfile?.id"
+      :isOwnProfile="isOwnProfile"
+      :initialTab="followersModalTab"
+      @close="showFollowersModal = false"
     />
 
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { getMyProfile, getMyHobbies } from '../services/profile'
-import { CARRERAS_MAP } from '../services/auth'
-import PostCard from '../components/Feed/PostCard.vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { getMyProfile, getUserProfile, deleteProfilePhoto } from '../services/profile'
+import { followUser, unfollowUser } from '../services/users'
+import { getUserPosts } from '../services/posts'
 import EditProfileForm from '../components/Profile/EditProfileForm.vue'
 import PhotoUploadModal from '../components/Profile/PhotoUploadModal.vue'
 import HobbiesModal from '../components/Profile/HobbiesModal.vue'
+import FollowersModal from '../components/Profile/FollowersModal.vue'
+import PostCard from '../components/Feed/PostCard.vue'
 
 const route = useRoute()
-
 const userProfile = ref(null)
 const profileData = ref(null)
 const userHobbies = ref([])
-const userPosts = ref([])
+const sentimentalStatus = ref(null)
+const actividadExtracurricular = ref(null)
 const isEditing = ref(false)
-const loadingPosts = ref(false)
 const showPhotoModal = ref(false)
+const showPhotoMenu = ref(false)
 const showHobbiesModal = ref(false)
+const showFollowersModal = ref(false)
+const followersModalTab = ref('followers')
+const isFollowing = ref(false)
+const postsCount = ref(0)
+const followersCount = ref(0)
+const followingCount = ref(0)
+const previewMode = ref(false)
+const loading = ref(true)
+const profileNotFound = ref(false)
+const followLoading = ref(false)
+const userPosts = ref([])
+const postsLoading = ref(false)
+const postsError = ref(null) // DEBUG
 
 // Computed
 const isOwnProfile = computed(() => {
+  if (!route.params.username) return true
   const currentUser = JSON.parse(localStorage.getItem('user') || '{}')
-  return !route.params.id || currentUser.id === parseInt(route.params.id)
+  return route.params.username === currentUser.username
 })
 
-const carreraName = computed(() => {
-  if (!userProfile.value?.matricula) return ''
-  const prefijo = `al${userProfile.value.matricula.substring(0, 2)}`
-  return CARRERAS_MAP[prefijo]?.nombre || ''
+const isGooglePhoto = computed(() => {
+  return userProfile.value?.foto?.includes('googleusercontent.com') || 
+         userProfile.value?.foto?.includes('http')
 })
 
-const sentimentalStatus = computed(() => {
-  return profileData.value?.sentimental_status?.status || null
+const userName = computed(() => {
+  if (!userProfile.value) return ''
+  
+  // Si es tu perfil Y NO estás en preview, muestra tu nombre siempre
+  if (isOwnProfile.value && !previewMode.value) {
+    const nombre = userProfile.value.nombre || ''
+    const apellidos = userProfile.value.apellidos || ''
+    return `${nombre} ${apellidos}`.trim() || userProfile.value.username || 'Usuario'
+  }
+  
+  // Si estás en preview O es perfil ajeno, verifica privacidad
+  if (!shouldShowField('name')) {
+    // Si el nombre está oculto, retorna solo el username (sin @)
+    return userProfile.value.username || 'Usuario'
+  }
+  
+  // Si el nombre es público, muéstralo
+  const nombre = userProfile.value.nombre || ''
+  const apellidos = userProfile.value.apellidos || ''
+  return `${nombre} ${apellidos}`.trim() || userProfile.value.username || 'Usuario'
 })
 
-const extracurricularActivity = computed(() => {
-  return profileData.value?.actividad_extracurricular?.nombre || null
+const userAvatar = computed(() => {
+  if (userProfile.value?.foto) {
+    if (userProfile.value.foto.startsWith('http')) {
+      return userProfile.value.foto
+    }
+    const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
+    return `${apiUrl}/storage/${userProfile.value.foto}`
+  }
+
+  if (isOwnProfile.value) {
+    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    if (user.foto) {
+      if (user.foto.startsWith('http')) {
+        return user.foto
+      }
+      const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
+      return `${apiUrl}/storage/${user.foto}`
+    }
+  }
+
+  const genero = profileData.value?.genero?.toLowerCase() || 
+                 JSON.parse(localStorage.getItem('user') || '{}').genero?.toLowerCase()
+  
+  if (genero === 'masculino') return '/avatar-male.svg'
+  if (genero === 'femenino') return '/avatar-female.svg'
+  return '/avatar-default.svg'
+})
+
+const carreraName = computed(() => userProfile.value?.carrera || 'Sin carrera')
+const direccionName = computed(() => userProfile.value?.direccion || 'Sin dirección académica')
+const universidadName = computed(() => userProfile.value?.universidad || 'Sin universidad')
+
+// Privacidad computed
+const showEmail = computed(() => profileData.value?.show_email ?? true)
+const showName = computed(() => profileData.value?.show_name ?? true)
+const showMatricula = computed(() => profileData.value?.show_matricula ?? true)
+const showPhone = computed(() => profileData.value?.show_phone ?? false)
+const showBirthday = computed(() => profileData.value?.show_birthday ?? true)
+const showBio = computed(() => profileData.value?.show_bio ?? true)
+const showGenero = computed(() => profileData.value?.show_genero ?? true)
+const showUbicacion = computed(() => profileData.value?.show_ubicacion ?? true)
+const showWebsite = computed(() => profileData.value?.show_website ?? true)
+const showSentimental = computed(() => profileData.value?.show_sentimental ?? true)
+const showActividad = computed(() => profileData.value?.show_actividad ?? true)
+const showHobbies = computed(() => profileData.value?.show_hobbies ?? true)
+
+const shouldShowField = (field) => {
+  // Si es tu propio perfil Y NO estás en preview mode, muestra TODO
+  if (isOwnProfile.value && !previewMode.value) {
+    return true
+  }
+  
+  // Si es perfil de otro O estás en preview mode, verifica privacidad
+  const privacyMap = {
+    'name': showName.value,
+    'email': showEmail.value,
+    'matricula': showMatricula.value,
+    'phone': showPhone.value,
+    'birthday': showBirthday.value,
+    'bio': showBio.value,
+    'genero': showGenero.value,
+    'ubicacion': showUbicacion.value,
+    'website': showWebsite.value,
+    'sentimental': showSentimental.value,
+    'actividad': showActividad.value,
+    'hobbies': showHobbies.value,
+  }
+  
+  return privacyMap[field] ?? true
+}
+
+const editFormData = computed(() => {
+  return {
+    ...userProfile.value,
+    ...profileData.value
+  }
 })
 
 // Métodos
+const togglePreviewMode = () => {
+  previewMode.value = !previewMode.value
+  if (previewMode.value) {
+    isEditing.value = false
+  }
+}
+
+const openFollowersModal = (tab) => {
+  followersModalTab.value = tab
+  showFollowersModal.value = true
+}
+
+const handleMessage = () => {
+  alert('Función de mensajes próximamente')
+}
+
 const loadProfile = async () => {
+  loading.value = true
+  profileNotFound.value = false
+  
   try {
-    const response = await getMyProfile()
-    userProfile.value = response.data.user
-    profileData.value = response.data.profile
+    let response
+    
+    if (isOwnProfile.value) {
+      response = await getMyProfile()
+    } else {
+      try {
+        response = await getUserProfile(route.params.username)
+        isFollowing.value = response.relationship?.is_following || false
+      } catch (error) {
+        if (error.response?.status === 404) {
+          profileNotFound.value = true
+          loading.value = false
+          return
+        }
+        throw error
+      }
+    }
+    
+    userProfile.value = response.user
+    profileData.value = response.profile
+    userHobbies.value = response.hobbies || []
+    
+    followersCount.value = response.user?.followers_count || response.stats?.followers_count || 0
+    followingCount.value = response.user?.following_count || response.stats?.following_count || 0
+    postsCount.value = response.stats?.posts_count || 0
+    
+    if (response.sentimental_status) {
+      sentimentalStatus.value = {
+        id: response.sentimental_status.id,
+        status: response.sentimental_status.status
+      }
+    } else {
+      sentimentalStatus.value = null
+    }
+    
+    if (response.actividad_extracurricular) {
+      actividadExtracurricular.value = {
+        id: response.actividad_extracurricular.id,
+        nombre: response.actividad_extracurricular.nombre
+      }
+    } else {
+      actividadExtracurricular.value = null
+    }
+
+    // Cargar posts del usuario
+    await loadUserPosts()
+    
   } catch (error) {
     console.error('Error al cargar perfil:', error)
+    if (!profileNotFound.value) {
+      alert('Error al cargar el perfil')
+    }
+  } finally {
+    loading.value = false
   }
 }
 
-const loadHobbies = async () => {
+// EN ProfileView.vue, REEMPLAZA la función loadUserPosts con esta:
+
+const loadUserPosts = async () => {
+  if (!userProfile.value?.id) {
+    console.log('⚠️ No hay userProfile.id')
+    return
+  }
+  
+  postsLoading.value = true
+  postsError.value = null
+  
   try {
-    const response = await getMyHobbies()
-    userHobbies.value = response.data
+    console.log('🔄 Cargando posts del usuario:', userProfile.value.id)
+    const response = await getUserPosts(userProfile.value.id)
+    console.log('✅ Posts recibidos:', response)
+    
+    // ASEGURAR ESTRUCTURA CORRECTA
+    userPosts.value = (response.posts || []).map(post => ({
+      ...post,
+      // Asegurar que user siempre exista
+      user: post.user || {
+        id: userProfile.value.id,
+        nombre: userProfile.value.nombre,
+        username: userProfile.value.username,
+        foto: userProfile.value.foto,
+        carrera: userProfile.value.carrera
+      }
+    }))
+    
+    postsCount.value = response.total || userPosts.value.length
+    
+    console.log('✅ Posts procesados:', userPosts.value)
   } catch (error) {
-    console.error('Error al cargar hobbies:', error)
+    console.error('❌ Error al cargar posts:', error)
+    console.error('❌ Detalles:', error.response?.data)
+    postsError.value = error.response?.data?.message || error.message || 'Error desconocido'
+    userPosts.value = []
+  } finally {
+    postsLoading.value = false
   }
 }
 
-const loadPosts = async () => {
-  loadingPosts.value = true
-  // TODO: Implementar carga de posts del usuario
-  setTimeout(() => {
-    userPosts.value = []
-    loadingPosts.value = false
-  }, 500)
+const handleProfileUpdated = async () => {
+  await loadProfile()
+  isEditing.value = false
 }
 
-const handleProfileUpdated = (updatedProfile) => {
-  profileData.value = { ...profileData.value, ...updatedProfile }
-  isEditing.value = false
+const handleChangePhoto = () => {
+  showPhotoMenu.value = false
+  showPhotoModal.value = true
+}
+
+const handleDeletePhoto = async () => {
+  if (!confirm('¿Estás seguro de eliminar tu foto de perfil?')) return
+  
+  try {
+    await deleteProfilePhoto()
+    
+    if (userProfile.value) {
+      userProfile.value.foto = null
+      
+      const currentUser = JSON.parse(localStorage.getItem('user') || '{}')
+      currentUser.foto = null
+      localStorage.setItem('user', JSON.stringify(currentUser))
+    }
+    
+    showPhotoMenu.value = false
+    await loadProfile()
+    
+  } catch (error) {
+    console.error('Error al eliminar foto:', error)
+    alert('Error al eliminar la foto')
+  }
 }
 
 const handlePhotoUploaded = (photoUrl) => {
   if (userProfile.value) {
     userProfile.value.foto = photoUrl
     
-    // Actualizar en localStorage
     const currentUser = JSON.parse(localStorage.getItem('user') || '{}')
     currentUser.foto = photoUrl
     localStorage.setItem('user', JSON.stringify(currentUser))
   }
   showPhotoModal.value = false
+  loadProfile()
 }
 
-const handleLike = (postId) => {
-  console.log('Like post:', postId)
+const handleFollow = async () => {
+  if (!userProfile.value || followLoading.value) return
+  
+  followLoading.value = true
+  try {
+    await followUser(userProfile.value.id)
+    isFollowing.value = true
+    followersCount.value++
+  } catch (error) {
+    console.error('Error al seguir:', error)
+    alert('Error al seguir al usuario')
+  } finally {
+    followLoading.value = false
+  }
 }
 
-const handleComment = (postId) => {
-  console.log('Comment post:', postId)
-}
-
-const handleShare = (postId) => {
-  console.log('Share post:', postId)
+const handleUnfollow = async () => {
+  if (!userProfile.value || followLoading.value) return
+  
+  followLoading.value = true
+  try {
+    await unfollowUser(userProfile.value.id)
+    isFollowing.value = false
+    followersCount.value--
+  } catch (error) {
+    console.error('Error al dejar de seguir:', error)
+    alert('Error al dejar de seguir')
+  } finally {
+    followLoading.value = false
+  }
 }
 
 const formatDate = (date) => {
@@ -340,11 +784,41 @@ const formatDate = (date) => {
   })
 }
 
-// Lifecycle
+const formatGenero = (genero) => {
+  const generos = {
+    'masculino': 'Masculino',
+    'femenino': 'Femenino',
+    'otro': 'Otro',
+    'prefiero_no_decir': 'Prefiero no decir'
+  }
+  return generos[genero] || genero
+}
+
+const handleClickOutside = (event) => {
+  const photoMenu = document.querySelector('.photo-menu')
+  const editBtn = document.querySelector('.edit-avatar-btn')
+  
+  if (photoMenu && editBtn && !photoMenu.contains(event.target) && !editBtn.contains(event.target)) {
+    showPhotoMenu.value = false
+  }
+}
+
+// Watch para cambios de ruta
+watch(() => route.params.username, () => {
+  if (route.name === 'UserProfile' || route.name === 'Profile') {
+    previewMode.value = false
+    isEditing.value = false
+    loadProfile()
+  }
+}, { immediate: false })
+
 onMounted(() => {
   loadProfile()
-  loadHobbies()
-  loadPosts()
+  document.addEventListener('click', handleClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
 })
 </script>
 
@@ -354,9 +828,54 @@ onMounted(() => {
   min-height: 100vh;
 }
 
-/* === COVER === */
+/* Loading & Error States */
+.loading-container,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  padding: 2rem;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #f0f2f5;
+  border-top-color: #00b49d;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-container p {
+  margin-top: 1rem;
+  color: #65676b;
+  font-size: 1rem;
+}
+
+.error-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.error-container h2 {
+  color: #050505;
+  margin-bottom: 0.5rem;
+}
+
+.error-container p {
+  color: #65676b;
+  margin-bottom: 1.5rem;
+}
+
+/* Cover */
 .profile-cover {
-  height: 320px;
+  height: 280px;
   background: linear-gradient(135deg, #00b49d 0%, #006a55 100%);
   position: relative;
 }
@@ -366,31 +885,31 @@ onMounted(() => {
   bottom: 0;
   left: 0;
   right: 0;
-  height: 100px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.3), transparent);
+  height: 80px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.2), transparent);
 }
 
-/* === HEADER === */
+/* Header - COMPLETAMENTE REDISEÑADO */
 .profile-header {
   background: white;
   border-bottom: 1px solid #e4e6eb;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
 .profile-header-content {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 0 1rem;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
+  padding: 1.5rem;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1.5rem;
+  align-items: center;
 }
 
-.avatar-section {
+/* Avatar a la izquierda - SIN margin-top negativo */
+.avatar-wrapper {
   display: flex;
-  align-items: flex-end;
-  gap: 1rem;
-  margin-top: -60px;
+  align-items: center;
 }
 
 .avatar-container {
@@ -398,12 +917,13 @@ onMounted(() => {
 }
 
 .profile-avatar {
-  width: 168px;
-  height: 168px;
+  width: 140px;
+  height: 140px;
   border-radius: 50%;
   border: 4px solid white;
   object-fit: cover;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: white;
 }
 
 .edit-avatar-btn {
@@ -419,7 +939,8 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s;
+  transition: all 0.2s;
+  z-index: 20;
 }
 
 .edit-avatar-btn:hover {
@@ -432,60 +953,227 @@ onMounted(() => {
   color: #050505;
 }
 
-.user-main-info {
-  padding-bottom: 1rem;
+.photo-menu {
+  position: absolute;
+  bottom: -5px;
+  right: 50px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: 0.5rem 0;
+  z-index: 30;
+  min-width: 180px;
 }
 
-.user-name {
-  font-size: 2rem;
-  font-weight: 700;
+.menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 0.9rem;
   color: #050505;
-  margin: 0 0 0.25rem 0;
+  text-align: left;
 }
 
+.menu-item:hover {
+  background: #f0f2f5;
+}
+
+.menu-item.delete {
+  color: #c41e3a;
+}
+
+.menu-item svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Info central - TODO VISIBLE */
+.user-info-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Usuario nombre - CON TRUNCADO */
+.user-name {
+  font-size: 1.75rem; /* Más compacto */
+  font-weight: 700; /* Negrita */
+  color: #050505; /* Color oscuro */
+  margin: 0 0 0.25rem 0; /* Menor margen inferior */
+  word-wrap: break-word; /* Permitir quiebre de palabra */
+  line-height: 1.2; /* Mejorar legibilidad */
+  max-width: 100%; /* Ajustar al contenedor */
+  overflow: hidden; /* Ocultar overflow */
+  text-overflow: ellipsis; /* Agregar puntos suspensivos */
+  display: -webkit-box; /* Para truncado de múltiples líneas */
+  -webkit-line-clamp: 2; /* Máximo 2 líneas */
+  line-clamp: 2; /* Máximo 2 líneas */
+  -webkit-box-orient: vertical;
+}
+
+/* Username más compacto */
 .user-username {
-  font-size: 0.95rem;
-  color: #65676b;
-  margin: 0;
+  font-size: 1rem;
+  color: #00b49d;
+  font-weight: 600;
+  margin: 0 0 0.75rem 0;
+  word-wrap: break-word;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Info académica más compacta */
+.user-academic-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem; /* Reducir espacio entre líneas */
 }
 
 .user-career {
   font-size: 0.9rem;
   color: #00b49d;
   font-weight: 600;
-  margin: 0.25rem 0 0 0;
+  margin: 0;
+  line-height: 1.3;
 }
 
+.user-direccion,
+.user-universidad {
+  font-size: 0.85rem;
+  color: #65676b;
+  margin: 0;
+  line-height: 1.3;
+}
+
+/* Actions a la derecha */
 .profile-actions {
-  padding-bottom: 1rem;
+  display: flex;
+  align-items: center;
 }
 
-.btn-primary {
+.action-buttons {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.btn-primary, .btn-secondary {
   padding: 0.6rem 1.5rem;
-  background: #00b49d;
-  color: white;
   border: none;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
 }
 
-.btn-primary:hover {
+.btn-primary {
+  background: #00b49d;
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
   background: #009688;
 }
 
-/* === CONTENT === */
+.btn-primary:disabled {
+  background: #ccd0d5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: #e4e6eb;
+  color: #050505;
+}
+
+.btn-secondary:hover {
+  background: #d8dadf;
+}
+
+.btn-secondary.active {
+  background: #00b49d;
+  color: white;
+}
+
+.btn-primary svg,
+.btn-secondary svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Preview Alert */
+.preview-alert {
+  background: #fff3cd;
+  border-bottom: 2px solid #ffc107;
+  padding: 1rem 0;
+}
+
+.preview-alert-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: #856404;
+}
+
+.preview-alert-content svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.preview-alert-content span {
+  flex: 1;
+  font-size: 0.9rem;
+}
+
+.close-preview {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  color: #856404;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.close-preview:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.close-preview svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Content */
 .profile-content {
   max-width: 1100px;
   margin: 1rem auto;
-  padding: 0 1rem;
+  padding: 0 1.5rem;
   display: grid;
   grid-template-columns: 360px 1fr;
   gap: 1rem;
 }
 
-/* === SIDEBAR === */
 .profile-sidebar {
   display: flex;
   flex-direction: column;
@@ -551,10 +1239,22 @@ onMounted(() => {
   font-size: 1.25rem;
 }
 
+.info-content {
+  flex: 1;
+}
+
 .info-label {
   font-size: 0.8rem;
   color: #65676b;
   margin: 0 0 0.25rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.privacy-indicator {
+  font-size: 0.75rem;
+  color: #00b49d;
 }
 
 .info-value {
@@ -584,6 +1284,9 @@ onMounted(() => {
   font-size: 1rem;
   margin: 0 0 0.5rem 0;
   color: #050505;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .bio-text {
@@ -593,7 +1296,6 @@ onMounted(() => {
   margin: 0;
 }
 
-/* Hobbies */
 .hobbies-list {
   display: flex;
   flex-wrap: wrap;
@@ -615,25 +1317,61 @@ onMounted(() => {
   margin: 0;
 }
 
-/* Stats */
-.stats-list {
-  display: flex;
-  flex-direction: column;
+.stats-card {
+  background: #00b49d;
+  color: white;
+}
+
+.stats-card .card-title {
+  color: white;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.75rem;
 }
 
-.stat-row {
+.stat-item {
+  text-align: center;
+  padding: 0.75rem 0.5rem;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.stat-item.clickeable {
+  cursor: pointer;
+}
+
+.stat-item.clickeable:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.stat-icon {
+  font-size: 1.5rem;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.stat-content {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
 }
 
 .stat-value {
+  font-size: 1.5rem;
   font-weight: 700;
-  color: #00b49d;
+  color: white;
+  margin: 0 0 0.25rem 0;
 }
 
-/* === MAIN CONTENT === */
+.stat-label {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+}
+
 .profile-main {
   display: flex;
   flex-direction: column;
@@ -647,27 +1385,51 @@ onMounted(() => {
   margin: 0 0 1rem 0;
 }
 
-.loading-state,
+.user-posts {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* DEBUG */
+.error-debug {
+  background: #fee;
+  border: 1px solid #c41e3a;
+  border-radius: 8px;
+  padding: 1rem;
+  color: #c41e3a;
+  font-size: 0.85rem;
+}
+
+.error-debug p {
+  margin: 0.25rem 0;
+}
+
+.posts-loading {
+  background: white;
+  border-radius: 8px;
+  padding: 3rem;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.posts-loading p {
+  margin-top: 1rem;
+  color: #65676b;
+}
+
+.posts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .empty-state {
   background: white;
   border-radius: 8px;
   padding: 3rem;
   text-align: center;
-}
-
-.spinner {
-  border: 4px solid #f0f2f5;
-  border-top: 4px solid #00b49d;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  animation: spin 1s linear infinite;
-  margin: 0 auto 1rem;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .empty-icon {
@@ -684,27 +1446,32 @@ onMounted(() => {
   color: #65676b;
 }
 
-.posts-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-/* === RESPONSIVE === */
+/* Responsive */
 @media (max-width: 968px) {
   .profile-content {
     grid-template-columns: 1fr;
   }
 
   .profile-header-content {
-    flex-direction: column;
-    align-items: center;
+    grid-template-columns: 1fr;
+    gap: 1rem;
     text-align: center;
   }
 
-  .avatar-section {
-    flex-direction: column;
+  .avatar-wrapper {
+    justify-content: center;
+  }
+
+  .user-info-section {
+    text-align: center;
+  }
+
+  .user-academic-info {
     align-items: center;
+  }
+  
+  .profile-actions {
+    justify-content: center;
   }
 }
 
@@ -720,6 +1487,29 @@ onMounted(() => {
 
   .user-name {
     font-size: 1.5rem;
+  }
+  
+  .user-username {
+    font-size: 0.9rem;
+  }
+  
+  .profile-content {
+    padding: 0 1rem;
+  }
+  
+  .preview-alert-content {
+    padding: 0 1rem;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .action-buttons {
+    width: 100%;
+    flex-direction: column;
+  }
+  
+  .action-buttons button {
+    width: 100%;
   }
 }
 </style>

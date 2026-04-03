@@ -6,45 +6,225 @@
 
     <form @submit.prevent="handleSubmit" class="settings-form">
       
-      <!-- Cuenta privada -->
-      <div class="setting-item">
-        <div class="setting-info">
-          <h3 class="setting-label">Cuenta privada</h3>
-          <p class="setting-description">Solo tus amigos pueden ver tus publicaciones y perfil</p>
+      <!-- SECCIÓN: VISIBILIDAD DEL PERFIL -->
+      <div class="settings-section">
+        <h3 class="section-subtitle">Visibilidad del perfil</h3>
+        <p class="section-note">Controla qué información es visible en tu perfil público</p>
+
+        <!-- Nombre completo - CORRECTO -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Mostrar nombre completo</h4>
+            <p class="setting-description">Tu nombre y apellidos serán visibles en tu perfil. Tu @username siempre es visible y no se puede ocultar.</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.show_name" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
         </div>
-        <div class="setting-control">
-          <label class="toggle-switch">
-            <input type="checkbox" v-model="formData.private_account" />
-            <span class="toggle-slider"></span>
-          </label>
+
+        <!-- Email -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Mostrar email institucional</h4>
+            <p class="setting-description">Tu correo @utdelacosta.edu.mx será visible en tu perfil</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.show_email" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Matrícula - NUEVO -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Mostrar matrícula</h4>
+            <p class="setting-description">Tu número de matrícula será visible en tu perfil (no se puede editar, es generada automáticamente)</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.show_matricula" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Teléfono -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Mostrar teléfono</h4>
+            <p class="setting-description">Tu número de teléfono será visible si lo agregaste</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.show_phone" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Cumpleaños -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Mostrar cumpleaños</h4>
+            <p class="setting-description">Tu fecha de nacimiento será visible en tu perfil</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.show_birthday" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Biografía -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Mostrar biografía</h4>
+            <p class="setting-description">Tu descripción "Acerca de mí" será visible</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.show_bio" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Género -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Mostrar género</h4>
+            <p class="setting-description">Tu género será visible en tu perfil</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.show_genero" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Ubicación -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Mostrar ubicación</h4>
+            <p class="setting-description">Tu ciudad o estado será visible</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.show_ubicacion" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Sitio web -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Mostrar sitio web</h4>
+            <p class="setting-description">Tu enlace personal será visible</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.show_website" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Estado sentimental -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Mostrar estado sentimental</h4>
+            <p class="setting-description">Tu estado sentimental será visible</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.show_sentimental" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Actividad extracurricular -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Mostrar actividad extracurricular</h4>
+            <p class="setting-description">Tu actividad extracurricular será visible</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.show_actividad" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Hobbies -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Mostrar hobbies</h4>
+            <p class="setting-description">Tus hobbies serán visibles en tu perfil</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.show_hobbies" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
         </div>
       </div>
 
-      <!-- Solicitudes de amistad -->
-      <div class="setting-item">
-        <div class="setting-info">
-          <h3 class="setting-label">Permitir solicitudes de amistad</h3>
-          <p class="setting-description">Permite que otros usuarios te envíen solicitudes de amistad</p>
-        </div>
-        <div class="setting-control">
-          <label class="toggle-switch">
-            <input type="checkbox" v-model="formData.allow_friend_requests" />
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-      </div>
+      <!-- SECCIÓN: CONFIGURACIÓN DE CUENTA -->
+      <div class="settings-section">
+        <h3 class="section-subtitle">Configuración de cuenta</h3>
+        <p class="section-note">Opciones generales de privacidad</p>
 
-      <!-- Etiquetado -->
-      <div class="setting-item">
-        <div class="setting-info">
-          <h3 class="setting-label">Permitir etiquetado</h3>
-          <p class="setting-description">Permite que otros usuarios te etiqueten en publicaciones</p>
+        <!-- Cuenta privada -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Cuenta privada</h4>
+            <p class="setting-description">Solo tus amigos pueden ver tus publicaciones y perfil</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.private_account" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
         </div>
-        <div class="setting-control">
-          <label class="toggle-switch">
-            <input type="checkbox" v-model="formData.allow_tagging" />
-            <span class="toggle-slider"></span>
-          </label>
+
+        <!-- Solicitudes de amistad -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Permitir solicitudes de amistad</h4>
+            <p class="setting-description">Permite que otros usuarios te envíen solicitudes de amistad</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.allow_friend_requests" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Etiquetado -->
+        <div class="setting-item">
+          <div class="setting-info">
+            <h4 class="setting-label">Permitir etiquetado</h4>
+            <p class="setting-description">Permite que otros usuarios te etiqueten en publicaciones</p>
+          </div>
+          <div class="setting-control">
+            <label class="toggle-switch">
+              <input type="checkbox" v-model="formData.allow_tagging" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
         </div>
       </div>
 
@@ -64,11 +244,11 @@
 </template>
 
 <script setup>
-import { ref, watch, defineProps, defineEmits } from 'vue'
-import { updateSettings } from '../../services/settings'
+import { ref, watch } from 'vue'
+import { updateProfile } from '../../services/profile'
 
 const props = defineProps({
-  settings: {
+  profile: {
     type: Object,
     default: () => ({})
   }
@@ -77,6 +257,20 @@ const props = defineProps({
 const emit = defineEmits(['updated'])
 
 const formData = ref({
+  // Visibilidad del perfil
+  show_name: true,
+  show_email: true,
+  show_matricula: true, // NUEVO
+  show_phone: false,
+  show_birthday: true,
+  show_bio: true,
+  show_genero: true,
+  show_ubicacion: true,
+  show_website: true,
+  show_sentimental: true,
+  show_actividad: true,
+  show_hobbies: true,
+  // Configuración de cuenta
   private_account: false,
   allow_friend_requests: true,
   allow_tagging: true
@@ -86,9 +280,29 @@ const loading = ref(false)
 const error = ref(null)
 const success = ref(null)
 
-watch(() => props.settings, (newSettings) => {
-  if (newSettings) {
-    formData.value = { ...formData.value, ...newSettings }
+// Cargar datos cuando cambia el profile
+watch(() => props.profile, (newProfile) => {
+  if (newProfile) {
+    formData.value = { 
+      ...formData.value, 
+      ...newProfile,
+      // Asegurar valores booleanos
+      show_name: newProfile.show_name ?? true,
+      show_email: newProfile.show_email ?? true,
+      show_matricula: newProfile.show_matricula ?? true, // NUEVO
+      show_phone: newProfile.show_phone ?? false,
+      show_birthday: newProfile.show_birthday ?? true,
+      show_bio: newProfile.show_bio ?? true,
+      show_genero: newProfile.show_genero ?? true,
+      show_ubicacion: newProfile.show_ubicacion ?? true,
+      show_website: newProfile.show_website ?? true,
+      show_sentimental: newProfile.show_sentimental ?? true,
+      show_actividad: newProfile.show_actividad ?? true,
+      show_hobbies: newProfile.show_hobbies ?? true,
+      private_account: newProfile.private_account ?? false,
+      allow_friend_requests: newProfile.allow_friend_requests ?? true,
+      allow_tagging: newProfile.allow_tagging ?? true
+    }
   }
 }, { immediate: true })
 
@@ -98,9 +312,10 @@ const handleSubmit = async () => {
   loading.value = true
 
   try {
-    const response = await updateSettings(formData.value)
-    success.value = 'Configuración de privacidad actualizada'
-    emit('updated', response.data)
+    await updateProfile(formData.value)
+    
+    success.value = 'Configuración de privacidad actualizada correctamente'
+    emit('updated')
 
     setTimeout(() => {
       success.value = null
@@ -115,9 +330,8 @@ const handleSubmit = async () => {
 </script>
 
 <style scoped>
-/* Reutilizar estilos de GeneralSettings */
 .privacy-settings {
-  max-width: 700px;
+  max-width: 800px;
 }
 
 .section-title {
@@ -136,17 +350,41 @@ const handleSubmit = async () => {
 .settings-form {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 2rem;
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.section-subtitle {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #050505;
+  margin: 0;
+}
+
+.section-note {
+  font-size: 0.85rem;
+  color: #65676b;
+  margin: 0 0 0.5rem 0;
 }
 
 .setting-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem;
+  padding: 1.25rem;
   background: #f8f9fa;
   border-radius: 8px;
   gap: 2rem;
+  transition: background 0.2s;
+}
+
+.setting-item:hover {
+  background: #f0f2f5;
 }
 
 .setting-info {
@@ -154,7 +392,7 @@ const handleSubmit = async () => {
 }
 
 .setting-label {
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: #050505;
   margin: 0 0 0.25rem 0;
@@ -207,6 +445,7 @@ const handleSubmit = async () => {
   background-color: white;
   transition: 0.3s;
   border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .toggle-switch input:checked + .toggle-slider {
@@ -217,11 +456,16 @@ const handleSubmit = async () => {
   transform: translateX(24px);
 }
 
+.toggle-switch input:focus + .toggle-slider {
+  box-shadow: 0 0 0 3px rgba(0, 180, 157, 0.2);
+}
+
 .error-msg,
 .success-msg {
   padding: 0.75rem 1rem;
   border-radius: 8px;
   font-size: 0.9rem;
+  font-weight: 500;
 }
 
 .error-msg {
@@ -239,7 +483,7 @@ const handleSubmit = async () => {
 .form-actions {
   display: flex;
   justify-content: flex-end;
-  padding-top: 1rem;
+  padding-top: 1.5rem;
   border-top: 1px solid #e4e6eb;
 }
 
@@ -257,23 +501,39 @@ const handleSubmit = async () => {
 
 .btn-primary:hover:not(:disabled) {
   background: #009688;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 180, 157, 0.2);
 }
 
 .btn-primary:disabled {
   background: #ccd0d5;
   cursor: not-allowed;
+  transform: none;
 }
 
 @media (max-width: 640px) {
+  .privacy-settings {
+    max-width: 100%;
+  }
+
   .setting-item {
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
+    padding: 1rem;
   }
 
   .setting-control {
     width: 100%;
     justify-content: flex-end;
+  }
+
+  .form-actions {
+    justify-content: stretch;
+  }
+
+  .btn-primary {
+    width: 100%;
   }
 }
 </style>

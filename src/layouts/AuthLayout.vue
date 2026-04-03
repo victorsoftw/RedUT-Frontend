@@ -13,7 +13,30 @@
         </div>
         
         <div class="form-wrapper">
-          <slot name="form" />
+          <!-- Toggle entre Registro y Login -->
+          <transition name="fade" mode="out-in">
+            
+            <!-- REGISTRO -->
+            <div v-if="showRegister" key="register">
+              <h2 class="form-title">Crear Cuenta Nueva</h2>
+              <RegisterForm />
+              <p class="toggle-text">
+                ¿Ya tienes cuenta? 
+                <a @click.prevent="showRegister = false">Inicia sesión</a>
+              </p>
+            </div>
+
+            <!-- LOGIN -->
+            <div v-else key="login">
+              <h2 class="form-title">Iniciar Sesión</h2>
+              <LoginForm />
+              <p class="toggle-text">
+                ¿No tienes cuenta? 
+                <a @click.prevent="showRegister = true">Crear Cuenta Nueva</a>
+              </p>
+            </div>
+
+          </transition>
         </div>
       </div>
 
@@ -32,28 +55,41 @@
           <ul class="features-list">
             <li>
               <span class="check-icon">✓</span>
-              Conectar con estudiantes de tu carrera
+              Conoce a otras personas 
             </li>
             <li>
               <span class="check-icon">✓</span>
-              Participar en grupos
+              Colabora en proyectos
             </li>
             <li>
               <span class="check-icon">✓</span>
-              Compartir recursos académicos
+              Mantente al día con eventos y anuncios
             </li>
             <li>
               <span class="check-icon">✓</span>
-              Eventos universitarios
+              participa en discusiones
             </li>
           </ul>
 
           <div class="cta-actions">
-            <slot name="actions" />
+            <button 
+              class="cta-btn"
+              :class="{ active: showRegister }"
+              @click="showRegister = true"
+            >
+              Registrarse
+            </button>
+            <button 
+              class="cta-btn"
+              :class="{ active: !showRegister }"
+              @click="showRegister = false"
+            >
+              Iniciar Sesión
+            </button>
           </div>
 
           <p class="initiative-text">
-            Una iniciativa de la Universidad Tecnológica de la Costa - DITI
+            Una iniciativa de DITI - Universidad Tecnológica de la Costa
           </p>
         </div>
       </div>
@@ -63,7 +99,15 @@
 </template>
 
 <script setup>
-import { RouterLink } from 'vue-router'
+import { ref } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import RegisterForm from '../components/Auth/RegisterForm.vue'
+import LoginForm from '../components/Auth/LoginForm.vue'
+
+const route = useRoute()
+
+// Determinar qué mostrar según la ruta
+const showRegister = ref(route.path === '/register')
 </script>
 
 <style scoped>
@@ -117,6 +161,36 @@ import { RouterLink } from 'vue-router'
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+/* Título del formulario */
+.form-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #dff6ee;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+/* Link de toggle */
+.toggle-text {
+  text-align: center;
+  margin-top: 1.5rem;
+  color: #b8e6d5;
+  font-size: 0.95rem;
+}
+
+.toggle-text a {
+  color: #00b49d;
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.toggle-text a:hover {
+  color: #00d4b8;
+  text-decoration: underline;
 }
 
 /* === SECCIÓN DERECHA (INFO) === */
@@ -190,6 +264,32 @@ import { RouterLink } from 'vue-router'
   padding: 1.5rem 0;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  gap: 1rem;
+}
+
+.cta-btn {
+  flex: 1;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 0.95rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+}
+
+.cta-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: white;
+}
+
+.cta-btn.active {
+  background: #00b49d;
+  border-color: #00b49d;
+  color: white;
 }
 
 .initiative-text {
@@ -197,6 +297,17 @@ import { RouterLink } from 'vue-router'
   color: #00b49d;
   font-size: 0.9rem;
   margin-top: 1.5rem;
+}
+
+/* Animación de fade */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 
 /* === RESPONSIVE === */
@@ -217,6 +328,10 @@ import { RouterLink } from 'vue-router'
 
   .info-title {
     font-size: 1.5rem;
+  }
+
+  .form-title {
+    font-size: 1.75rem;
   }
 }
 </style>

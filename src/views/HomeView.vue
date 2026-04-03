@@ -42,14 +42,14 @@
             <div class="welcome-content">
               <h1 class="main-title">Bienvenido a RedUT</h1>
               <p class="subtitle">
-                La red social universitaria que conecta a estudiantes de UT de la Costa
+              Una propuesta de plataforma digital para conectar y mejorar la comunidad universitaria de la Universidad Tecnologica de la Costa
               </p>
               
               <!-- Estadísticas visuales -->
               <div class="stats-grid">
                 <div class="stat-item">
                   <div class="stat-icon">👥</div>
-                  <div class="stat-number">800+</div>
+                  <div class="stat-number">1000+</div>
                   <div class="stat-label">Estudiantes</div>
                 </div>
                 <div class="stat-item">
@@ -74,7 +74,6 @@
               </div>
             </div>
           </div>
-
         </div>
 
         <!-- COLUMNA DERECHA: Información y botones de navegación -->
@@ -87,7 +86,7 @@
             <h3 class="card-title">¡Bienvenido a RedUT!</h3>
             
             <p class="card-description">
-              RedUT es una propuesta de red social universitaria que conecta a estudiantes, 
+              RedUT es una propuesta de red social universitaria que conecta a estudiantes 
               de la UT de la Costa. Comparte experiencias, colabora en proyectos y mantente 
               conectado con tu comunidad universitaria.
             </p>
@@ -96,32 +95,38 @@
               <div class="feature-item">
                 <div class="feature-icon">👥</div>
                 <div class="feature-text">
-                  <strong>Conectar</strong> con estudiantes de tu carrera y cuatrimestre
-                </div>
-              </div>
-              <div class="feature-item">
-                <div class="feature-icon">💬</div>
-                <div class="feature-text">
-                  <strong>Participar</strong> en grupos de estudio y discusión
+                  <strong>Conectar</strong> con estudiantes de tu carrera y universidad
                 </div>
               </div>
               <div class="feature-item">
                 <div class="feature-icon">📚</div>
                 <div class="feature-text">
-                  <strong>Compartir</strong> recursos académicos y materiales
+                  <strong>Colaborar</strong> en proyectos academicos y personales
                 </div>
               </div>
               <div class="feature-item">
                 <div class="feature-icon">📅</div>
                 <div class="feature-text">
-                  <strong>Mantenerte al día</strong> con eventos universitarios
+                  <strong>Mantenerte al día</strong> con eventos y noticias universitarias
+                </div>
+              </div>
+              <div class="feature-item">
+                <div class="feature-icon">💬</div>
+                <div class="feature-text">
+                  <strong>Participar</strong> en eventos y discusiónes 
+                </div>
+              </div>
+              <div class="feature-item">
+                <div class="feature-icon">☝️</div>
+                <div class="feature-text">
+                  <strong>Comparte</strong> información, encuestas y ventas si eres emprendedor
                 </div>
               </div>
             </div>
 
             <div class="cta-section">
               <p class="cta-text">
-                Para comenzar, regístrate a continuación. Si ya tienes una cuenta, puedes iniciar sesión.
+                Para comenzar, regístrate a continuación. Si ya te has registrado, puedes iniciar sesión.
               </p>
               <div class="cta-buttons">
                 <RouterLink to="/register" class="btn-primary-solid">
@@ -134,7 +139,7 @@
             </div>
 
             <p class="footer-text">
-              Una iniciativa de la Universidad Tecnológica de la Costa - DITI
+              Una iniciativa de DITI - Universidad Tecnológica de la Costa
             </p>
             
           </div>

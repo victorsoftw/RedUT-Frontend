@@ -1,0 +1,138 @@
+<template>
+  <aside class="admin-sidebar" :class="{ collapsed: isCollapsed }">
+    <div class="sidebar-header">
+      <img v-if="!isCollapsed" src="@/assets/Logo_RedUT.png" alt="RedUT Admin" class="logo" />
+      <span class="app-name" v-if="!isCollapsed">RedUT Admin</span>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <router-link to="/admin/dashboard" class="nav-item">
+        <span class="nav-icon">📊</span>
+        <span class="nav-text" v-if="!isCollapsed">Dashboard</span>
+      </router-link>
+      
+      <router-link to="/admin/users" class="nav-item">
+        <span class="nav-icon">👥</span>
+        <span class="nav-text" v-if="!isCollapsed">Usuarios</span>
+      </router-link>
+      
+      <router-link to="/admin/posts" class="nav-item">
+        <span class="nav-icon">📝</span>
+        <span class="nav-text" v-if="!isCollapsed">Publicaciones</span>
+      </router-link>
+      
+      <router-link to="/admin/reports" class="nav-item">
+        <span class="nav-icon">⚠️</span>
+        <span class="nav-text" v-if="!isCollapsed">Reportes</span>
+      </router-link>
+      
+      <router-link to="/admin/careers" class="nav-item">
+        <span class="nav-icon">🎓</span>
+        <span class="nav-text" v-if="!isCollapsed">Carreras</span>
+      </router-link>
+      
+      <router-link to="/admin/settings" class="nav-item">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-text" v-if="!isCollapsed">Configuración</span>
+      </router-link>
+    </nav>
+  </aside>
+</template>
+
+<script setup>
+defineProps({
+  isCollapsed: {
+    type: Boolean,
+    default: false
+  }
+});
+</script>
+
+<style scoped>
+.admin-sidebar {
+  width: 260px;
+  background: linear-gradient(180deg, #0a4d3f 0%, #073529 100%);
+  color: white;
+  position: fixed;
+  height: 100vh;
+  left: 0;
+  top: 0;
+  transition: width 0.3s ease;
+  z-index: 1000;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.admin-sidebar.collapsed {
+  width: 80px;
+}
+
+.sidebar-header {
+  padding: 1.5rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.app-name {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #00b49d;
+}
+
+.sidebar-nav {
+  padding: 1rem 0;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  color: #c8e6d9;
+  text-decoration: none;
+  transition: all 0.3s;
+  border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  border-left-color: #00b49d;
+}
+
+.nav-item.router-link-active {
+  background: rgba(0, 180, 157, 0.1);
+  color: #00b49d;
+  border-left-color: #00b49d;
+}
+
+.nav-icon {
+  font-size: 1.25rem;
+  width: 24px;
+  text-align: center;
+}
+
+.nav-text {
+  margin-left: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .admin-sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+  }
+  
+  .admin-sidebar.collapsed {
+    width: 100%;
+  }
+}
+</style>

@@ -1,147 +1,361 @@
 // frontend/src/services/auth.js
 import api from './api'
+import axios from 'axios'
 
-// ==================== AUTENTICACIÓN ====================
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
 
-// Registro tradicional
-export function register(payload) {
-  return api.post('/register', payload)
+/**
+ * Mapeo de prefijos de matrícula a información de carrera
+ * EXPORTADO para uso en otros componentes
+ */
+export const CARRERAS_MAP = {
+  'al01': { codigo: 'tsu_admin', nombre: 'Administración', direccion: 'Negocios' },
+  'al02': { codigo: 'tsu_agro', nombre: 'Agrobiotecnología', direccion: 'Ciencias Agropecuarias' },
+  'al03': { codigo: 'tsu_mercadotecnia', nombre: 'Mercadotecnia', direccion: 'Negocios' },
+  'al04': { codigo: 'tsu_procesos', nombre: 'Procesos Alimentarios', direccion: 'Ciencias Agropecuarias' },
+  'al05': { codigo: 'tidsm', nombre: 'Desarrollo de Software', direccion: 'Tecnologías de la Información' },
+  'al06': { codigo: 'tsu_acuicultura', nombre: 'Acuicultura', direccion: 'Ciencias Agropecuarias' },
+  'al07': { codigo: 'tsu_turismo', nombre: 'Turismo', direccion: 'Negocios' },
+  'al08': { codigo: 'tsu_gastronomia', nombre: 'Gastronomía', direccion: 'Negocios' },
+  'al09': { codigo: 'tsu_contaduria', nombre: 'Contaduría', direccion: 'Negocios' },
 }
 
-// Login tradicional
-export function login(payload) {
-  return api.post('/login', payload)
+// ============================================
+// AUTENTICACIÓN BÁSICA
+// ============================================
+
+/**
+ * Obtener CSRF Cookie antes de hacer login/register
+ */
+export const getCsrfCookie = async () => {
+  const baseUrl = API_URL.replace('/api', '')
+  await axios.get(`${baseUrl}/sanctum/csrf-cookie`, {
+    withCredentials: true
+  })
 }
 
-// Logout
-export function logout() {
-  return api.post('/logout')
+/**
+ * Registrar nuevo usuario
+ */
+export const register = async (data) => {
+  await getCsrfCookie()
+  
+  const response = await api.post('/register', {
+    nombre: data.nombre,
+    email: data.email,
+    password: data.password,
+    password_confirmation: data.password_confirmation
+  })
+  
+  return response
 }
 
-// Verificar código de admin
-export function verifyAdminCode(payload) {
-  return api.post('/login-admin/verify-code', payload)
+/**
+ * Verificar email
+ */
+export const verifyEmail = async (token) => {
+  const response = await api.post('/email/verify', { token })
+  
+  if (response.data.access_token) {
+    localStorage.setItem('access_token', response.data.access_token)
+    localStorage.setItem('user', JSON.stringify(response.data.user))
+  }
+  
+  return response.data
 }
 
-// ==================== GOOGLE OAUTH ====================
-
-// Google OAuth - obtener URL de redirección
-export function getGoogleAuthUrl() {
-  return 'http://https://3e7b50622fa4.ngrok-free.app/api/auth/google'
+/**
+ * Login tradicional
+ */
+export const login = async (credentials) => {
+  await getCsrfCookie()
+  
+  const response = await api.post('/login', {
+    email: credentials.email,
+    password: credentials.password
+  })
+  
+  const data = response.data
+  
+  // Si requiere código de admin, no guardar token todavía
+  if (data.requires_admin_code) {
+    return { data }
+  }
+  
+  // Guardar token y usuario en localStorage
+  if (data.access_token) {
+    localStorage.setItem('access_token', data.access_token)
+    
+    // ASEGURAR QUE LA FOTO SE GUARDA
+    const userData = {
+      ...data.user,
+      foto: data.user.foto || null
+    }
+    localStorage.setItem('user', JSON.stringify(userData))
+  }
+  
+  return { data }
 }
 
-// ==================== RECUPERACIÓN DE CONTRASEÑA ====================
-
-// Olvidé mi contraseña
-export function forgotPassword(payload) {
-  return api.post('/forgot-password', payload)
+/**
+ * Verificar código de administrador
+ */
+export const verifyAdminCode = async (payload) => {
+  const response = await api.post('/login-admin/verify-code', {
+    email: payload.email,
+    code: payload.code
+  })
+  
+  const data = response.data
+  
+  // Guardar token y usuario
+  if (data.access_token) {
+    localStorage.setItem('access_token', data.access_token)
+    localStorage.setItem('user', JSON.stringify(data.user))
+  }
+  
+  return { data }
 }
 
-// Resetear contraseña
-export function resetPassword(payload) {
-  return api.post('/reset-password', payload)
+/**
+ * Obtener usuario autenticado actual
+ * USADO POR EL ROUTER PARA VERIFICAR AUTENTICACIÓN
+ */
+export const getUser = async () => {
+  const response = await api.get('/user')
+  
+  // Actualizar usuario en localStorage
+  if (response.data) {
+    const userData = {
+      ...response.data,
+      foto: response.data.foto || null
+    }
+    localStorage.setItem('user', JSON.stringify(userData))
+  }
+  
+  return response.data
 }
 
-// ==================== VALIDACIÓN DE EMAIL ====================
+/**
+ * Cerrar sesión
+ */
+export const logout = async () => {
+  try {
+    await api.post('/logout')
+  } catch (error) {
+    console.error('Error al cerrar sesión:', error)
+  } finally {
+    // Limpiar localStorage siempre
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('user')
+  }
+}
 
-// Validar email institucional (formato)
-export function validateInstitutionalEmail(email) {
-  const regex = /^al\d{2}-\d{3}-\d{4}@utdelacosta\.edu\.mx$/
+// ============================================
+// GOOGLE OAUTH
+// ============================================
+
+/**
+ * Obtener URL de autenticación de Google
+ */
+export const getGoogleAuthUrl = () => {
+  return `${API_URL}/auth/google`
+}
+
+/**
+ * Iniciar proceso de autenticación con Google
+ */
+export const loginWithGoogle = () => {
+  window.location.href = getGoogleAuthUrl()
+}
+
+/**
+ * Obtener usuario actual (Google OAuth)
+ */
+export const getCurrentUser = async () => {
+  const response = await api.get('/google/user')
+  
+  // ACTUALIZAR USUARIO EN LOCALSTORAGE (incluyendo foto)
+  if (response.data.user) {
+    const userData = {
+      ...response.data.user,
+      foto: response.data.user.foto || null
+    }
+    localStorage.setItem('user', JSON.stringify(userData))
+  }
+  
+  return response.data
+}
+
+// ============================================
+// VALIDACIÓN DE EMAIL Y MATRÍCULA
+// ============================================
+
+/**
+ * Validar formato de email institucional
+ * Formato: al00-000-0000@utdelacosta.edu.mx
+ */
+export const validateInstitutionalEmail = (email) => {
+  const regex = /^al\d{2}-\d{3}-\d{4}@utdelacosta\.edu\.mx$/i
   return regex.test(email)
 }
 
-// Extraer datos completos de matrícula
-export function parseMatricula(email) {
+/**
+ * Parsear matrícula desde email
+ * Extrae: prefijo, año, y otros datos
+ * Formato: al05-023-0323@utdelacosta.edu.mx
+ *          ^^^^-^^^-^^^^
+ *            │   │    └─── Últimos 2 dígitos = año (23 = 2023)
+ *            │   └──────── Número secuencial
+ *            └──────────── Prefijo (carrera)
+ */
+export const parseMatricula = (email) => {
   if (!validateInstitutionalEmail(email)) {
     return null
   }
+
+  const userPart = email.split('@')[0] // al05-023-0323
+  const parts = userPart.split('-') // ['al05', '023', '0323']
+
+  if (parts.length !== 3) {
+    return null
+  }
+
+  const prefijo = parts[0] // al05
+  const ultimosCuatroDigitos = parts[2] // 0323
   
-  // Extraer: al05-023-0323@utdelacosta.edu.mx
-  const match = email.match(/^(al\d{2})-(\d{3})-(\d{4})@/)
-  if (!match) return null
-  
-  const prefijo = match[1]              // al05
-  const numeroInscripcion = match[2]    // 023
-  const bloqueAnio = match[3]           // 0323
-  const anioIngreso = parseInt(bloqueAnio.substring(2, 4)) // 23
-  const anioCompleto = 2000 + anioIngreso // 2023
-  
+  // Extraer año de los últimos 2 dígitos: 0323 → 23 → 2023
+  const anio_corto = ultimosCuatroDigitos.slice(2) // 0323 → 23
+  const anio_completo = 2000 + parseInt(anio_corto) // 2023
+
   return {
-    prefijo: prefijo,                    // al05
-    carrera_codigo: prefijo.substring(2), // 05
-    numero_inscripcion: numeroInscripcion, // 023
-    anio_ingreso: anioIngreso,           // 23
-    anio_completo: anioCompleto,         // 2023
-    matricula_completa: `${prefijo.substring(2)}-${numeroInscripcion}-${bloqueAnio}`, // 05-023-0323
-    username: `${prefijo}-${numeroInscripcion}-${bloqueAnio}` // al05-023-0323
+    prefijo,
+    anio_corto,
+    anio_completo,
+    matricula_completa: userPart
   }
 }
 
-// Mapeo de carreras (según seeders)
-export const CARRERAS_MAP = {
-  'al01': {
-    nombre: 'Administración',
-    direccion: 'Dirección de Negocios'
-  },
-  'al02': {
-    nombre: 'Agrobiotecnología',
-    direccion: 'Dirección en Ciencias Agropecuarias'
-  },
-  'al03': {
-    nombre: 'Mercadotecnia',
-    direccion: 'Dirección de Negocios'
-  },
-  'al04': {
-    nombre: 'Procesos Alimentarios',
-    direccion: 'Dirección en Ciencias Agropecuarias'
-  },
-  'al05': {
-    nombre: 'Tecnologías de la Información',
-    direccion: 'Dirección de Tecnologías de la Información'
-  },
-  'al06': {
-    nombre: 'Acuicultura',
-    direccion: 'Dirección en Ciencias Agropecuarias'
-  },
-  'al07': {
-    nombre: 'Turismo',
-    direccion: 'Dirección de Negocios'
-  },
-  'al08': {
-    nombre: 'Gastronomía',
-    direccion: 'Dirección de Negocios'
-  },
-  'al09': {
-    nombre: 'Contaduría',
-    direccion: 'Dirección de Negocios'
-  }
-}
-
-// Obtener información de carrera por prefijo
-export function getCarreraInfo(prefijo) {
+/**
+ * Obtener información de carrera por prefijo
+ */
+export const getCarreraInfo = (prefijo) => {
   return CARRERAS_MAP[prefijo] || null
 }
 
-// Calcular si es egresado (simulación frontend - backend tiene la verdad)
-export function calcularVigencia(anioCompleto) {
-  const fechaIngreso = new Date(anioCompleto, 8, 1) // 1 de septiembre
-  const ahora = new Date()
+/**
+ * Calcular vigencia del estudiante
+ * Determina si aún puede registrarse o ya egresó
+ */
+export const calcularVigencia = (anioIngreso) => {
+  const fechaIngreso = new Date(anioIngreso, 8, 1) // Septiembre = mes 8
+  const fechaActual = new Date()
   
-  const meses = (ahora.getFullYear() - fechaIngreso.getFullYear()) * 12 + 
-                (ahora.getMonth() - fechaIngreso.getMonth())
+  const mesesTranscurridos = Math.floor(
+    (fechaActual - fechaIngreso) / (1000 * 60 * 60 * 24 * 30)
+  )
+
+  // Determinar plan de estudios
+  const planEstudios = anioIngreso >= 2024 ? 'nuevo' : 'antiguo'
+  const mesesLimite = planEstudios === 'nuevo' ? 40 : 44
   
-  const limite = anioCompleto >= 2024 ? 40 : 44
-  const esEgresado = meses >= limite
-  
+  // Fecha estimada de egreso
   const fechaEgreso = new Date(fechaIngreso)
-  fechaEgreso.setMonth(fechaEgreso.getMonth() + limite)
-  
+  fechaEgreso.setMonth(fechaEgreso.getMonth() + mesesLimite)
+
   return {
-    esVigente: !esEgresado,
-    esEgresado: esEgresado,
-    fechaIngreso: fechaIngreso,
-    fechaEgreso: fechaEgreso,
-    planEstudios: anioCompleto >= 2024 ? 'nuevo' : 'antiguo',
-    duracionMeses: limite
+    planEstudios,
+    mesesTranscurridos,
+    mesesLimite,
+    fechaEgreso,
+    esEgresado: mesesTranscurridos >= mesesLimite
   }
+}
+
+// ============================================
+// GESTIÓN DE CONTRASEÑA
+// ============================================
+
+/**
+ * Reenviar email de verificación (estudiantes)
+ */
+export const resendVerificationEmail = async () => {
+  const response = await api.post('/email/verification-notification-estudiante')
+  return response.data
+}
+
+/**
+ * Reenviar código de verificación (admin)
+ */
+export const resendAdminVerificationCode = async () => {
+  const response = await api.post('/email/verification-notification-admin')
+  return response.data
+}
+
+/**
+ * Olvidé mi contraseña
+ */
+export const forgotPassword = async (email) => {
+  const response = await api.post('/forgot-password', { email })
+  return response.data
+}
+
+/**
+ * Restablecer contraseña
+ */
+export const resetPassword = async (data) => {
+  const response = await api.post('/reset-password', {
+    email: data.email,
+    token: data.token,
+    password: data.password,
+    password_confirmation: data.password_confirmation
+  })
+  return response.data
+}
+
+/**
+ * Cambiar contraseña
+ */
+export const changePassword = async (data) => {
+  const response = await api.post('/change-password', {
+    current_password: data.current_password,
+    new_password: data.new_password,
+    new_password_confirmation: data.new_password_confirmation
+  })
+  return response.data
+}
+
+// ============================================
+// EXPORTS
+// ============================================
+
+export default {
+  // Auth básica
+  register,
+  login,
+  logout,
+  verifyEmail,
+  verifyAdminCode,
+  getUser, // AGREGADO PARA EL ROUTER
+  
+  // Google OAuth
+  getGoogleAuthUrl,
+  loginWithGoogle,
+  getCurrentUser,
+  
+  // Validación
+  validateInstitutionalEmail,
+  parseMatricula,
+  getCarreraInfo,
+  calcularVigencia,
+  
+  // Password
+  resendVerificationEmail,
+  resendAdminVerificationCode,
+  forgotPassword,
+  resetPassword,
+  changePassword,
+  
+  // Utils
+  getCsrfCookie
 }

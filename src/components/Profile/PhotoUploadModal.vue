@@ -1,34 +1,65 @@
 <!-- frontend/src/components/Profile/PhotoUploadModal.vue -->
 <template>
-  <div class="modal-overlay" @click="$emit('close')">
+  <div class="modal-overlay" @click="handleClose">
     <div class="modal-container" @click.stop>
       
+      <!-- Header -->
       <div class="modal-header">
         <h3>Actualizar foto de perfil</h3>
-        <button class="close-btn" @click="$emit('close')">
+        <button class="close-btn" @click="handleClose">
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
           </svg>
         </button>
       </div>
 
+      <!-- Body -->
       <div class="modal-body">
         
         <!-- Preview de la imagen -->
-        <div v-if="previewUrl" class="preview-section">
-          <img :src="previewUrl" alt="Preview" class="preview-image" />
-          <button class="remove-preview-btn" @click="removePreview">
-            Cambiar imagen
+        <div class="preview-section">
+          <div class="preview-container">
+            <img 
+              :src="previewUrl || currentPhotoUrl" 
+              alt="Preview" 
+              class="preview-image"
+            />
+          </div>
+          <p class="preview-hint">La imagen se mostrará en forma circular</p>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="action-buttons">
+          <button class="btn-select" @click="triggerFileInput" :disabled="loading">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+            </svg>
+            {{ selectedFile ? 'Cambiar imagen' : 'Seleccionar imagen' }}
+          </button>
+
+          <button 
+            v-if="currentPhoto && !currentPhoto.includes('avatar-') && !currentPhoto.includes('googleusercontent')" 
+            @click="handleDelete"
+            class="btn-delete"
+            :disabled="loading"
+          >
+            Eliminar foto actual
+          </button>
+
+          <button 
+            v-if="selectedFile"
+            class="btn-remove"
+            @click="removeSelection"
+            :disabled="loading"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+            </svg>
+            Cancelar selección
           </button>
         </div>
 
-        <!-- Upload area -->
-        <div v-else class="upload-area" @click="triggerFileInput">
-          <div class="upload-icon">📷</div>
-          <p class="upload-text">Haz clic para seleccionar una foto</p>
-          <p class="upload-hint">JPG, PNG o GIF (máx. 5MB)</p>
-        </div>
-
+        <!-- Input oculto -->
         <input
           ref="fileInputRef"
           type="file"
@@ -37,21 +68,32 @@
           style="display: none"
         />
 
-        <!-- Error message -->
+        <!-- Información -->
+        <div class="info-box">
+          <p><strong>Requisitos:</strong></p>
+          <ul>
+            <li>Formato: JPG, JPEG, PNG</li>
+            <li>Tamaño máximo: 5MB</li>
+            <li>Recomendado: Imagen cuadrada</li>
+          </ul>
+        </div>
+
+        <!-- Error -->
         <p v-if="error" class="error-msg">{{ error }}</p>
 
       </div>
 
+      <!-- Footer -->
       <div class="modal-footer">
-        <button class="btn-secondary" @click="$emit('close')">
+        <button class="btn-secondary" @click="handleClose" :disabled="loading">
           Cancelar
         </button>
         <button 
           class="btn-primary" 
-          :disabled="!selectedFile || loading"
           @click="handleUpload"
+          :disabled="!selectedFile || loading"
         >
-          {{ loading ? 'Subiendo...' : 'Guardar' }}
+          {{ loading ? 'Subiendo...' : 'Guardar cambios' }}
         </button>
       </div>
 
@@ -60,19 +102,55 @@
 </template>
 
 <script setup>
-import { ref, defineEmits } from 'vue'
-import { updateProfilePhoto } from '../../services/profile'
+import { ref, computed } from 'vue'
+import api from '../../services/api' // 🔥 IMPORTAR API
 
-const emit = defineEmits(['close', 'uploaded'])
+const emit = defineEmits(['close', 'uploaded', 'deleted'])
+
+const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
 
 const fileInputRef = ref(null)
 const selectedFile = ref(null)
 const previewUrl = ref(null)
-const loading = ref(false)
+const loading = ref(false) // 🔥 USAR loading, NO uploading
 const error = ref(null)
 
+// 🔥 COMPUTED PARA FOTO ACTUAL
+const currentPhoto = computed(() => {
+  const user = JSON.parse(localStorage.getItem('user') || '{}')
+  return user.foto || null
+})
+
+// Computed para URL de foto actual
+const currentPhotoUrl = computed(() => {
+  const user = JSON.parse(localStorage.getItem('user') || '{}')
+  
+  if (!user.foto) {
+    // Usar avatar SVG por defecto
+    const genero = user.genero?.toLowerCase()
+    if (genero === 'masculino') return '/avatar-male.svg'
+    if (genero === 'femenino') return '/avatar-female.svg'
+    return '/avatar-default.svg'
+  }
+  
+  // Si es URL completa (ej: Google), devolver tal cual
+  if (user.foto.startsWith('http')) {
+    return user.foto
+  }
+  
+  // Si es ruta relativa, construir URL completa
+  return `${apiUrl}/storage/${user.foto}`
+})
+
+// Métodos
+const handleClose = () => {
+  if (!loading.value) {
+    emit('close')
+  }
+}
+
 const triggerFileInput = () => {
-  if (fileInputRef.value) {
+  if (fileInputRef.value && !loading.value) {
     fileInputRef.value.click()
   }
 }
@@ -89,9 +167,16 @@ const handleFileSelect = (event) => {
     return
   }
 
-  // Validar tamaño (máx 5MB)
-  if (file.size > 5 * 1024 * 1024) {
+  // Validar tamaño (5MB)
+  if (file.size > 5 * 500 * 500) {
     error.value = 'La imagen no debe superar los 5MB'
+    return
+  }
+
+  // Validar formato
+  const validFormats = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp']
+  if (!validFormats.includes(file.type.toLowerCase())) {
+    error.value = 'Solo se permiten imágenes JPG, JPEG, PNG, GIF o WEBP'
     return
   }
 
@@ -105,30 +190,86 @@ const handleFileSelect = (event) => {
   reader.readAsDataURL(file)
 }
 
-const removePreview = () => {
+const removeSelection = () => {
   selectedFile.value = null
   previewUrl.value = null
+  error.value = null
   if (fileInputRef.value) {
     fileInputRef.value.value = ''
   }
 }
 
 const handleUpload = async () => {
-  if (!selectedFile.value) return
+  if (!selectedFile.value) {
+    error.value = 'Por favor selecciona una imagen'
+    return
+  }
 
+  loading.value = true // 🔥 USAR loading
   error.value = null
-  loading.value = true
 
   try {
     const formData = new FormData()
     formData.append('foto', selectedFile.value)
 
-    const response = await updateProfilePhoto(formData)
+    console.log('📤 Subiendo foto...')
+
+    const response = await api.post('/perfil/foto', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    })
+
+    console.log('✅ Respuesta del servidor:', response.data)
+
+    // 🔥 ACTUALIZAR FOTO EN LOCALSTORAGE
+    const user = JSON.parse(localStorage.getItem('user') || '{}')
     
-    emit('uploaded', response.data.foto_url)
+    // El backend puede devolver 'url', 'path', o 'foto_url'
+    const newFoto = response.data.url || response.data.path || response.data.foto_url
+    
+    user.foto = newFoto
+    localStorage.setItem('user', JSON.stringify(user))
+    
+    console.log('✅ Foto actualizada en localStorage:', user.foto)
+
+    emit('uploaded', newFoto)
+    emit('close')
+
   } catch (err) {
-    console.error('Error al subir foto:', err)
-    error.value = err.response?.data?.message || 'Error al subir la foto'
+    console.error('❌ Error al subir foto:', err)
+    error.value = err.response?.data?.message || 'Error al subir la imagen'
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleDelete = async () => {
+  if (!confirm('¿Estás seguro de eliminar tu foto de perfil?')) return
+
+  error.value = null
+  loading.value = true
+
+  try {
+    console.log('🗑️ Eliminando foto...')
+    
+    await api.delete('/perfil/foto')
+    
+    console.log('✅ Foto eliminada del servidor')
+    
+    // 🔥 ACTUALIZAR LOCALSTORAGE
+    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    user.foto = null
+    localStorage.setItem('user', JSON.stringify(user))
+    
+    console.log('✅ Foto eliminada de localStorage')
+    
+    emit('deleted')
+    emit('close')
+
+  } catch (err) {
+    console.error('❌ Error al eliminar foto:', err)
+    error.value = err.response?.data?.message || 'Error al eliminar la foto'
   } finally {
     loading.value = false
   }
@@ -138,11 +279,8 @@ const handleUpload = async () => {
 <style scoped>
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.75);
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -152,142 +290,197 @@ const handleUpload = async () => {
 
 .modal-container {
   background: white;
-  border-radius: 12px;
-  width: 100%;
+  border-radius: 16px;
   max-width: 500px;
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.3);
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
 }
 
 .modal-header {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid #e4e6eb;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
 }
 
 .modal-header h3 {
   margin: 0;
   font-size: 1.25rem;
-  color: #050505;
+  color: #111827;
 }
 
 .close-btn {
-  background: #e4e6eb;
+  background: none;
   border: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   cursor: pointer;
-  transition: background 0.2s;
+  padding: 0.5rem;
+  color: #6b7280;
+  transition: color 0.2s;
 }
 
 .close-btn:hover {
-  background: #d8dadf;
+  color: #111827;
 }
 
 .close-btn svg {
-  width: 20px;
-  height: 20px;
-  color: #050505;
+  width: 24px;
+  height: 24px;
 }
 
 .modal-body {
   padding: 1.5rem;
 }
 
-/* Preview */
 .preview-section {
   text-align: center;
+  margin-bottom: 2rem;
+}
+
+.preview-container {
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #e5e7eb;
+  background: #f3f4f6;
 }
 
 .preview-image {
-  width: 200px;
-  height: 200px;
-  border-radius: 50%;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  margin-bottom: 1rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-.remove-preview-btn {
-  padding: 0.5rem 1rem;
-  background: #e4e6eb;
-  color: #050505;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: background 0.2s;
-}
-
-.remove-preview-btn:hover {
-  background: #d8dadf;
-}
-
-/* Upload area */
-.upload-area {
-  border: 2px dashed #ccd0d5;
-  border-radius: 12px;
-  padding: 3rem 2rem;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.upload-area:hover {
-  border-color: #00b49d;
-  background: #f7fffe;
-}
-
-.upload-icon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-}
-
-.upload-text {
-  font-size: 1rem;
-  color: #050505;
-  font-weight: 600;
-  margin: 0 0 0.5rem 0;
-}
-
-.upload-hint {
-  font-size: 0.85rem;
-  color: #65676b;
+.preview-hint {
+  color: #6b7280;
+  font-size: 0.875rem;
   margin: 0;
 }
 
-.error-msg {
-  color: #c41e3a;
-  font-size: 0.9rem;
-  text-align: center;
-  margin-top: 1rem;
-  padding: 0.75rem;
-  background: #fee;
-  border-radius: 6px;
-}
-
-.modal-footer {
+.action-buttons {
   display: flex;
-  gap: 1rem;
-  justify-content: flex-end;
-  padding: 1rem 1.5rem;
-  border-top: 1px solid #e4e6eb;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
 }
 
-.btn-primary,
-.btn-secondary {
-  padding: 0.75rem 1.5rem;
+.btn-select,
+.btn-delete,
+.btn-remove {
+  padding: 0.75rem 1rem;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
-  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   border: none;
+}
+
+.btn-select {
+  background: #00b49d;
+  color: white;
+}
+
+.btn-select:hover:not(:disabled) {
+  background: #009688;
+}
+
+.btn-delete {
+  background: #ef4444;
+  color: white;
+}
+
+.btn-delete:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+.btn-remove {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.btn-remove:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.btn-select:disabled,
+.btn-delete:disabled,
+.btn-remove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-select svg,
+.btn-remove svg {
+  width: 20px;
+  height: 20px;
+}
+
+.info-box {
+  background: #f3f4f6;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.info-box p {
+  margin: 0 0 0.5rem 0;
+  color: #374151;
+  font-size: 0.875rem;
+}
+
+.info-box ul {
+  margin: 0;
+  padding-left: 1.5rem;
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+.info-box li {
+  margin-bottom: 0.25rem;
+}
+
+.error-msg {
+  color: #ef4444;
+  background: #fee2e2;
+  padding: 0.75rem;
+  border-radius: 8px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.btn-secondary,
+.btn-primary {
+  flex: 1;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-secondary {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #e5e7eb;
 }
 
 .btn-primary {
@@ -299,28 +492,9 @@ const handleUpload = async () => {
   background: #009688;
 }
 
-.btn-primary:disabled {
-  background: #ccd0d5;
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
-}
-
-.btn-secondary {
-  background: #e4e6eb;
-  color: #050505;
-}
-
-.btn-secondary:hover {
-  background: #d8dadf;
-}
-
-@media (max-width: 640px) {
-  .modal-footer {
-    flex-direction: column-reverse;
-  }
-
-  .btn-primary,
-  .btn-secondary {
-    width: 100%;
-  }
 }
 </style>

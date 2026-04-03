@@ -2,11 +2,9 @@
 <template>
   <footer class="footer">
     <div class="footer-container">
-      
-      <!-- Sección principal con links -->
+
       <div class="footer-content">
-        
-        <!-- Columna 1: Sobre RedUT -->
+        <!-- Columna 1 -->
         <div class="footer-column">
           <h4 class="footer-title">RedUT</h4>
           <p class="footer-description">
@@ -17,54 +15,54 @@
           </div>
         </div>
 
-        <!-- Columna 2: Enlaces rápidos -->
+        <!-- Columna 2 -->
         <div class="footer-column">
           <h4 class="footer-title">Enlaces</h4>
           <ul class="footer-links">
-            <li><a href="#acerca" class="footer-link">Acerca de</a></li>
-            <li><a href="#ayuda" class="footer-link">Ayuda</a></li>
-            <li><a href="#faq" class="footer-link">FAQ</a></li>
+            <li><RouterLink to="/acerca" class="footer-link">Acerca de</RouterLink></li>
+            <li><RouterLink to="/ayuda" class="footer-link">Ayuda</RouterLink></li>
+            <li><RouterLink to="/faq" class="footer-link">FAQ</RouterLink></li>
           </ul>
         </div>
 
-        <!-- Columna 3: Legal -->
+        <!-- Columna 3 -->
         <div class="footer-column">
           <h4 class="footer-title">Legal</h4>
           <ul class="footer-links">
-            <li><a href="#terminos" class="footer-link">Términos de uso</a></li>
-            <li><a href="#privacidad" class="footer-link">Política de privacidad</a></li>
-            <li><a href="#cookies" class="footer-link">Cookies</a></li>
+            <li><RouterLink to="/terminos" class="footer-link">Términos de uso</RouterLink></li>
+            <li><RouterLink to="/privacidad" class="footer-link">Política de privacidad</RouterLink></li>
+            <li><RouterLink to="/cookies" class="footer-link">Cookies</RouterLink></li>
           </ul>
         </div>
 
-        <!-- Columna 4: Contacto -->
+        <!-- Columna 4 -->
         <div class="footer-column">
           <h4 class="footer-title">Contacto</h4>
           <ul class="footer-links">
-            <li class="footer-contact">
-              <span class="contact-icon">📧</span>
-              <span>la.redut.01@gmail.com</span>
+            <li>
+              <p>la.redut.01@gmail.com</p>
+              <a href="https://mail.google.com/mail/u/0/#inbox" target="_blank" rel="noopener" class="contact-btn">✉️ Enviar correo</a>            
             </li>
-            <li class="footer-contact">
-              <span class="contact-icon">📍</span>
-              <span>Santiago Ixcuintla, Nayarit</span>
+            <!--
+            <li>
+              <a href="https://facebook.com/RedUT" target="_blank" class="footer-link">📘 Facebook</a>
             </li>
+            <li>
+              <a href="https://instagram.com/RedUT" target="_blank" class="footer-link">📸 Instagram</a>
+            </li>
+            <li>
+              <a href="https://x.com/RedUT" target="_blank" class="footer-link">🐦 X (Twitter)</a>
+            </li>
+            -->
           </ul>
         </div>
-
       </div>
 
-      <!-- Separador -->
       <div class="footer-divider"></div>
 
-      <!-- Copyright -->
       <div class="footer-bottom">
-        <p class="footer-copyright">
-          © {{ currentYear }} RedUT - Universidad Tecnológica de la Costa. Todos los derechos reservados.
-        </p>
-        <p class="footer-credits">
-          Una iniciativa de la Universidad Tecnológica de la Costa - DITI
-        </p>
+        <p>© {{ currentYear }} RedUT - Universidad Tecnológica de la Costa. Todos los derechos reservados.</p>
+        <p class="footer-credits">Una iniciativa de DITI - Universidad Tecnológica de la Costa</p>
       </div>
 
     </div>
@@ -73,8 +71,11 @@
 
 <script setup>
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 
 const currentYear = computed(() => new Date().getFullYear())
+const gmailComposeUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=la.redut.01@gmail.com'
+
 </script>
 
 <style scoped>

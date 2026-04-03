@@ -1,41 +1,44 @@
 // frontend/src/services/api.js
 import axios from 'axios'
 
-export async function initSanctum() {
-  await api.get('/sanctum/csrf-cookie');
-}
-
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
-  timeout: 10000,
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api',
+  withCredentials: true,
   headers: {
-    'Content-Type': 'application/json',
     'Accept': 'application/json',
-  },
-  withCredentials: true // Importante para Sanctum
+    'Content-Type': 'application/json',
+  }
 })
 
-// Interceptor para agregar token a las peticiones
+// Interceptor para agregar el token en cada request
 api.interceptors.request.use(
-  config => {
+  (config) => {
     const token = localStorage.getItem('access_token')
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
     return config
   },
-  error => Promise.reject(error)
+  (error) => {
+    return Promise.reject(error)
+  }
 )
 
-// Interceptor para manejar errores de respuesta
+// Interceptor para manejar respuestas y errores
 api.interceptors.response.use(
-  response => response,
-  error => {
+  (response) => response,
+  (error) => {
+    // Si el token expiró o es inválido
     if (error.response?.status === 401) {
-      // Token expirado o inválido
       localStorage.removeItem('access_token')
-      window.location.href = '/login'
+      localStorage.removeItem('user')
+      
+      // Redirigir a login solo si no estamos ya en login
+      if (!window.location.pathname.includes('/login')) {
+        window.location.href = '/login'
+      }
     }
+    
     return Promise.reject(error)
   }
 )

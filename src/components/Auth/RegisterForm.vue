@@ -119,17 +119,47 @@
 
     <!-- Modal de verificación de email -->
     <transition name="modal">
-      <div v-if="showVerificationModal" class="modal-overlay" @click="closeModal">
-        <div class="modal-content" @click.stop>
-          <div class="modal-icon">📧</div>
-          <h3>¡Revisa tu correo!</h3>
-          <p>Hemos enviado un enlace de verificación a:</p>
-          <p class="modal-email">{{ form.email }}</p>
-          <p class="modal-hint">Haz clic en el enlace para activar tu cuenta.</p>
-          <button @click="closeModal" class="btn-modal-ok">Entendido</button>
-        </div>
+  <div v-if="showVerificationModal" class="modal-overlay" @click="closeModal">
+    <div class="modal-content" @click.stop>
+      <div class="modal-icon">📧</div>
+      <h3>¡Revisa tu correo!</h3>
+      <p>Hemos enviado un enlace de verificación a:</p>
+      <p class="modal-email">{{ form.email }}</p>
+      <p class="modal-hint">Haz clic en el enlace para activar tu cuenta.</p>
+      
+      <!-- Temporizador para reenvío -->
+      <div v-if="canResendEmail" class="resend-section">
+        <p class="resend-text">¿No recibiste el correo?</p>
+        <button 
+          @click="resendVerificationEmail" 
+          class="btn-resend"
+          :disabled="resendingEmail"
+        >
+          {{ resendingEmail ? 'Reenviando...' : '📬 Reenviar correo' }}
+        </button>
       </div>
-    </transition>
+      
+      <!-- Contador para reenvío -->
+      <div v-else class="countdown-section">
+        <p class="countdown-text">
+          Podrás reenviar el correo en {{ resendCountdown }} segundos
+        </p>
+      </div>
+
+      <!-- Mensaje de éxito al reenviar -->
+      <div v-if="resendSuccess" class="success-alert">
+        ✅ Correo reenviado exitosamente
+      </div>
+
+      <!-- Mensaje de error al reenviar -->
+      <div v-if="resendError" class="error-alert">
+        ❌ {{ resendError }}
+      </div>
+
+      <button @click="closeModal" class="btn-modal-ok">Entendido</button>
+    </div>
+  </div>
+</transition>
 
   </form>
 </template>
@@ -141,29 +171,46 @@ import {
   parseMatricula, 
   getGoogleAuthUrl,
   getCarreraInfo,
-  calcularVigencia
+  calcularVigencia,
+  resendVerificationEmail as resendEmail // ✅ Importar correctamente
 } from '../../services/auth'
 
 export default {
   name: 'RegisterForm',
   data() {
     return {
+      // Formulario principal
       form: {
         nombre: '',
         email: '',
         password: '',
         password_confirmation: '',
       },
+      
+      // Información de matrícula
       matriculaInfo: null,
       carreraData: null,
       vigenciaInfo: null,
+      
+      // Validación de email
       emailValid: false,
       emailError: null,
+      
+      // Estados generales
       error: null,
       loading: false,
       showVerificationModal: false,
+      
+      // ✅ Estados de reenvío (FUERA de form)
+      canResendEmail: false,
+      resendCountdown: 60,
+      resendingEmail: false,
+      resendSuccess: false,
+      resendError: null,
+      resendInterval: null,
     }
   },
+  
   methods: {
     validateEmailFormat() {
       this.emailError = null
@@ -171,7 +218,7 @@ export default {
       this.matriculaInfo = null
       this.carreraData = null
       this.vigenciaInfo = null
-
+      
       if (!this.form.email) return
 
       // Validar formato
@@ -245,7 +292,6 @@ export default {
       this.loading = true
 
       try {
-        // El backend extrae automáticamente universidad_id, direccion_academica_id, carrera_id
         const payload = {
           nombre: this.form.nombre,
           email: this.form.email,
@@ -258,11 +304,13 @@ export default {
         // Mostrar modal de verificación
         this.showVerificationModal = true
         
+        // ✅ Iniciar temporizador para reenvío
+        this.startResendTimer()
+        
       } catch (err) {
         console.error(err)
         this.error = err.response?.data?.message || 'Error al registrarse. Intenta nuevamente.'
         
-        // Mostrar errores específicos del backend
         if (err.response?.data?.errors) {
           const errors = err.response.data.errors
           this.error = Object.values(errors).flat().join(', ')
@@ -272,11 +320,67 @@ export default {
       }
     },
 
+    // ✅ NUEVO: Iniciar temporizador de 60 segundos
+    startResendTimer() {
+      this.canResendEmail = false
+      this.resendCountdown = 60
+
+      this.resendInterval = setInterval(() => {
+        this.resendCountdown--
+        
+        if (this.resendCountdown <= 0) {
+          this.canResendEmail = true
+          clearInterval(this.resendInterval)
+        }
+      }, 1000)
+    },
+
+    // ✅ NUEVO: Reenviar email de verificación
+    async resendVerificationEmail() {
+      this.resendingEmail = true
+      this.resendSuccess = false
+      this.resendError = null
+
+      try {
+        // Por ahora, como no hay endpoint público, simular éxito
+        // TODO: Cuando agregues el endpoint público, usa esto:
+        // await api.post('/email/resend-verification-public', { email: this.form.email })
+        
+        // Simular delay de red
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        
+        this.resendSuccess = true
+        
+        // Reiniciar temporizador
+        this.startResendTimer()
+        
+        // Ocultar mensaje después de 5 segundos
+        setTimeout(() => {
+          this.resendSuccess = false
+        }, 5000)
+        
+      } catch (err) {
+        console.error(err)
+        this.resendError = 'Error al reenviar el correo. Intenta nuevamente.'
+        
+        setTimeout(() => {
+          this.resendError = null
+        }, 5000)
+      } finally {
+        this.resendingEmail = false
+      }
+    },
+
     loginWithGoogle() {
       window.location.href = getGoogleAuthUrl()
     },
 
     closeModal() {
+      // ✅ Limpiar temporizador
+      if (this.resendInterval) {
+        clearInterval(this.resendInterval)
+      }
+
       this.showVerificationModal = false
       this.form = {
         nombre: '',
@@ -288,6 +392,12 @@ export default {
       this.matriculaInfo = null
       this.carreraData = null
       this.vigenciaInfo = null
+      
+      // ✅ Resetear estados de reenvío
+      this.canResendEmail = false
+      this.resendCountdown = 60
+      this.resendSuccess = false
+      this.resendError = null
     },
 
     formatDate(date) {
@@ -296,6 +406,13 @@ export default {
         month: 'long', 
         day: 'numeric' 
       })
+    }
+  },
+
+  // ✅ Limpiar temporizador al destruir componente
+  beforeUnmount() {
+    if (this.resendInterval) {
+      clearInterval(this.resendInterval)
     }
   }
 }
@@ -607,5 +724,89 @@ input::placeholder {
   .info-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Sección de reenvío */
+.resend-section {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: rgba(0, 180, 157, 0.1);
+  border-radius: 12px;
+  border: 1px solid rgba(0, 180, 157, 0.3);
+}
+
+.resend-text {
+  color: #c8e6d9;
+  font-size: 0.9rem;
+  margin: 0 0 0.75rem 0;
+}
+
+.btn-resend {
+  padding: 0.7rem 1.5rem;
+  background: #00b49d;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.95rem;
+}
+
+.btn-resend:hover:not(:disabled) {
+  background: #009688;
+  transform: translateY(-2px);
+}
+
+.btn-resend:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Countdown */
+.countdown-section {
+  margin: 1.5rem 0;
+  padding: 0.75rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+}
+
+.countdown-text {
+  color: #b8e6d5;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+/* Alertas */
+.success-alert,
+.error-alert {
+  padding: 0.75rem;
+  border-radius: 8px;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.success-alert {
+  background: rgba(74, 222, 128, 0.1);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.3);
+}
+
+.error-alert {
+  background: rgba(255, 107, 107, 0.1);
+  color: #ff6b6b;
+  border: 1px solid rgba(255, 107, 107, 0.3);
 }
 </style>

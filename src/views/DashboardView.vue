@@ -1,23 +1,18 @@
-<!-- frontend/src/views/DashboardView.vue -->
+<!-- frontend/src/views/DashboardView.vue - OPTIMIZADO -->
 <template>
   <div class="dashboard">
     
     <!-- Crear nuevo post -->
-    <div class="create-post-card">
+    <div class="create-post-card" @click="showCreatePostModal = true">
       <div class="create-post-header">
-        <img :src="currentUser?.foto || '/default-avatar.png'" alt="Tu foto" class="create-post-avatar" />
-        <button @click="showCreatePostModal = true" class="create-post-input">
-          ¿Qué estás pensando, {{ currentUser?.nombre?.split(' ')[0] }}?
-        </button>
+        <div class="create-post-input">
+          <span class="placeholder-text">¿Qué estás pensando, {{ userName }}?</span>
+        </div>
       </div>
       <div class="create-post-actions">
-        <button class="action-btn" @click="showCreatePostModal = true">
+        <button class="action-btn" @click.stop="showCreatePostModal = true">
           <span class="action-icon">📷</span>
-          Foto/Video
-        </button>
-        <button class="action-btn" @click="showCreatePostModal = true">
-          <span class="action-icon">😊</span>
-          Sentimiento
+          <span>Crear Publicación</span>
         </button>
       </div>
     </div>
@@ -25,22 +20,25 @@
     <!-- Filtros del feed -->
     <div class="feed-filters">
       <button 
-        :class="['filter-btn', { active: feedFilter === 'all' }]" 
-        @click="feedFilter = 'all'"
+        :class="['filter-btn', { active: feedFilter === 'todos' }]" 
+        @click="changeFeedFilter('todos')"
       >
-        🌐 Todos
+        <span class="filter-icon">🌐</span>
+        <span>Todos</span>
       </button>
       <button 
-        :class="['filter-btn', { active: feedFilter === 'friends' }]" 
-        @click="feedFilter = 'friends'"
+        :class="['filter-btn', { active: feedFilter === 'siguiendo' }]" 
+        @click="changeFeedFilter('siguiendo')"
       >
-        👥 Amigos
+        <span class="filter-icon">👥</span>
+        <span>Siguiendo</span>
       </button>
       <button 
-        :class="['filter-btn', { active: feedFilter === 'carrera' }]" 
-        @click="feedFilter = 'carrera'"
+        :class="['filter-btn', { active: feedFilter === 'mi_carrera' }]" 
+        @click="changeFeedFilter('mi_carrera')"
       >
-        🎓 Mi Carrera
+        <span class="filter-icon">🎓</span>
+        <span>Mi Carrera</span>
       </button>
     </div>
 
@@ -52,140 +50,161 @@
 
     <!-- Lista de posts -->
     <div v-else class="posts-list">
-      <PostCard 
-        v-for="post in filteredPosts" 
-        :key="post.id" 
-        :post="post"
-        @like="handleLike"
-        @comment="handleComment"
-        @share="handleShare"
-      />
+      <template v-if="posts.length > 0">
+        <PostCard 
+          v-for="post in posts" 
+          :key="post.id" 
+          :post="post"
+          @delete="handleDelete"
+        />
+
+        <!-- Load more -->
+        <div v-if="hasMorePosts" class="load-more-section">
+          <button @click="loadMorePosts" class="btn-load-more" :disabled="loadingMore">
+            <span v-if="loadingMore">
+              <div class="spinner-small"></div>
+              Cargando...
+            </span>
+            <span v-else>Ver más publicaciones</span>
+          </button>
+        </div>
+      </template>
 
       <!-- Empty state -->
-      <div v-if="filteredPosts.length === 0" class="empty-state">
+      <div v-else class="empty-state">
         <div class="empty-icon">📭</div>
         <h3>No hay publicaciones</h3>
-        <p>Sé el primero en compartir algo con la comunidad</p>
+        <p>{{ getEmptyStateMessage() }}</p>
         <button @click="showCreatePostModal = true" class="btn-primary">
+          <span class="btn-icon">✨</span>
           Crear publicación
         </button>
       </div>
     </div>
 
-    <!-- Modal para crear post -->
-    <CreatePostModal 
-      v-if="showCreatePostModal" 
-      @close="showCreatePostModal = false"
-      @created="handlePostCreated"
-    />
+    <!-- Modal -->
+    <Teleport to="body">
+      <CreatePostModal 
+        v-if="showCreatePostModal" 
+        @close="showCreatePostModal = false"
+        @created="handlePostCreated"
+      />
+    </Teleport>
 
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { getPosts, deletePost } from '../services/posts'
 import PostCard from '../components/Feed/PostCard.vue'
 import CreatePostModal from '../components/Feed/CreatePostModal.vue'
 
 const currentUser = ref(null)
 const posts = ref([])
 const loading = ref(true)
+const loadingMore = ref(false)
 const showCreatePostModal = ref(false)
-const feedFilter = ref('all')
+const feedFilter = ref('todos')
+const currentPage = ref(1)
+const hasMorePosts = ref(false)
 
-// Cargar usuario actual
-onMounted(() => {
-  const userData = localStorage.getItem('user')
-  if (userData) {
-    currentUser.value = JSON.parse(userData)
-  }
-  loadPosts()
+const userName = computed(() => {
+  return currentUser.value?.nombre?.split(' ')[0] || 'Victor'
 })
 
-// Cargar posts (simulado - luego conectar con API)
+onMounted(async () => {
+  const userData = localStorage.getItem('user')
+  if (userData) {
+    try {
+      currentUser.value = JSON.parse(userData)
+    } catch (e) {
+      console.error('Error parsing user data:', e)
+    }
+  }
+  await loadPosts()
+})
+
 const loadPosts = async () => {
   loading.value = true
   
-  // Simulación - reemplazar con llamada real a API
-  setTimeout(() => {
-    posts.value = [
-      {
-        id: 1,
-        user: {
-          id: 2,
-          nombre: 'María González',
-          foto: null,
-          carrera: 'Tecnologías de la Información'
-        },
-        texto: '¡Acabo de terminar mi proyecto final! 🎉 Gracias a todos por el apoyo.',
-        images: [],
-        tiene_video: false,
-        likes_count: 15,
-        comments_count: 3,
-        shares_count: 1,
-        liked_by_me: false,
-        created_at: '2025-01-15T10:30:00Z'
-      },
-      {
-        id: 2,
-        user: {
-          id: 3,
-          nombre: 'Carlos Ramírez',
-          foto: null,
-          carrera: 'Administración'
-        },
-        texto: '¿Alguien quiere formar equipo para el hackathon del próximo mes? 💻',
-        images: [],
-        tiene_video: false,
-        likes_count: 8,
-        comments_count: 5,
-        shares_count: 0,
-        liked_by_me: true,
-        created_at: '2025-01-15T09:15:00Z'
-      }
-    ]
+  try {
+    const response = await getPosts(feedFilter.value, currentPage.value, 10)
+    
+    const postsData = response.data || []
+    
+    if (currentPage.value > 1) {
+      posts.value = [...posts.value, ...postsData]
+    } else {
+      posts.value = postsData
+    }
+    
+    hasMorePosts.value = response.current_page < response.last_page
+    
+  } catch (error) {
+    console.error('Error al cargar posts:', error)
+    posts.value = []
+    hasMorePosts.value = false
+  } finally {
     loading.value = false
-  }, 1000)
-}
-
-// Filtrar posts según el filtro seleccionado
-const filteredPosts = computed(() => {
-  if (feedFilter.value === 'all') return posts.value
-  if (feedFilter.value === 'friends') {
-    // Filtrar solo posts de amigos (implementar lógica)
-    return posts.value
-  }
-  if (feedFilter.value === 'carrera') {
-    // Filtrar solo posts de la misma carrera
-    return posts.value.filter(post => 
-      post.user.carrera === currentUser.value?.carrera
-    )
-  }
-  return posts.value
-})
-
-// Handlers
-const handleLike = (postId) => {
-  const post = posts.value.find(p => p.id === postId)
-  if (post) {
-    post.liked_by_me = !post.liked_by_me
-    post.likes_count += post.liked_by_me ? 1 : -1
   }
 }
 
-const handleComment = (postId) => {
-  console.log('Comentar en post:', postId)
-  // Implementar lógica de comentarios
+const changeFeedFilter = async (filter) => {
+  if (filter === feedFilter.value) return
+  
+  feedFilter.value = filter
+  currentPage.value = 1
+  posts.value = []
+  await loadPosts()
 }
 
-const handleShare = (postId) => {
-  console.log('Compartir post:', postId)
-  // Implementar lógica de compartir
+const loadMorePosts = async () => {
+  if (loadingMore.value || !hasMorePosts.value) return
+  
+  loadingMore.value = true
+  currentPage.value++
+  
+  try {
+    const response = await getPosts(feedFilter.value, currentPage.value, 10)
+    posts.value = [...posts.value, ...(response.data || [])]
+    hasMorePosts.value = response.current_page < response.last_page
+  } catch (error) {
+    console.error('Error al cargar más posts:', error)
+    currentPage.value-- // Revert page increment
+  } finally {
+    loadingMore.value = false
+  }
+}
+
+const handleDelete = async (postId) => {
+  if (!confirm('¿Estás seguro de que quieres eliminar esta publicación?')) {
+    return
+  }
+  
+  try {
+    await deletePost(postId)
+    posts.value = posts.value.filter(p => p.id !== postId)
+  } catch (error) {
+    console.error('Error al eliminar post:', error)
+    alert('No se pudo eliminar la publicación')
+  }
 }
 
 const handlePostCreated = (newPost) => {
-  posts.value.unshift(newPost)
+  if (newPost) {
+    posts.value.unshift(newPost)
+  }
   showCreatePostModal.value = false
+}
+
+const getEmptyStateMessage = () => {
+  const messages = {
+    siguiendo: 'Sigue a más usuarios para ver sus publicaciones aquí',
+    mi_carrera: 'Aún no hay publicaciones de tu carrera',
+    todos: 'Sé el primero en compartir algo con la comunidad'
+  }
+  return messages[feedFilter.value] || messages.todos
 }
 </script>
 
@@ -193,46 +212,41 @@ const handlePostCreated = (newPost) => {
 .dashboard {
   max-width: 680px;
   margin: 0 auto;
+  padding-bottom: 2rem;
 }
 
-/* === CREATE POST CARD === */
 .create-post-card {
   background: white;
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 1rem;
   margin-bottom: 1rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.create-post-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .create-post-header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-
-.create-post-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
+  margin-bottom: 0.75rem;
 }
 
 .create-post-input {
-  flex: 1;
-  padding: 0.75rem 1rem;
+  padding: 0.875rem 1.25rem;
   background: #f0f2f5;
-  border: none;
   border-radius: 24px;
-  text-align: left;
-  color: #65676b;
-  cursor: pointer;
-  font-size: 1rem;
   transition: background 0.2s;
 }
 
-.create-post-input:hover {
+.create-post-card:hover .create-post-input {
   background: #e4e6eb;
+}
+
+.placeholder-text {
+  color: #65676b;
+  font-size: 1rem;
 }
 
 .create-post-actions {
@@ -244,10 +258,10 @@ const handlePostCreated = (newPost) => {
 
 .action-btn {
   flex: 1;
-  padding: 0.5rem;
+  padding: 0.625rem 0.75rem;
   background: transparent;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -255,7 +269,8 @@ const handlePostCreated = (newPost) => {
   gap: 0.5rem;
   color: #65676b;
   font-weight: 600;
-  transition: background 0.2s;
+  font-size: 0.9rem;
+  transition: all 0.2s;
 }
 
 .action-btn:hover {
@@ -263,46 +278,54 @@ const handlePostCreated = (newPost) => {
 }
 
 .action-icon {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
 }
 
-/* === FEED FILTERS === */
 .feed-filters {
   background: white;
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 0.5rem;
   margin-bottom: 1rem;
   display: flex;
   gap: 0.5rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .filter-btn {
   flex: 1;
-  padding: 0.5rem 1rem;
+  padding: 0.625rem 1rem;
   background: transparent;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   font-weight: 600;
+  font-size: 0.9rem;
   color: #65676b;
-  transition: all 0.2s;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
 }
 
-.filter-btn:hover {
+.filter-btn:hover:not(.active) {
   background: #f0f2f5;
 }
 
 .filter-btn.active {
-  background: #e7f3f1;
-  color: #00b49d;
+  background: linear-gradient(135deg, #00b49d 0%, #009688 100%);
+  color: white;
+  box-shadow: 0 2px 8px rgba(0, 180, 157, 0.3);
 }
 
-/* === LOADING === */
+.filter-icon {
+  font-size: 1.1rem;
+}
+
 .loading-posts {
   background: white;
-  border-radius: 8px;
-  padding: 3rem;
+  border-radius: 12px;
+  padding: 4rem 2rem;
   text-align: center;
 }
 
@@ -310,76 +333,129 @@ const handlePostCreated = (newPost) => {
   border: 4px solid #f0f2f5;
   border-top: 4px solid #00b49d;
   border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  animation: spin 1s linear infinite;
+  width: 48px;
+  height: 48px;
+  animation: spin 0.8s linear infinite;
   margin: 0 auto 1rem;
 }
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+.spinner-small {
+  display: inline-block;
+  border: 3px solid #fff;
+  border-top: 3px solid transparent;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  animation: spin 0.6s linear infinite;
+  margin-right: 0.5rem;
+  vertical-align: middle;
 }
 
-/* === POSTS LIST === */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 .posts-list {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-/* === EMPTY STATE === */
+.load-more-section {
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.btn-load-more {
+  padding: 0.875rem 2rem;
+  background: white;
+  color: #00b49d;
+  border: 2px solid #00b49d;
+  border-radius: 24px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-load-more:hover:not(:disabled) {
+  background: #00b49d;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 180, 157, 0.3);
+}
+
+.btn-load-more:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .empty-state {
   background: white;
-  border-radius: 8px;
-  padding: 3rem;
+  border-radius: 12px;
+  padding: 4rem 2rem;
   text-align: center;
 }
 
 .empty-icon {
-  font-size: 4rem;
-  margin-bottom: 1rem;
+  font-size: 5rem;
+  margin-bottom: 1.5rem;
+  opacity: 0.8;
 }
 
 .empty-state h3 {
   color: #050505;
-  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .empty-state p {
   color: #65676b;
-  margin-bottom: 1.5rem;
+  font-size: 1rem;
+  margin-bottom: 2rem;
+  line-height: 1.5;
 }
 
 .btn-primary {
-  padding: 0.75rem 2rem;
-  background: #00b49d;
+  padding: 0.875rem 2rem;
+  background: linear-gradient(135deg, #00b49d 0%, #009688 100%);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 24px;
   font-weight: 600;
+  font-size: 1rem;
   cursor: pointer;
   transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: 0 4px 12px rgba(0, 180, 157, 0.3);
 }
 
 .btn-primary:hover {
-  background: #009688;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 180, 157, 0.4);
 }
 
-/* === RESPONSIVE === */
+.btn-icon {
+  font-size: 1.2rem;
+}
+
 @media (max-width: 768px) {
   .dashboard {
-    padding: 0.5rem;
+    padding: 0 0.5rem 2rem;
   }
 
-  .feed-filters {
-    overflow-x: auto;
-    flex-wrap: nowrap;
+  .filter-btn span:not(.filter-icon) {
+    display: none;
   }
 
-  .filter-btn {
-    white-space: nowrap;
+  .action-btn span:not(.action-icon) {
+    display: none;
   }
 }
 </style>

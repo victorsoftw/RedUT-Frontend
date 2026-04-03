@@ -1,4 +1,4 @@
-<!-- frontend/src/components/Profile/HobbiesModal.vue -->
+<!-- frontend/src/components/Profile/HobbiesModal.vue - CORREGIDO -->
 <template>
   <div class="modal-overlay" @click="$emit('close')">
     <div class="modal-container" @click.stop>
@@ -79,10 +79,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, defineProps, defineEmits } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { getAvailableHobbies, addHobby, removeHobby } from '../../services/profile'
-import api from '../../services/api'
 
+// Props y emits (sin import - son macros)
 const props = defineProps({
   userHobbies: {
     type: Array,
@@ -108,9 +108,8 @@ const availableHobbies = computed(() => {
 onMounted(async () => {
   loading.value = true
   try {
-    // Cargar hobbies desde el backend
-    const response = await api.get('/hobbies')
-    allHobbies.value = response.data
+    // Usar la función del servicio
+    allHobbies.value = await getAvailableHobbies()
   } catch (err) {
     console.error('Error al cargar hobbies:', err)
     error.value = 'No se pudieron cargar los hobbies'

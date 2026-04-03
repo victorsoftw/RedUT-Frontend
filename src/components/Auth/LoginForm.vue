@@ -116,26 +116,39 @@ export default {
       try {
         const res = await login(this.form)
         
-        // Si es administrador, mostrar modal de código
-        if (res.data.requires_admin_verification) {
+        // 🎯 CASO 1: Si requiere código de admin
+        if (res.data.requires_admin_code) {
+          console.log('🔐 Requiere código de admin')
           this.tempAdminEmail = this.form.email
           this.showAdminCodeModal = true
           this.loading = false
           return
         }
 
-        // Si es usuario normal, guardar token y redirigir
+        // 🎯 CASO 2: Login exitoso
         if (res.data.access_token) {
+          console.log('✅ Login exitoso')
+          
+          // Guardar token
           localStorage.setItem('access_token', res.data.access_token)
           
+          // Guardar usuario completo
           if (res.data.user) {
             localStorage.setItem('user', JSON.stringify(res.data.user))
+            console.log('✅ Usuario guardado:', res.data.user)
           }
           
-          this.$router.push('/')
+          // 🎯 REDIRIGIR SEGÚN EL BACKEND
+          const redirectPath = res.data.redirect || '/dashboard'
+          const isAdmin = res.data.is_admin || false
+          
+          console.log(`🎯 Redirigiendo a: ${redirectPath}`)
+          console.log(`👤 Es admin: ${isAdmin}`)
+          
+          this.$router.push(redirectPath)
         }
       } catch (err) {
-        console.error(err)
+        console.error('❌ Error en login:', err)
         
         if (err.response?.status === 403) {
           this.error = 'Debes verificar tu correo electrónico antes de iniciar sesión.'
@@ -159,17 +172,26 @@ export default {
           code: this.adminCode
         })
 
-        // Guardar token y redirigir
+        console.log('✅ Código verificado')
+
+        // Guardar token
         localStorage.setItem('access_token', res.data.access_token)
         
+        // Guardar usuario completo
         if (res.data.user) {
           localStorage.setItem('user', JSON.stringify(res.data.user))
+          console.log('✅ Usuario admin guardado:', res.data.user)
         }
 
         this.closeAdminModal()
-        this.$router.push('/')
+        
+        // 🎯 REDIRIGIR SEGÚN EL BACKEND
+        const redirectPath = res.data.redirect || '/admin/dashboard'
+        console.log(`🎯 Redirigiendo admin a: ${redirectPath}`)
+        
+        this.$router.push(redirectPath)
       } catch (err) {
-        console.error(err)
+        console.error('❌ Error verificando código:', err)
         this.adminCodeError = err.response?.data?.message || 'Código inválido. Intenta nuevamente.'
       } finally {
         this.verifyingCode = false

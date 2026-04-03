@@ -12,15 +12,17 @@
           
           <div class="form-row">
             <div class="form-group">
-              <label for="nombre">Nombre</label>
+              <label for="nombre">Nombre *</label>
               <input
                 id="nombre"
                 v-model="formData.nombre"
                 type="text"
                 placeholder="Tu nombre"
-                disabled
+                required
+                minlength="1"
+                maxlength="50"
               />
-              <p class="field-hint">El nombre no se puede cambiar</p>
+              <p class="field-hint">Este campo es obligatorio, pero puedes ocultarlo en la configuración de privacidad</p>
             </div>
 
             <div class="form-group">
@@ -29,9 +31,28 @@
                 id="apellidos"
                 v-model="formData.apellidos"
                 type="text"
-                placeholder="Tus apellidos"
+                placeholder="Tus apellidos (opcional)"
+              />
+              <p class="field-hint">Puedes dejarlo en blanco o configurar su privacidad abajo</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="username">Nombre de usuario (username) *</label>
+            <div class="username-input-group">
+              <span class="username-prefix">@</span>
+              <input
+                id="username"
+                v-model="formData.username"
+                type="text"
+                placeholder="username"
+                pattern="[a-zA-Z0-9_-]+"
+                minlength="6"
+                maxlength="30"
+                required
               />
             </div>
+            <p class="field-hint">Solo letras, números, guiones y guiones bajos. Mínimo 6 caracteres. Siempre visible.</p>
           </div>
 
           <div class="form-row">
@@ -112,7 +133,7 @@
             <div class="form-group">
               <label for="sentimental_status_id">Estado sentimental</label>
               <select id="sentimental_status_id" v-model="formData.sentimental_status_id">
-                <option value="">Selecciona...</option>
+                <option :value="null">Selecciona...</option>
                 <option 
                   v-for="status in sentimentalStatuses" 
                   :key="status.id" 
@@ -126,7 +147,7 @@
             <div class="form-group">
               <label for="actividad_extracurricular_id">Actividad extracurricular</label>
               <select id="actividad_extracurricular_id" v-model="formData.actividad_extracurricular_id">
-                <option value="">Selecciona...</option>
+                <option :value="null">Selecciona...</option>
                 <option 
                   v-for="activity in extracurricularActivities" 
                   :key="activity.id" 
@@ -139,26 +160,79 @@
           </div>
         </div>
 
-        <!-- Privacidad -->
+        <!-- Privacidad - CORREGIDO -->
         <div class="form-section">
-          <h4 class="section-title">Privacidad</h4>
+          <h4 class="section-title">Configuración de privacidad</h4>
+          <p class="section-description">Selecciona qué información deseas mostrar en tu perfil público</p>
           
           <div class="privacy-options">
+            
+            <!-- NUEVO: Mostrar nombre completo -->
             <label class="checkbox-label">
-              <input type="checkbox" v-model="formData.show_email" />
-              <span>Mostrar mi email en el perfil</span>
+              <input type="checkbox" v-model="formData.show_name" :true-value="true" :false-value="false" />
+              <span>Mostrar mi nombre completo</span>
             </label>
 
             <label class="checkbox-label">
-              <input type="checkbox" v-model="formData.show_phone" />
-              <span>Mostrar mi teléfono en el perfil</span>
+              <input type="checkbox" v-model="formData.show_email" :true-value="true" :false-value="false" />
+              <span>Mostrar mi email</span>
+            </label>
+
+            <!-- NUEVO: Mostrar matrícula -->
+            <label class="checkbox-label">
+              <input type="checkbox" v-model="formData.show_matricula" :true-value="true" :false-value="false" />
+              <span>Mostrar mi matrícula</span>
             </label>
 
             <label class="checkbox-label">
-              <input type="checkbox" v-model="formData.show_birthday" />
+              <input type="checkbox" v-model="formData.show_phone" :true-value="true" :false-value="false" />
+              <span>Mostrar mi teléfono</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" v-model="formData.show_birthday" :true-value="true" :false-value="false" />
               <span>Mostrar mi fecha de nacimiento</span>
             </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" v-model="formData.show_bio" :true-value="true" :false-value="false" />
+              <span>Mostrar mi biografía</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" v-model="formData.show_genero" :true-value="true" :false-value="false" />
+              <span>Mostrar mi género</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" v-model="formData.show_ubicacion" :true-value="true" :false-value="false" />
+              <span>Mostrar mi ubicación</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" v-model="formData.show_website" :true-value="true" :false-value="false" />
+              <span>Mostrar mi sitio web</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" v-model="formData.show_sentimental" :true-value="true" :false-value="false" />
+              <span>Mostrar mi estado sentimental</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" v-model="formData.show_actividad" :true-value="true" :false-value="false" />
+              <span>Mostrar mi actividad extracurricular</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" v-model="formData.show_hobbies" :true-value="true" :false-value="false" />
+              <span>Mostrar mis hobbies</span>
+            </label>
           </div>
+
+          <p class="privacy-note">
+            ℹ️ Tu @username, universidad, dirección académica y carrera siempre serán visibles
+          </p>
         </div>
 
         <!-- Mensajes de error/éxito -->
@@ -181,9 +255,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted, defineProps, defineEmits } from 'vue'
+import { ref, onMounted } from 'vue'
 import { updateProfile, getSentimentalStatuses, getExtracurricularActivities } from '../../services/profile'
-import api from '../../services/api'
 
 const props = defineProps({
   profile: {
@@ -197,17 +270,27 @@ const emit = defineEmits(['updated', 'cancel'])
 const formData = ref({
   nombre: '',
   apellidos: '',
+  username: '',
   birthday: '',
   genero: '',
   description: '',
   telefono: '',
   ubicacion: '',
   website: '',
-  sentimental_status_id: '',
-  actividad_extracurricular_id: '',
+  sentimental_status_id: null,
+  actividad_extracurricular_id: null,
+  show_name: true,        // NUEVO
   show_email: true,
+  show_matricula: true,   // NUEVO
   show_phone: false,
-  show_birthday: false
+  show_birthday: true,
+  show_bio: true,
+  show_genero: true,
+  show_ubicacion: true,
+  show_website: true,
+  show_sentimental: true,
+  show_actividad: true,
+  show_hobbies: true
 })
 
 const sentimentalStatuses = ref([])
@@ -216,30 +299,50 @@ const loading = ref(false)
 const error = ref(null)
 const success = ref(null)
 
-// Cargar datos iniciales
 onMounted(async () => {
-  // Rellenar formulario con datos actuales
+  console.log('🔵 Props recibidos:', props.profile)
+  
   if (props.profile) {
-    formData.value = { ...formData.value, ...props.profile }
+    // Datos básicos del usuario
+    formData.value.nombre = props.profile.nombre || ''
+    formData.value.apellidos = props.profile.apellidos || ''
+    formData.value.username = props.profile.username || ''
+    
+    // Datos del perfil
+    formData.value.birthday = props.profile.birthday || ''
+    formData.value.genero = props.profile.genero || ''
+    formData.value.description = props.profile.description || ''
+    formData.value.telefono = props.profile.telefono || ''
+    formData.value.ubicacion = props.profile.ubicacion || ''
+    formData.value.website = props.profile.website || ''
+    formData.value.sentimental_status_id = props.profile.sentimental_status_id || null
+    formData.value.actividad_extracurricular_id = props.profile.actividad_extracurricular_id || null
+    
+    // Privacidad - CORREGIDO
+    formData.value.show_name = Boolean(props.profile.show_name ?? true)           // NUEVO
+    formData.value.show_email = Boolean(props.profile.show_email ?? true)
+    formData.value.show_matricula = Boolean(props.profile.show_matricula ?? true) // NUEVO
+    formData.value.show_phone = Boolean(props.profile.show_phone ?? false)
+    formData.value.show_birthday = Boolean(props.profile.show_birthday ?? true)
+    formData.value.show_bio = Boolean(props.profile.show_bio ?? true)
+    formData.value.show_genero = Boolean(props.profile.show_genero ?? true)
+    formData.value.show_ubicacion = Boolean(props.profile.show_ubicacion ?? true)
+    formData.value.show_website = Boolean(props.profile.show_website ?? true)
+    formData.value.show_sentimental = Boolean(props.profile.show_sentimental ?? true)
+    formData.value.show_actividad = Boolean(props.profile.show_actividad ?? true)
+    formData.value.show_hobbies = Boolean(props.profile.show_hobbies ?? true)
   }
 
-  // Obtener usuario para nombre
-  const userData = JSON.parse(localStorage.getItem('user') || '{}')
-  formData.value.nombre = userData.nombre || ''
-
-  // Cargar opciones de selects
   await loadOptions()
 })
 
 const loadOptions = async () => {
   try {
-    // Cargar estados sentimentales
-    const statusResponse = await api.get('/sentimental-statuses')
-    sentimentalStatuses.value = statusResponse.data
+    const statusResponse = await getSentimentalStatuses()
+    sentimentalStatuses.value = statusResponse
 
-    // Cargar actividades extracurriculares
-    const activitiesResponse = await api.get('/actividades-extracurriculares')
-    extracurricularActivities.value = activitiesResponse.data
+    const activitiesResponse = await getExtracurricularActivities()
+    extracurricularActivities.value = activitiesResponse
   } catch (err) {
     console.error('Error al cargar opciones:', err)
   }
@@ -251,23 +354,65 @@ const handleSubmit = async () => {
   loading.value = true
 
   try {
-    // Preparar datos (remover nombre que no se puede cambiar)
     const dataToSend = { ...formData.value }
-    delete dataToSend.nombre
+    
+    // Validar username (mínimo 6 caracteres)
+    if (!dataToSend.username || dataToSend.username.length < 6) {
+      error.value = 'El username debe tener al menos 6 caracteres'
+      loading.value = false
+      return
+    }
+    
+    // Convertir valores vacíos de select a null
+    if (dataToSend.sentimental_status_id === '') {
+      dataToSend.sentimental_status_id = null
+    }
+    if (dataToSend.actividad_extracurricular_id === '') {
+      dataToSend.actividad_extracurricular_id = null
+    }
+
+    // Asegurar que los booleanos se envíen correctamente
+    dataToSend.show_name = Boolean(dataToSend.show_name)           // NUEVO
+    dataToSend.show_email = Boolean(dataToSend.show_email)
+    dataToSend.show_matricula = Boolean(dataToSend.show_matricula) // NUEVO
+    dataToSend.show_phone = Boolean(dataToSend.show_phone)
+    dataToSend.show_birthday = Boolean(dataToSend.show_birthday)
+    dataToSend.show_bio = Boolean(dataToSend.show_bio)
+    dataToSend.show_genero = Boolean(dataToSend.show_genero)
+    dataToSend.show_ubicacion = Boolean(dataToSend.show_ubicacion)
+    dataToSend.show_website = Boolean(dataToSend.show_website)
+    dataToSend.show_sentimental = Boolean(dataToSend.show_sentimental)
+    dataToSend.show_actividad = Boolean(dataToSend.show_actividad)
+    dataToSend.show_hobbies = Boolean(dataToSend.show_hobbies)
+
+    console.log('📤 Datos a enviar:', dataToSend)
 
     const response = await updateProfile(dataToSend)
     
+    console.log('✅ Respuesta del servidor:', response)
+    
+    // Actualizar localStorage
+    const currentUser = JSON.parse(localStorage.getItem('user') || '{}')
+    currentUser.nombre = dataToSend.nombre
+    currentUser.apellidos = dataToSend.apellidos
+    currentUser.username = dataToSend.username
+    localStorage.setItem('user', JSON.stringify(currentUser))
+    
     success.value = 'Perfil actualizado correctamente'
-    emit('updated', response.data)
+    emit('updated', response.profile)
 
-    // Limpiar mensaje de éxito después de 3 segundos
     setTimeout(() => {
       success.value = null
     }, 3000)
 
   } catch (err) {
-    console.error('Error al actualizar perfil:', err)
+    console.error('❌ Error al actualizar perfil:', err)
     error.value = err.response?.data?.message || 'Error al actualizar el perfil'
+    
+    if (err.response?.data?.errors) {
+      const errors = Object.values(err.response.data.errors).flat()
+      error.value = errors.join(', ')
+    }
   } finally {
     loading.value = false
   }
@@ -308,6 +453,12 @@ const handleSubmit = async () => {
   font-size: 1.1rem;
   font-weight: 600;
   color: #050505;
+  margin: 0 0 0.5rem 0;
+}
+
+.section-description {
+  font-size: 0.9rem;
+  color: #65676b;
   margin: 0 0 1rem 0;
 }
 
@@ -371,7 +522,6 @@ textarea {
   margin-top: -0.25rem;
 }
 
-/* Privacy options */
 .privacy-options {
   display: flex;
   flex-direction: column;
@@ -385,6 +535,13 @@ textarea {
   cursor: pointer;
   font-size: 0.95rem;
   color: #050505;
+  padding: 0.5rem;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.checkbox-label:hover {
+  background: #f0f2f5;
 }
 
 .checkbox-label input[type="checkbox"] {
@@ -393,7 +550,16 @@ textarea {
   cursor: pointer;
 }
 
-/* Messages */
+.privacy-note {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: #e7f3f1;
+  border-left: 3px solid #00b49d;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  color: #050505;
+}
+
 .error-msg,
 .success-msg {
   padding: 0.75rem;
@@ -414,7 +580,6 @@ textarea {
   border: 1px solid #00b49d;
 }
 
-/* Actions */
 .form-actions {
   display: flex;
   gap: 1rem;
@@ -455,7 +620,6 @@ textarea {
   background: #d8dadf;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .form-row {
     grid-template-columns: 1fr;
@@ -469,5 +633,44 @@ textarea {
   .btn-secondary {
     width: 100%;
   }
+}
+.username-input-group {
+  display: flex;
+  align-items: center;
+  border: 1px solid #ccd0d5;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.username-input-group:focus-within {
+  border-color: #00b49d;
+}
+
+.username-prefix {
+  padding: 0.75rem 0 0.75rem 0.75rem;
+  background: #f0f2f5;
+  color: #65676b;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-right: 1px solid #ccd0d5;
+}
+
+.username-input-group input {
+  flex: 1;
+  border: none;
+  padding: 0.75rem;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+.username-input-group input:focus {
+  outline: none;
+  border: none;
+}
+
+.privacy-indicator-inline {
+  font-size: 0.8rem;
+  margin-left: 0.5rem;
 }
 </style>

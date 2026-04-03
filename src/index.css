@@ -1,8 +1,35 @@
-/* frontend/src/index.css - importa Tailwind si lo usas */
+/* src/index.css - ARCHIVO ÚNICO CONSOLIDADO */
+
+/* ============================================
+   TAILWIND CSS
+   ============================================ */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* reset mínimo */
-* { box-sizing: border-box; }
-html,body,#app { height: 100%; margin: 0; }
+/* ============================================
+   RESET Y BASE
+   ============================================ */
+* { 
+  box-sizing: border-box; 
+}
+
+html, body, #app { 
+  height: 100%; 
+  margin: 0; 
+}
+
+/* ============================================
+   ESTILOS GLOBALES
+   ============================================ */
+body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: linear-gradient(to bottom, #0f5d4f, #0b3b30);
+  color: #fff;
+  min-height: 100vh;
+}
+
+a { 
+  color: #bfead4; 
+  text-decoration: none; 
+}

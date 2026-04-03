@@ -6,7 +6,7 @@
         <!-- Logo -->
         <div class="text-center">
           <img
-            src="/logo.png"
+            src="/src/assets/Logo_RedUT.png"
             alt="RedUT Logo"
             class="mx-auto w-20 h-20 mb-2 drop-shadow-md"
           />

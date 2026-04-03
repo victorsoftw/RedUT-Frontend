@@ -3,7 +3,7 @@
   <div class="modal-overlay" @click="handleClose">
     <div class="modal-container" @click.stop>
       
-      <!-- Header del modal -->
+      <!-- Header -->
       <div class="modal-header">
         <h3>Crear publicación</h3>
         <button class="close-btn" @click="handleClose">
@@ -15,18 +15,18 @@
 
       <!-- Usuario info -->
       <div class="user-info">
-        <img :src="currentUser?.foto || '/default-avatar.png'" alt="Tu foto" class="user-avatar" />
+        <img :src="userAvatar" alt="Tu foto" class="user-avatar" />
         <div>
           <h4>{{ currentUser?.nombre }}</h4>
-          <p class="user-career">{{ userCareer }}</p>
+          <p class="user-career">{{ currentUser?.carrera || 'Desarrollo de Software' }}</p>
         </div>
       </div>
 
-      <!-- Textarea para el contenido -->
+      <!-- Textarea -->
       <div class="post-input-section">
         <textarea
           v-model="postText"
-          placeholder="¿Qué estás pensando?"
+          placeholder="¿Qué quieres compartir?"
           class="post-textarea"
           :maxlength="220"
           ref="textareaRef"
@@ -48,36 +48,28 @@
         </div>
       </div>
 
-      <!-- Opciones de agregar contenido -->
+      <!-- Agregar contenido -->
       <div class="add-options">
         <p class="options-label">Agregar a tu publicación</p>
         <div class="options-buttons">
           <button class="option-btn" @click="triggerImageUpload" :disabled="selectedImages.length >= 4">
             <span class="option-icon">📷</span>
-            <span>Foto/Video</span>
-          </button>
-          <button class="option-btn" disabled>
-            <span class="option-icon">😊</span>
-            <span>Sentimiento</span>
-          </button>
-          <button class="option-btn" disabled>
-            <span class="option-icon">📍</span>
-            <span>Ubicación</span>
+            <span>Foto</span>
           </button>
         </div>
       </div>
 
-      <!-- Input oculto para seleccionar imágenes -->
+      <!-- Input oculto -->
       <input
         type="file"
         ref="imageInputRef"
-        accept="image/*"
+        accept="image/jpeg,image/jpg,image/png,image/gif"
         multiple
         @change="handleImageSelect"
         style="display: none"
       />
 
-      <!-- Botón de publicar -->
+      <!-- Botón publicar -->
       <button 
         class="publish-btn" 
         :disabled="!canPublish || loading"
@@ -86,7 +78,7 @@
         {{ loading ? 'Publicando...' : 'Publicar' }}
       </button>
 
-      <!-- Mensaje de error -->
+      <!-- Error -->
       <p v-if="error" class="error-msg">{{ error }}</p>
 
     </div>
@@ -94,10 +86,12 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, defineEmits } from 'vue'
-import { CARRERAS_MAP } from '../../services/auth'
+import { ref, computed, onMounted } from 'vue'
+import { createPost } from '@/services/posts'
 
 const emit = defineEmits(['close', 'created'])
+
+const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
 
 const currentUser = ref(null)
 const postText = ref('')
@@ -108,28 +102,26 @@ const error = ref(null)
 const textareaRef = ref(null)
 const imageInputRef = ref(null)
 
-// Cargar usuario actual
 onMounted(() => {
   const userData = localStorage.getItem('user')
   if (userData) {
     currentUser.value = JSON.parse(userData)
   }
   
-  // Enfocar textarea
   if (textareaRef.value) {
     textareaRef.value.focus()
   }
 })
 
 // Computed
-const userCareer = computed(() => {
-  if (!currentUser.value?.matricula) return ''
-  const prefijo = `al${currentUser.value.matricula.substring(0, 2)}`
-  return CARRERAS_MAP[prefijo]?.nombre || ''
+const userAvatar = computed(() => {
+  if (!currentUser.value?.foto) return '../public/avatar-default.svg'
+  if (currentUser.value.foto.startsWith('http')) return currentUser.value.foto
+  return `${apiUrl}/storage/${currentUser.value.foto}`
 })
 
 const canPublish = computed(() => {
-  return postText.value.trim().length > 0 || selectedImages.value.length > 0
+  return postText.value.trim().length > 0
 })
 
 // Métodos
@@ -146,18 +138,20 @@ const triggerImageUpload = () => {
 const handleImageSelect = (event) => {
   const files = Array.from(event.target.files)
   
-  // Límite de 4 imágenes
   const remainingSlots = 4 - selectedImages.value.length
   const filesToAdd = files.slice(0, remainingSlots)
   
   filesToAdd.forEach(file => {
-    // Validar tamaño (máx 5MB)
-    if (file.size > 5 * 1024 * 1024) {
+    if (!file.type.startsWith('image/')) {
+      error.value = 'Solo se permiten imágenes'
+      return
+    }
+    
+    if (file.size > 10 * 1024 * 1024) {
       error.value = 'Las imágenes no deben superar los 5MB'
       return
     }
     
-    // Crear preview
     const reader = new FileReader()
     reader.onload = (e) => {
       selectedImages.value.push({
@@ -168,12 +162,12 @@ const handleImageSelect = (event) => {
     reader.readAsDataURL(file)
   })
   
-  // Limpiar input
   event.target.value = ''
 }
 
 const removeImage = (index) => {
   selectedImages.value.splice(index, 1)
+  error.value = null
 }
 
 const handlePublish = async () => {
@@ -183,49 +177,29 @@ const handlePublish = async () => {
   loading.value = true
   
   try {
-    // Crear FormData para enviar imágenes
     const formData = new FormData()
     formData.append('texto', postText.value.trim())
     
     selectedImages.value.forEach((image, index) => {
-      formData.append(`images[${index}]`, image.file)
+      formData.append(`imagenes[${index}]`, image.file)
     })
     
-    // Simular llamada a API (reemplazar con llamada real)
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    const response = await createPost(formData)
     
-    // TODO: Reemplazar con llamada real a la API
-    // const response = await api.post('/posts', formData, {
-    //   headers: { 'Content-Type': 'multipart/form-data' }
-    // })
-    
-    // Crear post mock para demostración
-    const newPost = {
-      id: Date.now(),
-      user: {
-        id: currentUser.value.id,
-        nombre: currentUser.value.nombre,
-        foto: currentUser.value.foto,
-        carrera: userCareer.value
-      },
-      texto: postText.value.trim(),
-      images: selectedImages.value.map(img => ({
-        imagen_url: img.preview
-      })),
-      tiene_video: false,
-      likes_count: 0,
-      comments_count: 0,
-      shares_count: 0,
-      liked_by_me: false,
-      created_at: new Date().toISOString()
-    }
-    
-    emit('created', newPost)
+    emit('created', response.post)
     emit('close')
     
   } catch (err) {
     console.error('Error al publicar:', err)
-    error.value = 'Error al crear la publicación. Intenta nuevamente.'
+    
+    if (err.response?.data?.errors) {
+      const errors = err.response.data.errors
+      error.value = Object.values(errors).flat().join(', ')
+    } else if (err.response?.data?.message) {
+      error.value = err.response.data.message
+    } else {
+      error.value = 'Error al crear la publicación'
+    }
   } finally {
     loading.value = false
   }
@@ -233,6 +207,7 @@ const handlePublish = async () => {
 </script>
 
 <style scoped>
+/* (Mantener los mismos estilos que ya tienes) */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -257,7 +232,6 @@ const handlePublish = async () => {
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.3);
 }
 
-/* === HEADER === */
 .modal-header {
   display: flex;
   align-items: center;
@@ -295,7 +269,6 @@ const handlePublish = async () => {
   color: #050505;
 }
 
-/* === USER INFO === */
 .user-info {
   display: flex;
   align-items: center;
@@ -323,7 +296,6 @@ const handlePublish = async () => {
   font-weight: 600;
 }
 
-/* === POST INPUT === */
 .post-input-section {
   padding: 0 1rem 1rem;
   position: relative;
@@ -360,7 +332,6 @@ const handlePublish = async () => {
   font-weight: 600;
 }
 
-/* === IMAGES PREVIEW === */
 .images-preview {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -407,7 +378,6 @@ const handlePublish = async () => {
   color: white;
 }
 
-/* === ADD OPTIONS === */
 .add-options {
   padding: 0.75rem 1rem;
   border: 1px solid #e4e6eb;
@@ -456,7 +426,6 @@ const handlePublish = async () => {
   font-size: 1.2rem;
 }
 
-/* === PUBLISH BUTTON === */
 .publish-btn {
   width: calc(100% - 2rem);
   margin: 0 1rem 1rem;
@@ -481,7 +450,6 @@ const handlePublish = async () => {
   cursor: not-allowed;
 }
 
-/* === ERROR === */
 .error-msg {
   color: #e41e3f;
   font-size: 0.85rem;
@@ -490,25 +458,6 @@ const handlePublish = async () => {
   margin: 0;
 }
 
-/* === SCROLLBAR === */
-.modal-container::-webkit-scrollbar {
-  width: 8px;
-}
-
-.modal-container::-webkit-scrollbar-track {
-  background: #f0f2f5;
-}
-
-.modal-container::-webkit-scrollbar-thumb {
-  background: #bcc0c4;
-  border-radius: 4px;
-}
-
-.modal-container::-webkit-scrollbar-thumb:hover {
-  background: #8a8d91;
-}
-
-/* === RESPONSIVE === */
 @media (max-width: 640px) {
   .modal-container {
     max-width: 100%;
