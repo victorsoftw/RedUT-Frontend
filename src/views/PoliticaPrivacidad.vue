@@ -4,7 +4,7 @@
 
     <p><strong>Fecha de entrada en vigor: 2025-18-11</strong></p>
     <div style="margin: 2rem 0;"></div>
-    <p>
+    <div>
     <strong>1. RESPONSABLE</strong>
     RedUT, operado por la.redut.01@gmail.com, es el responsable del tratamiento de tus datos personales. Contacto: la.redut.01@gmail.com
     <div style="margin: 1rem 0;"></div>
@@ -48,7 +48,7 @@
     <div style="margin: 1rem 0;"></div>
     <strong>13. CONTACTO</strong>
     Solicitudes ARCO, dudas o quejas: **la.redut.01@gmail.com*
-    </p>
+    </div>
   </section>
 </template>
 

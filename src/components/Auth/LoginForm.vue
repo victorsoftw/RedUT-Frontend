@@ -33,6 +33,13 @@
       {{ loading ? 'Ingresando...' : 'Ingresar' }}
     </button>
 
+    <!-- Recuperar contraseña -->
+    <div class="forgot-password-link">
+      <router-link to="/forgot-password" class="forgot-link">
+        ¿Olvidaste tu contraseña?
+      </router-link>
+    </div>
+
     <p v-if="error" class="error-msg">{{ error }}</p>
 
     <!-- Separador -->
@@ -341,6 +348,24 @@ input::placeholder {
 .google-icon {
   width: 20px;
   height: 20px;
+}
+
+.forgot-password-link {
+  text-align: center;
+  margin-top: -0.25rem;
+}
+
+.forgot-link {
+  color: #00b49d;
+  font-size: 0.85rem;
+  text-decoration: none;
+  opacity: 0.85;
+  transition: opacity 0.2s;
+}
+
+.forgot-link:hover {
+  opacity: 1;
+  text-decoration: underline;
 }
 
 .error-msg {

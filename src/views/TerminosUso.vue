@@ -4,7 +4,7 @@
 
     <p><strong>Fecha de entrada en vigor: 2025-18-11</strong></p>
     <div style="margin: 2rem 0;"></div>
-    <p>
+    <div>
       <strong>1. PARTES Y ACEPTACIÓN</strong>
       Estos Términos de Uso ("Términos") regulan el acceso y uso de la plataforma RedUT (sitio web y aplicaciones móviles) que opera [RedUT, S.A. de C.V.] ("RedUT", "nosotros", "nuestro"). Al registrarte o usar la plataforma aceptas estos Términos y la Política de Privacidad.
       <div style="margin: 1rem 0;"></div>
@@ -50,7 +50,7 @@
       <div style="margin: 1rem 0;"></div>
       <strong>14. DATOS DE CONTACTO</strong>
       Si tienes preguntas o reportes, escríbenos a: **la.redut.01@gmail.com**
-    </p>
+    </div>
   </section>
 </template>
 

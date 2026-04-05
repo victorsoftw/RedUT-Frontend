@@ -66,7 +66,10 @@
           <!-- Info central - TODO EN FONDO BLANCO -->
           <div class="user-info-section">
             <h1 class="user-name">{{ userName }}</h1>
-            <p class="user-username">@{{ userProfile?.username }}</p>
+            <p class="user-username">
+              @{{ userProfile?.username }}
+              <span v-if="amigosMutuos" class="badge-mutual" title="Te sigue y le sigues">Amigos</span>
+            </p>
             
             <div class="user-academic-info">
               <p class="user-career">{{ carreraName }}</p>
@@ -131,6 +134,27 @@
                 </svg>
                 {{ followLoading ? 'Cargando...' : 'Siguiendo' }}
               </button>
+
+              <!-- Menú 3 puntos  —  RF-028 -->
+              <div class="more-options-menu" ref="moreMenuRef">
+                <button class="btn-more-options" @click="showMoreMenu = !showMoreMenu" title="Más opciones">
+                  <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                    <circle cx="12" cy="5" r="2"/>
+                    <circle cx="12" cy="12" r="2"/>
+                    <circle cx="12" cy="19" r="2"/>
+                  </svg>
+                </button>
+                <transition name="dropdown">
+                  <div v-if="showMoreMenu" class="more-dropdown">
+                    <button class="more-dropdown-item report" @click="handleReportUser">
+                      🚩 Reportar usuario
+                    </button>
+                    <button class="more-dropdown-item block" @click="handleBlockUser">
+                      🚫 Bloquear usuario
+                    </button>
+                  </div>
+                </transition>
+              </div>
             </div>
           </div>
 
@@ -404,12 +428,21 @@
       </div>
     </template>
 
-    <!-- Modales -->
-    <PhotoUploadModal 
-      v-if="showPhotoModal"
-      @close="showPhotoModal = false"
-      @uploaded="handlePhotoUploaded"
-    />
+      <Teleport to="body">
+        <PhotoUploadModal
+          v-if="showUploadModal"
+          :current-photo="userProfile?.foto"
+          @close="showUploadModal = false"
+          @upload="handlePhotoUpload"
+        />
+
+        <ReportModal
+          v-if="showReportModal"
+          target-type="user"
+          :target-id="userProfile.id"
+          @close="showReportModal = false"
+        />
+      </Teleport>
 
     <HobbiesModal
       v-if="showHobbiesModal"
@@ -434,11 +467,12 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getMyProfile, getUserProfile, deleteProfilePhoto } from '../services/profile'
 import { followUser, unfollowUser } from '../services/users'
+import { blockUser } from '../services/friends'
 import { getUserPosts } from '../services/posts'
 import EditProfileForm from '../components/Profile/EditProfileForm.vue'
 import PhotoUploadModal from '../components/Profile/PhotoUploadModal.vue'
-import HobbiesModal from '../components/Profile/HobbiesModal.vue'
 import FollowersModal from '../components/Profile/FollowersModal.vue'
+import ReportModal from '../components/Common/ReportModal.vue'
 import PostCard from '../components/Feed/PostCard.vue'
 
 const route = useRoute()
@@ -450,10 +484,17 @@ const actividadExtracurricular = ref(null)
 const isEditing = ref(false)
 const showPhotoModal = ref(false)
 const showPhotoMenu = ref(false)
+const activeTab = ref('posts')
+const moreMenuRef = ref(null)
+
+const showReportModal = ref(false)
+
+
 const showHobbiesModal = ref(false)
 const showFollowersModal = ref(false)
 const followersModalTab = ref('followers')
 const isFollowing = ref(false)
+const amigosMutuos = ref(false)
 const postsCount = ref(0)
 const followersCount = ref(0)
 const followingCount = ref(0)
@@ -603,10 +644,13 @@ const loadProfile = async () => {
     
     if (isOwnProfile.value) {
       response = await getMyProfile()
+      isFollowing.value = false
+      amigosMutuos.value = false
     } else {
       try {
         response = await getUserProfile(route.params.username)
         isFollowing.value = response.relationship?.is_following || false
+        amigosMutuos.value = response.relationship?.is_mutual || false
       } catch (error) {
         if (error.response?.status === 404) {
           profileNotFound.value = true
@@ -800,6 +844,31 @@ const handleClickOutside = (event) => {
   
   if (photoMenu && editBtn && !photoMenu.contains(event.target) && !editBtn.contains(event.target)) {
     showPhotoMenu.value = false
+  }
+
+  if (moreMenuRef.value && !moreMenuRef.value.contains(event.target)) {
+    showMoreMenu.value = false
+  }
+}
+
+const handleReportUser = () => {
+  showMoreMenu.value = false
+  showReportModal.value = true
+}
+
+const handleBlockUser = async () => {
+  showMoreMenu.value = false
+  if (!confirm(`¿Bloquear a @${userProfile.value?.username}? No podrán interactuar entre ustedes.`)) return
+  
+  loading.value = true
+  try {
+    await blockUser(userProfile.value.id)
+    alert('Usuario bloqueado exitosamente')
+    router.push('/inicio')
+  } catch (error) {
+    console.error('Error al bloquear:', error)
+    alert('Error al bloquear usuario')
+    loading.value = false
   }
 }
 
@@ -1020,14 +1089,6 @@ onUnmounted(() => {
 
 /* Username más compacto */
 .user-username {
-  font-size: 1rem;
-  color: #00b49d;
-  font-weight: 600;
-  margin: 0 0 0.75rem 0;
-  word-wrap: break-word;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -1087,6 +1148,74 @@ onUnmounted(() => {
 
 .btn-primary:hover:not(:disabled) {
   background: #009688;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+/* More options menu (3 dots) */
+.more-options-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.btn-more-options {
+  background: transparent;
+  border: 1px solid #ccd0d5;
+  color: #050505;
+  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-more-options:hover {
+  background: #f0f2f5;
+  border-color: #bec3c9;
+}
+
+.more-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 0.5rem;
+  background: white;
+  border: 1px solid #e4e6eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  min-width: 200px;
+  overflow: hidden;
+  z-index: 10;
+}
+
+.more-dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: white;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 0.9rem;
+}
+
+.more-dropdown-item:hover {
+  background: #f0f2f5;
+}
+
+.more-dropdown-item.report {
+  color: #e41e3f;
+}
+
+.more-dropdown-item.block {
+  color: #e41e3f;
 }
 
 .btn-primary:disabled {

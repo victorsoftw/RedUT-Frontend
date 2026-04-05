@@ -1,0 +1,209 @@
+<!-- frontend/src/views/EventsView.vue -->
+<template>
+  <div class="events-page">
+    <!-- Header -->
+    <div class="events-header">
+      <h2>Vida Universitaria</h2>
+      <p>Entérate de las últimas noticias y eventos de la institución</p>
+    </div>
+
+    <!-- Pestañas de filtrado (Todo | Noticias | Eventos) -->
+    <div class="tabs-container">
+      <button 
+        class="tab-btn" 
+        :class="{ active: currentTab === 'all' }" 
+        @click="currentTab = 'all'"
+      >
+        Todo
+      </button>
+      <button 
+        class="tab-btn" 
+        :class="{ active: currentTab === 'news' }" 
+        @click="currentTab = 'news'"
+      >
+        Noticias
+      </button>
+      <button 
+        class="tab-btn" 
+        :class="{ active: currentTab === 'events' }" 
+        @click="currentTab = 'events'"
+      >
+        Eventos
+      </button>
+    </div>
+
+    <!-- Contenido Principal -->
+    <div class="events-feed">
+      
+      <!-- Estado de Carga -->
+      <div v-if="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Cargando información...</p>
+      </div>
+
+      <!-- Feed de Eventos y Noticias -->
+      <div v-else-if="filteredItems.length > 0" class="items-list">
+        <EventCard 
+          v-for="item in filteredItems" 
+          :key="item.id" 
+          :event="item" 
+        />
+      </div>
+
+      <!-- Estado Vacío -->
+      <div v-else class="empty-state">
+        <div class="empty-icon">🎓</div>
+        <h3>No hay publicaciones recientes</h3>
+        <p>Tu universidad no ha publicado {{ currentTab === 'events' ? 'eventos' : currentTab === 'news' ? 'noticias' : 'nada' }} recientemente.</p>
+      </div>
+
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted } from 'vue'
+import { getNewsAndEvents } from '@/services/events'
+import EventCard from '@/components/Events/EventCard.vue'
+
+const currentTab = ref('all')
+const loading = ref(true)
+const items = ref([])
+
+const loadData = async () => {
+  loading.value = true
+  try {
+    const data = await getNewsAndEvents()
+    // Si la API no diferencia, suponemos que ya los trae en formato de array { type, id, title... }
+    items.value = data.data || data || []
+  } catch (error) {
+    console.error('Error fetching university feed', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+const filteredItems = computed(() => {
+  if (currentTab.value === 'all') return items.value
+  // 'news' o 'events' filter
+  return items.value.filter(item => {
+    // Si backend tira news como un `type: 'news'`
+    if (currentTab.value === 'news') return item.type === 'news'
+    if (currentTab.value === 'events') return item.type === 'event'
+    return true
+  })
+})
+
+onMounted(() => {
+  loadData()
+})
+</script>
+
+<style scoped>
+.events-page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding-bottom: 3rem;
+}
+
+.events-header {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.events-header h2 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.8rem;
+  color: #050505;
+}
+
+.events-header p {
+  margin: 0;
+  color: #65676b;
+  font-size: 1rem;
+}
+
+.tabs-container {
+  display: flex;
+  background: white;
+  padding: 0.5rem;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  margin-bottom: 1.5rem;
+}
+
+.tab-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 0.75rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #65676b;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.tab-btn:hover {
+  background: #f0f2f5;
+}
+
+.tab-btn.active {
+  background: rgba(0, 180, 157, 0.1);
+  color: #00b49d;
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 0;
+  color: #65676b;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #e4e6eb;
+  border-top-color: #00b49d;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.empty-state {
+  background: white;
+  border-radius: 12px;
+  padding: 4rem 2rem;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  color: #65676b;
+}
+
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  opacity: 0.8;
+}
+
+.empty-state h3 {
+  margin: 0 0 0.5rem 0;
+  color: #050505;
+}
+
+.items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+</style>

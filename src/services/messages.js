@@ -28,8 +28,20 @@ export const getMessages = async (conversationId) => {
 /**
  * Enviar mensaje
  */
-export const sendMessage = async (conversationId, contenido) => {
-  const response = await api.post(`/conversations/${conversationId}/messages`, { contenido })
+export const sendMessage = async (conversationId, contenido, file = null) => {
+  let response;
+  if (file) {
+    const formData = new FormData();
+    formData.append('contenido', contenido);
+    formData.append('media', file);
+    response = await api.post(`/conversations/${conversationId}/messages`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+  } else {
+    response = await api.post(`/conversations/${conversationId}/messages`, { contenido });
+  }
   return response.data.message
 }
 

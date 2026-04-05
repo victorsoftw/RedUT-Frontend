@@ -28,11 +28,11 @@
           v-model="postText"
           placeholder="¿Qué quieres compartir?"
           class="post-textarea"
-          :maxlength="220"
+          :maxlength="600"
           ref="textareaRef"
         ></textarea>
-        <div class="char-counter" :class="{ warning: postText.length > 200 }">
-          {{ postText.length }}/220
+        <div class="char-counter" :class="{ warning: postText.length > 550, danger: postText.length >= 590 }">
+          {{ postText.length }}/600
         </div>
       </div>
 
@@ -325,11 +325,17 @@ const handlePublish = async () => {
   font-size: 0.8rem;
   color: #65676b;
   margin-top: 0.5rem;
+  transition: color 0.2s;
 }
 
 .char-counter.warning {
-  color: #e41e3f;
+  color: #f59e0b;
   font-weight: 600;
+}
+
+.char-counter.danger {
+  color: #e41e3f;
+  font-weight: 700;
 }
 
 .images-preview {

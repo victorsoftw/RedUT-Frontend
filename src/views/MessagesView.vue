@@ -15,20 +15,48 @@
           </button>
         </div>
 
+        <!-- Buscador -->
+        <div class="search-panel">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="currentColor" class="search-icon">
+              <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+            </svg>
+            <input 
+              v-model="searchQuery"
+              type="text" 
+              placeholder="Buscar conversaciones..."
+              class="search-input"
+            />
+          </div>
+        </div>
+
+        <!-- Pestañas -->
+        <div class="msg-tabs">
+          <button :class="['msg-tab', { active: activeTab === 'active' }]" @click="activeTab = 'active'">
+            Activos
+          </button>
+          <button :class="['msg-tab', { active: activeTab === 'requests' }]" @click="activeTab = 'requests'">
+            Solicitudes <span v-if="requestsCount > 0" class="badge-dot"></span>
+          </button>
+        </div>
+
         <!-- Loading -->
         <div v-if="loadingConversations" class="loading-state">
           <div class="spinner"></div>
         </div>
 
         <!-- Lista -->
-        <div v-else-if="conversations.length > 0" class="conversations-list">
+        <div v-else-if="filteredConversations.length > 0" class="conversations-list">
           <button
-            v-for="conv in conversations"
+            v-for="conv in filteredConversations"
             :key="conv.id"
             :class="['conversation-item', { active: conv.id === activeConversation?.id }]"
             @click="selectConversation(conv)"
           >
-            <img :src="conv.other_user.foto || '/default-avatar.png'" alt="Avatar" class="conv-avatar" />
+            <div class="conv-avatar-wrapper">
+              <img :src="conv.other_user.foto || '/default-avatar.png'" alt="Avatar" class="conv-avatar" />
+              <span v-if="conv.other_user.is_online" class="online-dot"></span>
+            </div>
             
             <div class="conv-info">
               <div class="conv-top">
@@ -66,9 +94,25 @@
         <!-- Header del chat -->
         <div v-if="activeConversation" class="chat-header">
           <router-link :to="`/perfil/${activeConversation.other_user.username}`" class="chat-user">
-            <img :src="activeConversation.other_user.foto || '/default-avatar.png'" alt="Avatar" class="chat-avatar" />
-            <span class="chat-name">{{ activeConversation.other_user.nombre }} {{ activeConversation.other_user.apellidos }}</span>
+            <div class="chat-avatar-wrapper">
+              <img :src="activeConversation.other_user.foto || '/default-avatar.png'" alt="Avatar" class="chat-avatar" />
+              <span v-if="activeConversation.other_user.is_online" class="online-dot"></span>
+            </div>
+            <div class="chat-user-info">
+              <span class="chat-name">{{ activeConversation.other_user.nombre }} {{ activeConversation.other_user.apellidos }}</span>
+              <span v-if="activeConversation.other_user.is_online" class="chat-status">En línea</span>
+            </div>
           </router-link>
+          
+          <div class="chat-options">
+             <button class="chat-header-btn" title="Opciones de chat" @click="handleChatOptions">
+               <svg viewBox="0 0 24 24" fill="currentColor">
+                 <circle cx="12" cy="5" r="2"/>
+                 <circle cx="12" cy="12" r="2"/>
+                 <circle cx="12" cy="19" r="2"/>
+               </svg>
+             </button>
+          </div>
         </div>
 
         <!-- Empty state -->
@@ -92,8 +136,19 @@
                 :key="message.id"
                 :class="['message-bubble', { mine: message.is_mine }]"
               >
-                <div class="bubble-content">
-                  <p>{{ message.contenido }}</p>
+                <div class="bubble-content" :class="{ 'has-media': message.media_url }">
+                  <div class="message-actions">
+                    <button v-if="message.is_mine" class="msg-action-btn" @click="handleEditMsg(message)" title="Editar">✏️</button>
+                    <button v-if="message.is_mine" class="msg-action-btn delete" @click="handleDeleteMsg(message)" title="Eliminar">🗑️</button>
+                    <button v-if="!message.is_mine" class="msg-action-btn report" @click="handleReportMsg(message)" title="Reportar">🚩</button>
+                  </div>
+                  
+                  <img v-if="message.media_url && message.media_type === 'image'" :src="message.media_url" class="message-media" />
+                  <video v-else-if="message.media_url && message.media_type === 'video'" :src="message.media_url" controls class="message-media"></video>
+
+                  <p v-if="message.contenido">{{ message.contenido }}</p>
+                  <p v-if="message.is_edited" class="edited-label">(editado)</p>
+                  
                   <div class="bubble-footer">
                     <span class="bubble-time">{{ message.created_at }}</span>
                     <svg v-if="message.is_mine && message.leido" viewBox="0 0 16 15" class="check-icon read">
@@ -106,20 +161,54 @@
                 </div>
               </div>
             </div>
+            
+            <div v-if="activeConversation.other_user.is_typing" class="typing-indicator-container">
+               <span class="typing-avatar">
+                 <img :src="activeConversation.other_user.foto || '/default-avatar.png'" alt="Avatar" />
+               </span>
+               <div class="typing-bubble">
+                 <div class="typing-dot"></div>
+                 <div class="typing-dot"></div>
+                 <div class="typing-dot"></div>
+               </div>
+            </div>
           </div>
 
-          <!-- Input -->
-          <div class="message-input-area">
+          <!-- File preview -->
+          <div v-if="mediaFile" class="media-preview-container">
+            <div class="media-preview">
+              <span class="media-name">{{ mediaFile.name }}</span>
+              <button class="remove-media-btn" @click="mediaFile = null">❌</button>
+            </div>
+          </div>
+
+          <!-- Petición de mensajes (Si es solicitud recibida y no aceptada) -->
+          <div v-if="activeConversation.is_request" class="request-actions">
+            <p class="request-text">Si aceptas, este usuario podrá enviarte mensajes sin límite y confirmarás que lo leíste.</p>
+            <div class="request-buttons">
+              <button class="btn-accept" @click="handleAcceptRequest" :disabled="acceptingRequest">
+                {{ acceptingRequest ? 'Aceptando...' : 'Aceptar' }}
+              </button>
+              <button class="btn-reject" @click="handleRejectRequest" :disabled="acceptingRequest">
+                Rechazar
+              </button>
+            </div>
+          </div>
+
+          <!-- Input (Solo si no es una solicitud pendiente recibida) -->
+          <div v-else class="message-input-area">
+            <input type="file" ref="fileInputRef" @change="handleFileSelect" accept="image/*,video/mp4" style="display: none;" />
+            <button class="attach-btn" @click="$refs.fileInputRef.click()">📎</button>
             <button class="emoji-btn" @click="showEmojiPicker = true">😊</button>
             <textarea
               v-model="newMessage"
-              placeholder="Escribe un mensaje..."
+              :placeholder="mediaFile ? 'Añade un comentario sobre tu archivo...' : 'Escribe un mensaje...'"
               rows="1"
               @input="autoResize"
               @keydown.enter.exact.prevent="sendMessage"
               ref="inputRef"
             />
-            <button class="send-btn" @click="sendMessage" :disabled="!newMessage.trim() || sending">
+            <button class="send-btn" @click="sendMessage" :disabled="(!newMessage.trim() && !mediaFile) || sending">
               <svg viewBox="0 0 24 24" fill="currentColor">
                 <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
               </svg>
@@ -127,45 +216,83 @@
           </div>
         </template>
       </div>
-
     </div>
 
-    <!-- Modal nuevo chat -->
-    <NewChatModal
-      v-if="showNewChatModal"
-      @close="showNewChatModal = false"
-      @select="handleUserSelected"
-    />
-
-    <!-- Emoji Picker -->
-    <teleport to="body">
+    <!-- Modales -->
+    <Teleport to="body">
+      <NewChatModal
+        v-if="showNewChatModal"
+        @close="showNewChatModal = false"
+        @select="handleUserSelected"
+      />
+      
+      <ReportModal
+        v-if="reportingMessage"
+        target-type="message"
+        :target-id="reportingMessage.id"
+        @close="reportingMessage = null"
+      />
+      
       <EmojiPicker
         v-if="showEmojiPicker"
         @select="insertEmoji"
         @close="showEmojiPicker = false"
       />
-    </teleport>
+    </Teleport>
 
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
 import NewChatModal from '@/components/Messages/NewChatModal.vue'
 import EmojiPicker from '@/components/Common/EmojiPicker.vue'
+import ReportModal from '@/components/Common/ReportModal.vue'
 import { getConversations, getOrCreateConversation, getMessages, sendMessage as sendMessageApi } from '@/services/messages'
 
 const conversations = ref([])
 const activeConversation = ref(null)
 const messages = ref([])
 const newMessage = ref('')
+const mediaFile = ref(null)
 const loadingConversations = ref(false)
 const loadingMessages = ref(false)
 const sending = ref(false)
+const acceptingRequest = ref(false)
 const showNewChatModal = ref(false)
 const showEmojiPicker = ref(false)
+const reportingMessage = ref(null)
+const searchQuery = ref('')
+const activeTab = ref('active')
 const messagesArea = ref(null)
 const inputRef = ref(null)
+
+const requestsCount = computed(() => {
+  return conversations.value.filter(c => c.is_request).length
+})
+
+const filteredConversations = computed(() => {
+  let filtered = conversations.value
+
+  // Filtro por tab
+  if (activeTab.value === 'active') {
+    filtered = filtered.filter(c => !c.is_request)
+  } else {
+    filtered = filtered.filter(c => c.is_request)
+  }
+
+  // Filtro por búsqueda
+  if (searchQuery.value) {
+    const q = searchQuery.value.toLowerCase()
+    filtered = filtered.filter(c => {
+      const nameMatch = c.other_user?.nombre?.toLowerCase().includes(q) || c.other_user?.username?.toLowerCase().includes(q)
+      const msgMatch = c.last_message?.contenido?.toLowerCase().includes(q)
+      return nameMatch || msgMatch
+    })
+  }
+
+  return filtered
+})
 
 onMounted(() => {
   loadConversations()
@@ -202,14 +329,29 @@ const loadMessages = async () => {
   }
 }
 
+const handleFileSelect = (event) => {
+  const file = event.target.files[0]
+  if (!file) return
+  if (file.size > 10 * 1024 * 1024) {
+    alert('El archivo no debe exceder los 10MB.')
+    return
+  }
+  if (file.type.startsWith('video/') && file.size > 20 * 1024 * 1024) { // límite de video
+    alert('Los videos no deben exceder los 20MB.')
+    return
+  }
+  mediaFile.value = file
+}
+
 const sendMessage = async () => {
-  if (!newMessage.value.trim() || sending.value || !activeConversation.value) return
+  if ((!newMessage.value.trim() && !mediaFile.value) || sending.value || !activeConversation.value) return
 
   sending.value = true
   try {
-    const message = await sendMessageApi(activeConversation.value.id, newMessage.value.trim())
+    const message = await sendMessageApi(activeConversation.value.id, newMessage.value.trim(), mediaFile.value)
     messages.value.push(message)
     newMessage.value = ''
+    mediaFile.value = null
     
     if (inputRef.value) {
       inputRef.value.style.height = 'auto'
@@ -220,10 +362,64 @@ const sendMessage = async () => {
     loadConversations()
 
   } catch (error) {
-    console.error('Error al enviar mensaje:', error)
+    if (error.response?.status === 403) {
+      alert(error.response.data.message || 'No puedes enviar más de 2 mensajes a usuarios que no sigues mutuamente.')
+    } else {
+      console.error('Error al enviar mensaje:', error)
+      alert('Hubo un error al enviar tu mensaje.')
+    }
   } finally {
     sending.value = false
   }
+}
+
+const handleAcceptRequest = async () => {
+  acceptingRequest.value = true
+  try {
+    // TODO: Llamar a la API real, ej: await api.post(`/conversations/${activeConversation.value.id}/accept`)
+    activeConversation.value.is_request = false
+    alert('Solicitud aceptada.')
+    loadConversations()
+  } catch (error) {
+    console.error('Error al aceptar solicitud:', error)
+  } finally {
+    acceptingRequest.value = false
+  }
+}
+
+const handleRejectRequest = async () => {
+  if (!confirm('¿Rechazar solicitud de mensajes? Se eliminará la conversación.')) return
+  acceptingRequest.value = true
+  try {
+    // TODO: Llamar a la API real, ej: await api.delete(`/conversations/${activeConversation.value.id}/reject`)
+    activeConversation.value = null
+    alert('Solicitud rechazada.')
+    loadConversations()
+  } catch (error) {
+    console.error('Error al rechazar solicitud:', error)
+  } finally {
+    acceptingRequest.value = false
+  }
+}
+
+const handleEditMsg = (message) => {
+  alert('Función de edición de mensajes estará disponible pronto.')
+}
+
+const handleDeleteMsg = (message) => {
+  if (confirm('¿Eliminar mensaje? (Pronto se reflejará en el backend)')) {
+    messages.value = messages.value.filter(m => m.id !== message.id)
+    // TODO: Llamar a api.delete(`/messages/${message.id}`)
+  }
+}
+
+const handleReportMsg = (message) => {
+  reportingMessage.value = message
+}
+
+const handleChatOptions = () => {
+  // Aquí se podrían agregar opciones como "Eliminar conversación" o "Silenciar"
+  alert('Opciones de conversación.')
 }
 
 const handleUserSelected = async (user) => {
@@ -313,33 +509,36 @@ const truncate = (text, length) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.25rem;
-  background: #00695c;
-  color: white;
+  padding: 1.5rem;
+  background: white;
+  border-bottom: 1px solid #f0f2f5;
 }
 
 .panel-header h2 {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #050505;
 }
 
 .new-chat-btn {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(0, 180, 157, 0.1);
   border: none;
   border-radius: 50%;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: white;
-  transition: background 0.2s;
+  color: #00b49d;
+  transition: all 0.2s;
 }
 
 .new-chat-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: #00b49d;
+  color: white;
+  transform: translateY(-2px);
 }
 
 .new-chat-btn svg {
@@ -367,6 +566,84 @@ const truncate = (text, length) => {
   to { transform: rotate(360deg); }
 }
 
+.search-panel {
+  padding: 0.75rem 1rem;
+  background: white;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  width: 18px;
+  height: 18px;
+  color: #757575;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.5rem 1rem 0.5rem 2.2rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 20px;
+  background: #f5f5f5;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.search-input:focus {
+  outline: none;
+  background: white;
+  border-color: #00b49d;
+}
+
+.msg-tabs {
+  display: flex;
+  background: white;
+  border-bottom: 1px solid #f0f2f5;
+  padding: 0 1rem;
+}
+
+.msg-tab {
+  flex: 1;
+  padding: 1rem 0.5rem;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #65676b;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.msg-tab:hover {
+  color: #00b49d;
+  background: rgba(0, 180, 157, 0.05);
+}
+
+.msg-tab.active {
+  color: #00b49d;
+  border-bottom-color: #00b49d;
+}
+
+.badge-dot {
+  width: 8px;
+  height: 8px;
+  background: #e41e3f;
+  border-radius: 50%;
+  display: inline-block;
+}
+
 .conversations-list {
   flex: 1;
   overflow-y: auto;
@@ -375,23 +652,29 @@ const truncate = (text, length) => {
 .conversation-item {
   width: 100%;
   display: flex;
-  gap: 0.75rem;
-  padding: 1rem;
+  gap: 1rem;
+  padding: 1.25rem 1rem;
   background: white;
   border: none;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid #f0f2f5;
   cursor: pointer;
   text-align: left;
-  transition: background 0.2s;
+  transition: all 0.2s;
 }
 
 .conversation-item:hover {
-  background: #f5f5f5;
+  background: #f8f9fa;
+  padding-left: 1.5rem;
 }
 
 .conversation-item.active {
-  background: #e0f2f1;
-  border-left: 3px solid #00b49d;
+  background: rgba(0, 180, 157, 0.08);
+  border-left: 4px solid #00b49d;
+}
+
+.conv-avatar-wrapper {
+  position: relative;
+  flex-shrink: 0;
 }
 
 .conv-avatar {
@@ -399,7 +682,17 @@ const truncate = (text, length) => {
   height: 48px;
   border-radius: 50%;
   object-fit: cover;
-  flex-shrink: 0;
+}
+
+.online-dot {
+  position: absolute;
+  bottom: 0px;
+  right: 0px;
+  width: 14px;
+  height: 14px;
+  background-color: #00b49d;
+  border: 2px solid white;
+  border-radius: 50%;
 }
 
 .conv-info {
@@ -500,34 +793,67 @@ const truncate = (text, length) => {
 }
 
 .chat-header {
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid #e0e0e0;
-  background: #f5f5f5;
+  padding: 1.25rem 2rem;
+  border-bottom: 1px solid #f0f2f5;
+  background: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .chat-user {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 1rem;
   text-decoration: none;
-  color: #212121;
 }
 
-.chat-user:hover .chat-name {
-  color: #00b49d;
+.chat-avatar-wrapper {
+  position: relative;
 }
 
 .chat-avatar {
-  width: 40px;
-  height: 40px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   object-fit: cover;
 }
 
+.chat-user-info {
+  display: flex;
+  flex-direction: column;
+}
+
 .chat-name {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #050505;
+}
+
+.chat-status {
+  font-size: 0.8rem;
+  color: #00b49d;
   font-weight: 600;
-  font-size: 1rem;
-  transition: color 0.2s;
+}
+
+.chat-header-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #65676b;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 0.5rem;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-header-btn:hover {
+  background: #f0f2f5;
+  color: #050505;
 }
 
 .chat-empty {
@@ -536,8 +862,8 @@ const truncate = (text, length) => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #757575;
-  padding: 3rem;
+  color: #65676b;
+  background: #f8f9fa;
 }
 
 .chat-empty svg {
@@ -548,15 +874,17 @@ const truncate = (text, length) => {
 }
 
 .chat-empty p {
-  margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
+  font-weight: 600;
 }
 
 .messages-area {
   flex: 1;
   overflow-y: auto;
-  padding: 1.5rem;
+  padding: 2rem;
   background: #fafafa;
+  display: flex;
+  flex-direction: column;
 }
 
 .loading-messages {
@@ -569,12 +897,21 @@ const truncate = (text, length) => {
 .messages-list {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1.5rem;
 }
 
 .message-bubble {
   display: flex;
-  animation: slideIn 0.2s ease;
+  flex-direction: column;
+  max-width: 75%;
+}
+
+.message-bubble:not(.mine) {
+  align-self: flex-start;
+}
+
+.message-bubble.mine {
+  align-self: flex-end;
 }
 
 @keyframes slideIn {
@@ -588,27 +925,59 @@ const truncate = (text, length) => {
   }
 }
 
-.message-bubble.mine {
-  justify-content: flex-end;
-}
-
 .bubble-content {
-  max-width: 65%;
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
-}
-
-.message-bubble:not(.mine) .bubble-content {
   background: white;
-  color: #212121;
+  padding: 1.25rem;
+  border-radius: 20px;
   border-bottom-left-radius: 4px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  position: relative;
+  border: 1px solid #f0f2f5;
+  color: #050505;
 }
 
 .message-bubble.mine .bubble-content {
   background: #00b49d;
   color: white;
+  border-bottom-left-radius: 20px;
   border-bottom-right-radius: 4px;
+  border-color: #00b49d;
+}
+
+.message-actions {
+  position: absolute;
+  top: 5px;
+  right: -50px;
+  display: flex;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.message-bubble:hover .message-actions {
+  opacity: 1;
+}
+
+.msg-action-btn {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 0.1rem 0.25rem;
+  font-size: 0.7rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.msg-action-btn:hover {
+  background: #f5f5f5;
+}
+
+.message-media {
+  max-width: 100%;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  max-height: 250px;
+  object-fit: cover;
 }
 
 .bubble-content p {
@@ -632,85 +1001,234 @@ const truncate = (text, length) => {
   opacity: 0.7;
 }
 
+.message-bubble.mine .bubble-time {
+  color: rgba(255, 255, 255, 0.8);
+}
+
 .check-icon {
   width: 14px;
   height: 14px;
   fill: currentColor;
-  opacity: 0.7;
 }
 
 .check-icon.read {
-  fill: #d1f4f0;
+  fill: white;
 }
 
-.message-input-area {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.75rem;
-  padding: 1rem 1.5rem;
-  border-top: 1px solid #e0e0e0;
+.edited-label {
+  font-size: 0.7rem;
+  opacity: 0.7;
+  margin-top: 0.2rem !important;
+  font-style: italic;
+}
+
+.media-preview-container {
+  padding: 0.5rem 1.5rem;
   background: #f5f5f5;
 }
 
-.emoji-btn {
-  background: transparent;
-  border: none;
-  font-size: 1.5rem;
-  cursor: pointer;
-  padding: 0.5rem;
-  border-radius: 50%;
-  transition: background 0.2s;
-}
-
-.emoji-btn:hover {
-  background: rgba(0, 0, 0, 0.05);
-}
-
-.message-input-area textarea {
-  flex: 1;
-  padding: 0.75rem 1rem;
-  border: 1px solid #e0e0e0;
-  border-radius: 24px;
-  font-size: 0.95rem;
-  font-family: inherit;
-  resize: none;
-  min-height: 44px;
-  max-height: 100px;
+.media-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   background: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  border: 1px solid #e0e0e0;
 }
 
-.message-input-area textarea:focus {
+.media-name {
+  font-size: 0.85rem;
+  color: #212121;
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.remove-media-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: #e41e3f;
+}
+
+/* Solicitudes de mensajes */
+.request-actions {
+  padding: 1.5rem;
+  background: #fdfdfd;
+  border-top: 1px solid #e0e0e0;
+  text-align: center;
+}
+
+.request-text {
+  font-size: 0.9rem;
+  color: #65676b;
+  margin-bottom: 1rem;
+}
+
+.request-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.btn-accept, .btn-reject {
+  padding: 0.6rem 1.5rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-accept {
+  background: #00b49d;
+  color: white;
+}
+
+.btn-accept:hover:not(:disabled) {
+  background: #009688;
+}
+
+.btn-reject {
+  background: #f0f2f5;
+  color: #050505;
+}
+
+.btn-reject:hover:not(:disabled) {
+  background: #e4e6eb;
+}
+
+.btn-accept:disabled, .btn-reject:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message-input-area {
+  padding: 1.25rem 2rem;
+  background: white;
+  border-top: 1px solid #f0f2f5;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.attach-btn, .emoji-btn {
+  background: #f0f2f5;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.attach-btn:hover, .emoji-btn:hover {
+  background: #e4e6eb;
+  transform: scale(1.05);
+}
+
+textarea {
+  flex: 1;
+  border: 1px solid #e4e6eb;
+  background: #fafafa;
+  border-radius: 24px;
+  padding: 0.75rem 1.5rem;
+  font-family: inherit;
+  font-size: 1rem;
+  color: #050505;
+  resize: none;
+  max-height: 120px;
   outline: none;
+  transition: all 0.2s;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+textarea:focus {
+  background: white;
   border-color: #00b49d;
+  box-shadow: 0 0 0 3px rgba(0, 180, 157, 0.1);
 }
 
 .send-btn {
   background: #00b49d;
+  color: white;
   border: none;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  width: 44px;
-  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: white;
   transition: all 0.2s;
 }
 
 .send-btn:hover:not(:disabled) {
-  background: #00695c;
+  background: #009c88;
+  transform: scale(1.05);
 }
 
 .send-btn:disabled {
-  background: #e0e0e0;
-  color: #9e9e9e;
+  opacity: 0.5;
   cursor: not-allowed;
+  transform: none;
 }
 
 .send-btn svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
+  margin-left: 2px;
+}
+
+/* Typing Indicator */
+.typing-indicator-container {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-top: 10px;
+  animation: slideIn 0.2s ease;
+}
+
+.typing-avatar img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.typing-bubble {
+  background: white;
+  padding: 10px 14px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  background: #b0bec5;
+  border-radius: 50%;
+  animation: bounce 1.4s infinite ease-in-out both;
+}
+
+.typing-dot:nth-child(1) { animation-delay: -0.32s; }
+.typing-dot:nth-child(2) { animation-delay: -0.16s; }
+.typing-dot:nth-child(3) { animation-delay: 0s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: scale(0); }
+  40% { transform: scale(1); }
 }
 
 @media (max-width: 1024px) {

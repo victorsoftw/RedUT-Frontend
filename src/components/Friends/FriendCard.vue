@@ -9,7 +9,10 @@
       <router-link :to="`/perfil/${friend.username}`" class="friend-name">
         {{ friendName }}
       </router-link>
-      <p class="friend-username">@{{ friend.username }}</p>
+      <p class="friend-username">
+        @{{ friend.username }}
+        <span v-if="friend.is_mutual" class="badge-mutual" title="Te sigue y le sigues">Amigo</span>
+      </p>
       <p class="friend-career">{{ friend.carrera }}</p>
     </div>
     
@@ -201,6 +204,18 @@ const handleBlock = async () => {
   font-size: 0.85rem;
   color: #00b49d;
   margin: 0 0 0.25rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.badge-mutual {
+  background: rgba(0, 180, 157, 0.15);
+  color: #00b49d;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
 }
 
 .friend-career {

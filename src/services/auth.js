@@ -279,8 +279,8 @@ export const calcularVigencia = (anioIngreso) => {
 /**
  * Reenviar email de verificación (estudiantes)
  */
-export const resendVerificationEmail = async () => {
-  const response = await api.post('/email/verification-notification-estudiante')
+export const resendVerificationEmail = async (email) => {
+  const response = await api.post('/email/verification-notification-estudiante', { email })
   return response.data
 }
 

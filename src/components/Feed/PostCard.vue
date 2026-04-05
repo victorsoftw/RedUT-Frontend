@@ -18,8 +18,9 @@
         </p>
       </div>
       
-      <div v-if="post.can_delete" class="post-menu">
-        <button class="post-menu-btn" @click="toggleMenu">
+      <!-- Menú 3 puntos: siempre visible (eliminar si es mío, reportar si es ajeno) -->
+      <div class="post-menu">
+        <button class="post-menu-btn" @click="toggleMenu" :title="post.can_delete ? 'Opciones' : 'Reportar'">
           <svg viewBox="0 0 24 24" fill="currentColor">
             <circle cx="12" cy="5" r="2"/>
             <circle cx="12" cy="12" r="2"/>
@@ -29,8 +30,11 @@
         
         <transition name="dropdown">
           <div v-if="showMenu" class="dropdown-menu">
-            <button class="dropdown-item delete" @click="handleDelete">
-              🗑️ Eliminar
+            <button v-if="post.can_delete" class="dropdown-item delete" @click="handleDelete">
+              🗑️ Eliminar publicación
+            </button>
+            <button v-if="!post.can_delete" class="dropdown-item report" @click="handleReport">
+              🚩 Reportar publicación
             </button>
           </div>
         </transition>
@@ -55,7 +59,7 @@
     <!-- Estadísticas -->
 <div v-if="localReactionsTotal > 0 || totalComments > 0" class="post-stats">
   <!-- Reacciones separadas -->
-  <div v-if="localReactionsTotal > 0" class="stat-item reactions-stat">
+  <div v-if="localReactionsTotal > 0" class="stat-item reactions-stat" @click="showReactionsModal = true" style="cursor: pointer" title="Ver quién reaccionó">
     <span class="stat-reactions-icons">
       <!-- CAMBIO: Mostrar emoji + contador -->
       <span v-for="(count, emoji) in localReactions" :key="emoji" class="reaction-badge">
@@ -103,6 +107,25 @@
       />
     </teleport>
 
+    <!-- Modales Telesportados -->
+    <Teleport to="body">
+      <!-- Modal Reacciones -->
+      <ReactionsModal
+        v-if="showReactionsModal"
+        :postId="post.id"
+        :totalReactions="localReactionsTotal"
+        @close="showReactionsModal = false"
+      />
+
+      <!-- Modal Reporte -->
+      <ReportModal
+        v-if="showReportModal"
+        target-type="post"
+        :target-id="post.id"
+        @close="showReportModal = false"
+      />
+    </Teleport>
+
     <transition name="slide">
       <CommentSection
         v-if="showComments"
@@ -120,7 +143,10 @@
 <script setup>
 import { ref, computed } from 'vue'
 import CommentSection from './CommentSection.vue'
+import CommentItem from './CommentItem.vue'
 import ReactionPicker from './ReactionPicker.vue'
+import ReactionsModal from './ReactionsModal.vue'
+import ReportModal from '../Common/ReportModal.vue'
 import { reactToPost } from '@/services/posts'
 
 const props = defineProps({
@@ -130,11 +156,13 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['delete', 'updated'])
+const emit = defineEmits(['delete', 'updated', 'report'])
 
 const showMenu = ref(false)
 const showComments = ref(false)
 const showReactionPicker = ref(false)
+const showReactionsModal = ref(false)
+const showReportModal = ref(false)
 const totalComments = ref(props.post.comments_count || 0)
 
 // Estado local de reacciones
@@ -242,6 +270,11 @@ const handleReaction = async (emoji) => {
 const handleDelete = () => {
   showMenu.value = false
   emit('delete', props.post.id)
+}
+
+const handleReport = () => {
+  showMenu.value = false
+  showReportModal.value = true
 }
 
 const handleCommented = () => {
@@ -375,6 +408,10 @@ const handleReplyDeleted = () => {
 
 .dropdown-item.delete {
   color: #e41e3f;
+}
+
+.dropdown-item.report {
+  color: #f59e0b;
 }
 
 .post-content {

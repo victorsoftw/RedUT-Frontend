@@ -1,0 +1,383 @@
+<!-- frontend/src/views/MarketplaceView.vue -->
+<template>
+  <div class="marketplace-page">
+    <div class="marketplace-header">
+      <div class="header-content">
+        <h2>Marketplace Universitario</h2>
+        <p>Compra, vende e impulsa el comercio dentro de la universidad.</p>
+      </div>
+      <button class="btn-create" @click="showCreateModal = true">
+        ➕ Publicar Artículo
+      </button>
+    </div>
+
+    <div class="marketplace-layout">
+      <!-- Sidebar de Categorías -->
+      <aside class="sidebar-categories">
+        <div class="sidebar-top">
+          <h3>Categorías</h3>
+          <div class="market-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" v-model="filters.query" @input="debouncedSearch" placeholder="Buscar en Marketplace..." />
+          </div>
+        </div>
+        <ul class="category-list">
+          <li :class="{ active: filters.category === '' }" @click="setCategory('')">
+            <span class="emoji">🛍️</span> Todo
+          </li>
+          <li :class="{ active: filters.category === 'Tecnología' }" @click="setCategory('Tecnología')">
+            <span class="emoji">💻</span> Tecnología y Electrónica
+          </li>
+          <li :class="{ active: filters.category === 'Libros' }" @click="setCategory('Libros')">
+            <span class="emoji">📚</span> Libros y Médico
+          </li>
+          <li :class="{ active: filters.category === 'Ropa' }" @click="setCategory('Ropa')">
+            <span class="emoji">👕</span> Ropa y Accesorios
+          </li>
+          <li :class="{ active: filters.category === 'Hogar' }" @click="setCategory('Hogar')">
+            <span class="emoji">🛋️</span> Hogar y Muebles
+          </li>
+          <li :class="{ active: filters.category === 'Servicios' }" @click="setCategory('Servicios')">
+            <span class="emoji">🛠️</span> Servicios y Tutorías
+          </li>
+        </ul>
+      </aside>
+
+      <!-- Grilla de Productos -->
+      <main class="products-main">
+        <div v-if="loading" class="loading-state">
+          <div class="spinner"></div>
+          <p>Cargando productos...</p>
+        </div>
+
+        <div v-else-if="products.length > 0" class="products-grid">
+          <div class="product-card" v-for="product in products" :key="product.id" @click="openProductDetail(product)">
+            <div class="product-image-wrapper">
+              <img :src="product.images?.[0] || '/default-product.png'" class="product-image" />
+              <div v-if="product.status === 'sold'" class="badge-sold">VENDIDO</div>
+            </div>
+            <div class="product-info">
+              <span class="product-price">${{ formatPrice(product.price) }} MXN</span>
+              <h4 class="product-title">{{ product.title }}</h4>
+              <p class="product-location">{{ product.category }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div v-else class="empty-state">
+          <div class="empty-icon">🏪</div>
+          <h3>Aún no hay productos</h3>
+          <p>Sé el primero en vender algo en esta categoría.</p>
+        </div>
+      </main>
+    </div>
+
+    <!-- Modal de Creación -->
+    <Teleport to="body">
+      <CreateProductModal 
+        v-if="showCreateModal" 
+        @close="showCreateModal = false" 
+        @created="handleProductCreated"
+      />
+      <ProductDetailModal
+        v-if="selectedProduct"
+        :product="selectedProduct"
+        @close="selectedProduct = null"
+        @updated="loadData"
+        @deleted="loadData"
+      />
+    </Teleport>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { getProducts } from '@/services/marketplace'
+import CreateProductModal from '@/components/Marketplace/CreateProductModal.vue'
+import ProductDetailModal from '@/components/Marketplace/ProductDetailModal.vue'
+
+const products = ref([])
+const loading = ref(true)
+const showCreateModal = ref(false)
+const selectedProduct = ref(null)
+
+const filters = ref({
+  category: '',
+  query: ''
+})
+
+let searchTimeout = null
+const debouncedSearch = () => {
+  clearTimeout(searchTimeout)
+  searchTimeout = setTimeout(() => {
+    loadData()
+  }, 400)
+}
+
+const loadData = async () => {
+  loading.value = true
+  try {
+    const data = await getProducts(filters.value)
+    products.value = data.products || []
+  } catch (error) {
+    console.error('Error fetching marketplace products:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+const setCategory = (cat) => {
+  filters.value.category = cat
+  loadData()
+}
+
+const formatPrice = (price) => {
+  return Number(price).toLocaleString('es-MX', { minimumFractionDigits: 2 })
+}
+
+const openProductDetail = (product) => {
+  selectedProduct.value = product
+}
+
+const handleProductCreated = () => {
+  // Recargar
+  loadData()
+}
+
+onMounted(() => {
+  loadData()
+})
+</script>
+
+<style scoped>
+.marketplace-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 3rem;
+}
+
+.marketplace-header {
+  background: linear-gradient(135deg, #00b49d, #008775);
+  border-radius: 12px;
+  padding: 2.5rem 3rem;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 15px rgba(0, 180, 157, 0.3);
+}
+
+.header-content h2 {
+  margin: 0 0 0.5rem 0;
+  font-size: 2rem;
+}
+
+.header-content p {
+  margin: 0;
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.btn-create {
+  background: white;
+  color: #00b49d;
+  border: none;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  flex-shrink: 0;
+}
+
+.btn-create:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.marketplace-layout {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+/* Sidebar */
+.sidebar-categories {
+  width: 280px;
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  position: sticky;
+  top: 90px;
+  flex-shrink: 0;
+}
+
+.sidebar-top {
+  margin-bottom: 1.5rem;
+}
+
+.sidebar-categories h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1.2rem;
+  color: #050505;
+}
+
+.market-search {
+  display: flex;
+  align-items: center;
+  background: #f0f2f5;
+  border-radius: 20px;
+  padding: 0.5rem 1rem;
+}
+
+.market-search .search-icon {
+  margin-right: 0.5rem;
+  color: #65676b;
+  font-size: 0.9rem;
+}
+
+.market-search input {
+  border: none;
+  background: transparent;
+  width: 100%;
+  font-size: 0.95rem;
+  color: #050505;
+  outline: none;
+}
+
+.category-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.category-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background 0.2s;
+  color: #212121;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.category-list li:hover {
+  background: #f0f2f5;
+}
+
+.category-list li.active {
+  background: rgba(0, 180, 157, 0.1);
+  color: #00b49d;
+}
+
+.category-list li .emoji {
+  font-size: 1.2rem;
+}
+
+/* Main Grid */
+.products-main {
+  flex: 1;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+.product-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid #f0f2f5;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+}
+
+.product-image-wrapper {
+  width: 100%;
+  height: 200px;
+  position: relative;
+  background: #f0f2f5;
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.badge-sold {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #1c1e21;
+  color: white;
+  font-weight: bold;
+  font-size: 0.7rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+}
+
+.product-info {
+  padding: 1rem;
+}
+
+.product-price {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #050505;
+  margin-bottom: 0.25rem;
+}
+
+.product-title {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #212121;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.product-location {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #65676b;
+}
+
+/* Loading & Empty state */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem;
+  color: #65676b;
+}
+.spinner { width: 40px; height: 40px; border: 4px solid #e4e6eb; border-top-color: #00b49d; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1rem;}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty-state { text-align: center; padding: 4rem; color: #65676b; }
+.empty-icon { font-size: 4rem; margin-bottom: 1rem; opacity: 0.6; }
+.empty-state h3 { margin: 0 0 0.5rem 0; }
+
+@media (max-width: 768px) {
+  .marketplace-layout { flex-direction: column; }
+  .sidebar-categories { width: 100%; position: static; }
+  .marketplace-header { flex-direction: column; text-align: center; gap: 1rem; padding: 1.5rem; }
+}
+</style>

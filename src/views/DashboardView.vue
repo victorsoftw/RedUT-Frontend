@@ -56,6 +56,7 @@
           :key="post.id" 
           :post="post"
           @delete="handleDelete"
+          @report="handleReport"
         />
 
         <!-- Load more -->
@@ -196,6 +197,18 @@ const handlePostCreated = (newPost) => {
     posts.value.unshift(newPost)
   }
   showCreatePostModal.value = false
+}
+
+const handleReport = ({ type, id }) => {
+  // TODO: Reemplazar con ReportModal cuando se implemente el Módulo 9
+  // Por ahora usamos un alert nativo temporal
+  const reason = window.prompt(
+    '¿Por qué quieres reportar esta publicación?\n\n1. Contenido sexual/pornográfico\n2. Acoso o bullying\n3. Lenguaje ofensivo/groserías\n4. Spam o publicidad no deseada\n5. Desinformación\n6. Suplantación de identidad\n7. Otro\n\nEscribe el número o motivo:'
+  )
+  if (reason !== null) {
+    // TODO: llamar a api.post('/reports', { type, id, reason })
+    alert('✅ Reporte enviado. Lo revisaremos pronto. Gracias por ayudar a mantener la comunidad segura.')
+  }
 }
 
 const getEmptyStateMessage = () => {

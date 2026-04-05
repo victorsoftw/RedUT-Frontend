@@ -42,31 +42,35 @@
             <span class="info-value">UT de la Costa</span>
           </div>
           <div class="info-item">
-            <span class="info-label">Dirección:</span>
+            <span class="info-label">Dirección académica:</span>
             <span class="info-value">{{ carreraData?.direccion || 'N/A' }}</span>
           </div>
           <div class="info-item">
             <span class="info-label">Carrera:</span>
-            <span class="info-value">{{ carreraData?.nombre || 'N/A' }}</span>
+            <span class="info-value">{{ carreraData?.nombre || 'N/A' }} <span class="nivel-badge">{{ carreraData?.nivel || 'TSU' }}</span></span>
           </div>
           <div class="info-item">
             <span class="info-label">Año de ingreso:</span>
             <span class="info-value">{{ matriculaInfo.anio_completo }}</span>
           </div>
           <div class="info-item">
-            <span class="info-label">Plan:</span>
+            <span class="info-label">Plan de estudios:</span>
             <span class="info-value">{{ vigenciaInfo?.planEstudios === 'nuevo' ? 'Nuevo (3a 4m)' : 'Antiguo (3a 8m)' }}</span>
+          </div>
+          <div class="info-item" v-if="vigenciaInfo?.fechaEgreso">
+            <span class="info-label">Graduación estimada:</span>
+            <span class="info-value graduation-date">🎓 {{ formatDate(vigenciaInfo.fechaEgreso) }}</span>
           </div>
         </div>
         <p v-if="vigenciaInfo?.esEgresado" class="warning-egresado">
-          ⚠️ Estudiante egresado - No puede registrarse
+          ⚠️ Estudiante egresado ({{ formatDate(vigenciaInfo.fechaEgreso) }}) — No puede registrarse
         </p>
       </div>
     </transition>
 
     <!-- Contraseña -->
     <div class="form-group">
-      <label for="password">Contraseña</label>
+      <label for="password">Crear Contraseña</label>
       <input
         id="password"
         v-model="form.password"
@@ -342,12 +346,7 @@ export default {
       this.resendError = null
 
       try {
-        // Por ahora, como no hay endpoint público, simular éxito
-        // TODO: Cuando agregues el endpoint público, usa esto:
-        // await api.post('/email/resend-verification-public', { email: this.form.email })
-        
-        // Simular delay de red
-        await new Promise(resolve => setTimeout(resolve, 1000))
+        await resendEmail(this.form.email)
         
         this.resendSuccess = true
         
@@ -495,6 +494,24 @@ input::placeholder {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
+}
+
+.nivel-badge {
+  display: inline-block;
+  background: rgba(0, 180, 157, 0.2);
+  color: #00b49d;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  margin-left: 0.3rem;
+  vertical-align: middle;
+  letter-spacing: 0.5px;
+}
+
+.graduation-date {
+  color: #4ade80;
+  font-weight: 600;
 }
 
 .info-item {

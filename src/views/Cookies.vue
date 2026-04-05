@@ -14,16 +14,12 @@
     </p>
     <hr style="border: 1px solid #00b49d; margin: 2rem 0;" />
     <div style="margin: 2rem 0;"></div>
-    <p>
-    
-        <li>Qué son cookies; lista de cookies usadas (nombre, proveedor, propósito, duración). Ejemplo: _session, XSRF-TOKEN, _ga (Google Analytics).
-        </li>
-        <div style="margin: 1rem 0;"></div>
-        <li>
+    <ul>
+        <li>Qué son cookies; lista de cookies usadas (nombre, proveedor, propósito, duración). Ejemplo: _session, XSRF-TOKEN, _ga (Google Analytics).</li>
+        <li style="margin-top: 1rem;">
           Cómo deshabilitarlas (enlace a settings del navegador) y cómo revocar consentimiento (enlace a /settings/privacy en la app).
-
         </li>     
-    </p>
+    </ul>
   </section>
 </template>
 

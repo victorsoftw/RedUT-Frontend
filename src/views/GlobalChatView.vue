@@ -1,0 +1,615 @@
+<!-- frontend/src/views/GlobalChatView.vue -->
+<template>
+  <div class="global-chat-page">
+    
+    <!-- Sidebar de Canales -->
+    <aside class="chat-sidebar">
+      <div class="sidebar-header">
+        <h3>Foros Generales</h3>
+      </div>
+      <nav class="channel-list">
+        <button 
+          class="channel-btn" 
+          :class="{ active: currentChannel === 'utc' }"
+          @click="switchChannel('utc')"
+        >
+          <div class="channel-icon univ-icon">🎓</div>
+          <div class="channel-info">
+            <span class="channel-name">Chat Universitario</span>
+            <span class="channel-desc">Solo tu universidad</span>
+          </div>
+        </button>
+
+        <button 
+          class="channel-btn" 
+          :class="{ active: currentChannel === 'global' }"
+          @click="switchChannel('global')"
+        >
+          <div class="channel-icon global-icon">🌍</div>
+          <div class="channel-info">
+            <span class="channel-name">Chat Global</span>
+            <span class="channel-desc">Todas las instituciones</span>
+          </div>
+        </button>
+      </nav>
+
+      <!-- Panel informativo sobre Chat Anónimo -->
+      <div class="anonymous-info-panel">
+        <div class="panel-icon">👻</div>
+        <h4>Modo Anónimo</h4>
+        <p>Tienes derecho a enviar <strong>1 mensaje anónimo</strong> por día en cada foro.</p>
+        <div class="anon-stats">
+          <div class="stat-item">
+             <span class="stat-label">Universitario:</span>
+             <span class="stat-val" :class="{'depleted': anonRemaining.utc === 0}">{{ anonRemaining.utc }}/1</span>
+          </div>
+          <div class="stat-item">
+             <span class="stat-label">Global:</span>
+             <span class="stat-val" :class="{'depleted': anonRemaining.global === 0}">{{ anonRemaining.global }}/1</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Área de Chat -->
+    <main class="chat-area">
+      <!-- Header de Canal -->
+      <header class="chat-area-header">
+        <div class="current-channel-info">
+          <h2>{{ currentChannel === 'utc' ? 'Chat Universitario' : 'Chat Global RedUT' }}</h2>
+          <p>{{ currentChannel === 'utc' ? 'Conéctate con tu comunidad local' : 'Conoce estudiantes de todo el país' }}</p>
+        </div>
+      </header>
+
+      <!-- Lista de Mensajes -->
+      <div class="messages-container" ref="messagesContainer">
+        <div v-if="loading" class="loading-state">
+          <div class="spinner"></div>
+          <p>Cargando mensajes del foro...</p>
+        </div>
+        
+        <div v-else-if="messages.length === 0" class="empty-chat">
+          <div class="empty-icon">💬</div>
+          <h3>Aún no hay mensajes</h3>
+          <p>Sé el primero en saludar a la comunidad.</p>
+        </div>
+        
+        <div v-else class="message-feed">
+          <div 
+            v-for="msg in messages" 
+            :key="msg.id" 
+            class="message-bubble-wrapper"
+            :class="{ 'is-mine': isMyMessage(msg) }"
+          >
+            <!-- Avatar si no es mio y no es anónimo -->
+            <img 
+              v-if="!isMyMessage(msg) && !msg.is_anonymous" 
+              :src="msg.sender?.foto || '/default-avatar.png'" 
+              class="msg-avatar" 
+              @click="goToProfile(msg.sender?.username)"
+            />
+            
+            <div 
+              v-if="!isMyMessage(msg) && msg.is_anonymous" 
+              class="msg-avatar anon-avatar"
+            >👻</div>
+
+            <div class="message-content-box">
+              <div class="msg-header" v-if="!isMyMessage(msg)">
+                <span class="msg-author" :class="{'author-anon': msg.is_anonymous}">
+                  {{ msg.is_anonymous ? 'Alguien Anónimo' : (msg.sender?.nombre || msg.sender?.username) }}
+                </span>
+                <span class="msg-time">{{ formatTime(msg.created_at) }}</span>
+              </div>
+
+              <!-- Mensaje con clase anónima si aplica -->
+              <div class="msg-bubble" :class="{ 'bubble-anon': msg.is_anonymous }">
+                <p>{{ msg.text }}</p>
+                <!-- Reacciones -->
+                <div class="msg-reactions" v-if="msg.reactions && msg.reactions.length > 0">
+                  <span class="reaction-tag" v-for="(r, idx) in msg.reactions" :key="idx">{{r.emoji}}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="msg-header" v-if="isMyMessage(msg)">
+               <span class="msg-time my-time">{{ formatTime(msg.created_at) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer para escribir mensaje -->
+      <footer class="chat-input-area">
+        <!-- Toggle Anónimo -->
+        <div class="anon-toggle-wrapper">
+          <label class="toggle-switch">
+             <input type="checkbox" v-model="useAnonymous" :disabled="!canSendAnonymous">
+             <span class="slider round"></span>
+          </label>
+          <span class="toggle-label" :class="{ 'active': useAnonymous, 'disabled': !canSendAnonymous }">
+            👻 Modo Anónimo
+          </span>
+        </div>
+
+        <div class="input-form">
+          <textarea 
+            v-model="newMessage" 
+            placeholder="Escribe tu mensaje a la comunidad..."
+            rows="1"
+            class="msg-input"
+            @keydown.enter.prevent="sendMessage"
+          ></textarea>
+          <button class="btn-send" @click="sendMessage" :disabled="!newMessage.trim() || sending">
+            <span v-if="sending" class="spinner-small"></span>
+            <svg v-else viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+          </button>
+        </div>
+      </footer>
+    </main>
+
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, nextTick } from 'vue'
+import { useRouter } from 'vue-router'
+import { getGlobalMessages, sendGlobalMessage, getAnonymousLimit } from '@/services/globalChat'
+
+const router = useRouter()
+const currentChannel = ref('utc') // 'utc' o 'global'
+const messages = ref([])
+const loading = ref(true)
+const sending = ref(false)
+const newMessage = ref('')
+const useAnonymous = ref(false)
+const messagesContainer = ref(null)
+
+const anonRemaining = ref({
+  utc: 1,
+  global: 1
+})
+
+const canSendAnonymous = computed(() => {
+  return anonRemaining.value[currentChannel.value] > 0
+})
+
+const switchChannel = (chan) => {
+  if(currentChannel.value === chan) return
+  currentChannel.value = chan
+  useAnonymous.value = false
+  loadMessages()
+  loadAnonLimits()
+}
+
+const isMyMessage = (msg) => {
+  const currentUser = JSON.parse(localStorage.getItem('user') || '{}')
+  // Nota: si el mensaje lo envié yo como anónimo, el backend podría (o no) devolverme como sender si matchea mi usuario
+  // Para este mockup asumiremos matching basico:
+  return msg.sender_id === currentUser.id
+}
+
+const goToProfile = (username) => {
+  if(username) router.push(`/perfil/${username}`)
+}
+
+const loadMessages = async () => {
+  loading.value = true
+  try {
+    const data = await getGlobalMessages(currentChannel.value)
+    messages.value = data.messages || []
+    scrollToBottom()
+  } catch (error) {
+    console.error('Error loading global messages', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+const loadAnonLimits = async () => {
+  try {
+    const data = await getAnonymousLimit(currentChannel.value)
+    anonRemaining.value[currentChannel.value] = data.remaining !== undefined ? data.remaining : 1
+  } catch (error) {
+    console.warn('Error fetching anonymous limit, defaulting to 1', error)
+    anonRemaining.value[currentChannel.value] = 1
+  }
+}
+
+const scrollToBottom = async () => {
+  await nextTick()
+  if (messagesContainer.value) {
+    messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
+  }
+}
+
+const sendMessage = async () => {
+  if (!newMessage.value.trim() || sending.value) return
+
+  // Módulo 12 y Módulo 6 Reglas - Validado en frontend, apoyado por backend
+  sending.value = true
+  try {
+    const sent = await sendGlobalMessage(currentChannel.value, {
+      text: newMessage.value.trim(),
+      is_anonymous: useAnonymous.value
+    })
+
+    if(useAnonymous.value) {
+      anonRemaining.value[currentChannel.value] = 0
+      useAnonymous.value = false
+    }
+
+    messages.value.push(sent.message || sent)
+    newMessage.value = ''
+    scrollToBottom()
+  } catch (error) {
+    console.error('Error sending message', error)
+    alert(error.response?.data?.message || 'Error al enviar mensaje, si es anónimo asegurate de tener intentos disponibles.')
+  } finally {
+    sending.value = false
+  }
+}
+
+const formatTime = (dateStr) => {
+  if(!dateStr) return ''
+  return new Intl.DateTimeFormat('es-MX', { hour: '2-digit', minute: '2-digit' }).format(new Date(dateStr))
+}
+
+// TODO: Para hacerlo funcional 100% "Live", deberíamos poner aquí la suscripción a Laravel Echo (Pusher/Reverb)
+// onMounted(() => { Echo.channel(`global-chat-${currentChannel.value}`).listen('MessageSent', (e) => { ... }) })
+
+onMounted(() => {
+  loadMessages()
+  loadAnonLimits()
+})
+</script>
+
+<style scoped>
+.global-chat-page {
+  display: flex;
+  height: calc(100vh - 100px);
+  gap: 1.5rem;
+  max-width: 1300px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* Sidebar */
+.chat-sidebar {
+  width: 320px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.sidebar-header h3 {
+  margin: 0;
+  color: #050505;
+  font-size: 1.25rem;
+}
+
+.channel-list {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.channel-btn {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+}
+
+.channel-btn:hover {
+  background: #f0f2f5;
+}
+
+.channel-btn.active {
+  background: #e8f5e9;
+  border-color: #00b49d;
+}
+
+.channel-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: white;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.channel-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.channel-name {
+  font-weight: 600;
+  color: #050505;
+  font-size: 1rem;
+}
+
+.channel-desc {
+  font-size: 0.8rem;
+  color: #65676b;
+}
+
+.anonymous-info-panel {
+  margin: 1rem;
+  background: #242526;
+  color: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.panel-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.anonymous-info-panel h4 {
+  margin: 0 0 0.5rem 0;
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+.anonymous-info-panel p {
+  font-size: 0.85rem;
+  color: #bcc0c4;
+  margin: 0 0 1rem 0;
+  line-height: 1.4;
+}
+
+.anon-stats {
+  display: flex;
+  justify-content: space-around;
+  background: rgba(255,255,255,0.1);
+  padding: 0.75rem;
+  border-radius: 8px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.stat-label { color: #bcc0c4; margin-bottom: 0.25rem;}
+.stat-val { font-weight: bold; color: #00b49d; font-size: 1rem;}
+.stat-val.depleted { color: #e41e3f; }
+
+/* Área Principal */
+.chat-area {
+  flex: 1;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chat-area-header {
+  padding: 1.25rem 2rem;
+  border-bottom: 1px solid #e4e6eb;
+  background: #fafafa;
+}
+
+.current-channel-info h2 {
+  margin: 0 0 0.25rem 0;
+  color: #050505;
+}
+
+.current-channel-info p {
+  margin: 0;
+  color: #65676b;
+  font-size: 0.9rem;
+}
+
+.messages-container {
+  flex: 1;
+  padding: 1.5rem 2rem;
+  overflow-y: auto;
+  background: #e5ddd5; /* Textura de fondo suave rollo WhatsApp */
+  background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><path d="M10 10l... "/></svg>'); /* Ideal un patron chulo */
+}
+
+/* Burbujas */
+.message-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.message-bubble-wrapper {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  max-width: 80%;
+}
+
+.message-bubble-wrapper.is-mine {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.msg-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.anon-avatar {
+  background: #333;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  cursor: default;
+}
+
+.message-content-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.msg-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.msg-author {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #212121;
+}
+
+.author-anon { color: #e41e3f; font-weight: bold; }
+
+.msg-time {
+  font-size: 0.7rem;
+  color: #8c8c8c;
+}
+
+.my-time {
+  margin-right: 0.5rem;
+}
+
+.msg-bubble {
+  background: white;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  color: #050505;
+  line-height: 1.4;
+  position: relative;
+}
+
+.bubble-anon {
+  background: #333;
+  color: white;
+}
+
+.message-bubble-wrapper.is-mine .msg-bubble {
+  background: #dcf8c6;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 4px;
+}
+
+.msg-bubble p { margin: 0; white-space: pre-wrap; font-size: 0.95rem; word-break: break-all;}
+
+/* Footer Input */
+.chat-input-area {
+  padding: 1rem 2rem;
+  background: #fafafa;
+  border-top: 1px solid #e4e6eb;
+}
+
+.anon-toggle-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.toggle-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #65676b;
+  transition: color 0.3s;
+}
+.toggle-label.active { color: #e41e3f; }
+.toggle-label.disabled { opacity: 0.5; }
+
+/* Switch Toggle HTML/CSS clasico */
+.toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; }
+.slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; }
+input:checked + .slider { background-color: #e41e3f; }
+input:disabled + .slider { opacity: 0.5; cursor: not-allowed;}
+input:checked + .slider:before { transform: translateX(20px); }
+.slider.round { border-radius: 24px; }
+.slider.round:before { border-radius: 50%; }
+
+.input-form {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: white;
+  border-radius: 24px;
+  padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  border: 1px solid #e4e6eb;
+}
+
+.msg-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  resize: none;
+  font-family: inherit;
+  font-size: 1rem;
+  color: #050505;
+  max-height: 100px;
+}
+.msg-input:focus { outline: none; }
+
+.btn-send {
+  background: #00b49d;
+  color: white;
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.btn-send:hover:not(:disabled) { background: #009c88; }
+.btn-send:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-send svg { width: 20px; height: 20px; margin-left: 2px;}
+
+.spinner-small {
+  width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+
+.loading-state, .empty-chat {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #65676b; text-align: center;
+}
+.empty-icon { font-size: 4rem; margin-bottom: 1rem; opacity: 0.7;}
+</style>

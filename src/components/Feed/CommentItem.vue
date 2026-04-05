@@ -41,11 +41,16 @@
         <!-- Input de respuesta -->
         <transition name="fade">
           <div v-if="showReplyInput" class="reply-input-container">
+            <div v-if="replyingToUser" class="replying-badge">
+              Respondiendo a <span>@{{ replyingToUser }}</span>
+              <button class="cancel-replying" @click="cancelReplyingTo">×</button>
+            </div>
             <textarea
               v-model="replyText"
-              placeholder="Escribe una respuesta..."
+              :placeholder="replyingToUser ? `Responde a ${replyingToUser}...` : 'Escribe una respuesta...'"
               class="reply-input"
               rows="2"
+              ref="replyInputRef"
               @keydown.enter.exact.prevent="handleReplySubmit"
             />
             <div class="reply-input-actions">
@@ -93,6 +98,10 @@
                     @click="toggleReplyLike(reply)"
                   >
                     Me gusta{{ reply.likes_count > 0 ? ` (${reply.likes_count})` : '' }}
+                  </button>
+
+                  <button class="action-btn" @click="handleReplyToReply(reply.user)">
+                    Responder
                   </button>
                   
                   <button 
@@ -150,6 +159,8 @@ const showReplies = ref(false)
 const showEmojiPicker = ref(false)
 const replyText = ref('')
 const replies = ref(props.comment.replies || [])
+const replyingToUser = ref(null)
+const replyInputRef = ref(null)
 
 const userAvatar = computed(() => {
   return props.comment.user?.foto || '../public/avatar-default.svg'
@@ -173,7 +184,35 @@ const toggleReplyInput = () => {
   showReplyInput.value = !showReplyInput.value
   if (showReplyInput.value) {
     showReplies.value = true
+    replyingToUser.value = null // reset default
+    setTimeout(() => {
+      if (replyInputRef.value) replyInputRef.value.focus()
+    }, 100)
   }
+}
+
+const handleReplyToReply = (user) => {
+  showReplyInput.value = true
+  showReplies.value = true
+  replyingToUser.value = user.username
+  
+  if (!replyText.value.startsWith(`@${user.username} `)) {
+    replyText.value = `@${user.username} ` + replyText.value.replace(/^@[\w.]+ /, '')
+  }
+
+  setTimeout(() => {
+    if (replyInputRef.value) {
+      replyInputRef.value.focus()
+      // Mover cursor al final
+      const length = replyInputRef.value.value.length
+      replyInputRef.value.setSelectionRange(length, length)
+    }
+  }, 100)
+}
+
+const cancelReplyingTo = () => {
+  replyingToUser.value = null
+  replyText.value = replyText.value.replace(/^@[\w.]+ /, '')
 }
 
 const handleReplySubmit = async () => {
@@ -318,6 +357,37 @@ const insertEmoji = (emoji) => {
   background: #f0f2f5;
   border-radius: 18px;
   padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.replying-badge {
+  font-size: 0.75rem;
+  color: #65676b;
+  margin-bottom: 0.3rem;
+  padding: 0 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.replying-badge span {
+  font-weight: 600;
+  color: #00b49d;
+}
+
+.cancel-replying {
+  background: transparent;
+  border: none;
+  color: #65676b;
+  font-size: 1rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 4px;
+}
+
+.cancel-replying:hover {
+  color: #e41e3f;
 }
 
 .reply-input {

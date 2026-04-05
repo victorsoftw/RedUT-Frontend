@@ -51,6 +51,11 @@
           <AccountSettings />
         </div>
 
+        <!-- Reports -->
+        <div v-show="activeTab === 'reports'" class="tab-panel">
+          <ReportSettings />
+        </div>
+
       </div>
 
     </div>
@@ -66,6 +71,7 @@ import PrivacySettings from '../components/Settings/PrivacySettings.vue'
 import SecuritySettings from '../components/Settings/SecuritySettings.vue'
 import NotificationsSettings from '../components/Settings/NotificationsSettings.vue'
 import AccountSettings from '../components/Settings/AccountSettings.vue'
+import ReportSettings from '../components/Settings/ReportSettings.vue'
 
 const activeTab = ref('general')
 const userSettings = ref(null)
@@ -75,6 +81,7 @@ const tabs = [
   { id: 'privacy', label: 'Privacidad', icon: '🔒' },
   { id: 'security', label: 'Seguridad', icon: '🛡️' },
   { id: 'notifications', label: 'Notificaciones', icon: '🔔' },
+  { id: 'reports', label: 'Mis Reportes', icon: '🚩' },
   { id: 'account', label: 'Cuenta', icon: '👤' }
 ]
 

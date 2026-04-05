@@ -14,7 +14,7 @@
 
         <!-- Buscador -->
         <div class="navbar-search">
-          <input type="text" placeholder="Buscar en RedUT..." class="search-input" />
+          <SearchBar />
         </div>
 
         <!-- Iconos de navegación -->
@@ -25,12 +25,7 @@
             </svg>
           </RouterLink>
           
-          <button class="nav-icon" title="Notificaciones">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
-            </svg>
-            <span v-if="notificationsCount" class="badge">{{ notificationsCount }}</span>
-          </button>
+          <NotificationDropdown />
           
           <!-- Menú de usuario -->
           <div class="user-menu" @click="toggleUserMenu">
@@ -85,7 +80,11 @@
           </RouterLink>
           <RouterLink to="/mensajes" class="sidebar-link">
             <span class="sidebar-icon">💬</span>
-            <span>Mensajes</span>
+            <span>Mensajes Privados</span>
+          </RouterLink>
+          <RouterLink to="/chat-global" class="sidebar-link">
+            <span class="sidebar-icon">🌍</span>
+            <span>Chat Global</span>
           </RouterLink>
           <RouterLink to="/mercado" class="sidebar-link">
             <span class="sidebar-icon">🛒</span>
@@ -94,6 +93,10 @@
           <RouterLink to="/eventos" class="sidebar-link">
             <span class="sidebar-icon">📅</span>
             <span>Noticias y Eventos</span>
+          </RouterLink>
+          <RouterLink to="/notificaciones" class="sidebar-link">
+            <span class="sidebar-icon">🔔</span>
+            <span>Notificaciones</span>
           </RouterLink>
         </nav>
       </aside>
@@ -120,7 +123,9 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
+import SearchBar from '@/components/Common/SearchBar.vue'
+import NotificationDropdown from '@/components/Common/NotificationDropdown.vue'
 import { logout } from '../services/auth'
 import SuggestionsCard from '../components/Sidebar/SuggestionsCard.vue'
 

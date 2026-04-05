@@ -318,7 +318,7 @@ onMounted(() => {
 
 const loadAccountData = async () => {
   try {
-    const response = await api.get('/user/profile')
+    const response = await api.get('/user') // o /auth/user según tu setup final, pero en router se usa /user
     const userData = response.data
 
     profileForm.value = {
@@ -371,7 +371,7 @@ const handleUpdateProfile = async () => {
   loadingProfile.value = true
 
   try {
-    await api.put('/user/profile', profileForm.value)
+    await api.put('/perfil', profileForm.value)
     profileSuccess.value = 'Perfil actualizado correctamente'
 
     setTimeout(() => {
@@ -417,7 +417,7 @@ const handleDeactivateAccount = async () => {
   loadingDeactivate.value = true
 
   try {
-    await api.post('/account/deactivate')
+    await api.post('/desactivar-cuenta')
     alert('Cuenta desactivada. Esperamos verte pronto.')
     localStorage.removeItem('access_token')
     router.push('/login')
@@ -436,7 +436,7 @@ const handleDeleteAccount = async () => {
   loadingDelete.value = true
 
   try {
-    await api.delete('/account/delete')
+    await api.delete('/eliminar-cuenta')
     alert('Tu cuenta ha sido eliminada permanentemente.')
     localStorage.removeItem('access_token')
     router.push('/')

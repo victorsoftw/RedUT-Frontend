@@ -16,6 +16,8 @@ import EmailVerifiedView from '../views/EmailVerifiedView.vue'
 import DashboardView from '../views/DashboardView.vue'
 import ProfileView from '../views/ProfileView.vue'
 import SettingsView from '../views/SettingsView.vue'
+import NotificationsView from '../views/NotificationsView.vue'
+import SearchView from '../views/SearchView.vue'
 
 // Public Views
 import AcercaDe from '../views/AcercaDe.vue'
@@ -58,6 +60,18 @@ const routes = [
     path: '/email/verified',
     name: 'EmailVerified',
     component: EmailVerifiedView
+  },
+  {
+    path: '/forgot-password',
+    name: 'ForgotPassword',
+    component: () => import('@/views/ForgotPasswordView.vue'),
+    meta: { requiresGuest: true }
+  },
+  {
+    path: '/reset-password',
+    name: 'ResetPassword',
+    component: () => import('@/views/ResetPasswordView.vue'),
+    meta: { requiresGuest: true }
   },
   {
     path: '/acerca',
@@ -154,15 +168,20 @@ const routes = [
     }
   },
   {
-  path: '/mensajes',
-  name: 'Messages',
-  component: () => import('@/views/MessagesView.vue'),
-  meta: { requiresAuth: true, requiresStudent: true }
+    path: '/mensajes',
+    name: 'Messages',
+    component: () => import('@/views/MessagesView.vue'),
+    meta: { 
+      requiresAuth: true,
+      layout: 'main',
+      roles: [3],
+      blockAdmin: true
+    }
   },
   {
     path: '/eventos',
     name: 'Eventos',
-    component: DashboardView,
+    component: () => import('@/views/EventsView.vue'),
     meta: { 
       requiresAuth: true, 
       layout: 'main',
@@ -170,11 +189,60 @@ const routes = [
       blockAdmin: true
     }
   },
-    {
+  {
     path: '/amigos',
     name: 'Friends',
     component: FriendsView,
-    meta: { requiresAuth: true }
+    meta: { 
+      requiresAuth: true,
+      layout: 'main',
+      roles: [3],
+      blockAdmin: true
+    }
+  },
+  {
+    path: '/notificaciones',
+    name: 'Notifications',
+    component: () => import('@/views/NotificationsView.vue'),
+    meta: { 
+      requiresAuth: true,
+      layout: 'main',
+      roles: [3],
+      blockAdmin: true
+    }
+  },
+  {
+    path: '/buscar',
+    name: 'Search',
+    component: SearchView,
+    meta: { 
+      requiresAuth: true,
+      layout: 'main',
+      roles: [3],
+      blockAdmin: true
+    }
+  },
+  {
+    path: '/chat-global',
+    name: 'GlobalChat',
+    component: () => import('@/views/GlobalChatView.vue'),
+    meta: { 
+      requiresAuth: true,
+      layout: 'main',
+      roles: [3],
+      blockAdmin: true
+    }
+  },
+  {
+    path: '/mercado',
+    name: 'Marketplace',
+    component: () => import('@/views/MarketplaceView.vue'),
+    meta: { 
+      requiresAuth: true,
+      layout: 'main',
+      roles: [3],
+      blockAdmin: true
+    }
   },
 
   // ==========================================
