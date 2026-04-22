@@ -246,6 +246,50 @@ const routes = [
   },
 
   // ==========================================
+  // RUTAS DE COORDINADOR (SOLO rol_id = 3)
+  // ==========================================
+  {
+    path: '/coordinador/dashboard',
+    name: 'CoordinatorDashboard',
+    component: () => import('@/views/Coordinator/CoordinatorDashboard.vue'),
+    meta: {
+      requiresAuth: true,
+      layout: 'coordinator',
+      roles: [3]
+    }
+  },
+  {
+    path: '/coordinador/eventos',
+    name: 'CoordinatorEvents',
+    component: () => import('@/views/Coordinator/CoordinatorEvents.vue'),
+    meta: {
+      requiresAuth: true,
+      layout: 'coordinator',
+      roles: [3]
+    }
+  },
+  {
+    path: '/coordinador/noticias',
+    name: 'CoordinatorNews',
+    component: () => import('@/views/Coordinator/CoordinatorNews.vue'),
+    meta: {
+      requiresAuth: true,
+      layout: 'coordinator',
+      roles: [3]
+    }
+  },
+  {
+    path: '/coordinador/perfil',
+    name: 'CoordinatorProfile',
+    component: () => import('@/views/Coordinator/CoordinatorProfile.vue'),
+    meta: {
+      requiresAuth: true,
+      layout: 'coordinator',
+      roles: [3]
+    }
+  },
+
+  // ==========================================
   // RUTAS DE ADMINISTRACIÓN (SOLO rol_id = 1, 2)
   // ==========================================
   {
@@ -349,32 +393,35 @@ router.beforeEach(async (to, from, next) => {
       // Actualizar usuario en localStorage
       localStorage.setItem('user', JSON.stringify(user))
       
-      console.log(`✅ Usuario: ${user.nombre} (rol: ${user.rol_id})`)
+      const userRol = Number(user.rol_id)
+      console.log(`✅ Usuario: ${user.nombre} (rol: ${userRol})`)
 
       // ==========================================
       // VALIDACIÓN DE ROLES
       // ==========================================
       
       // 🔴 BLOQUEO EXPLÍCITO: Admin intentando acceder a rutas de estudiante
-      if (blockAdmin && [1, 2].includes(user.rol_id)) {
+      if (blockAdmin && [1, 2].includes(userRol)) {
         console.log('🚫 ADMIN BLOQUEADO - Redirigiendo a /admin/dashboard')
         return next({ name: 'AdminDashboard' })
       }
 
       // 🔴 BLOQUEO EXPLÍCITO: Estudiante intentando acceder a rutas de admin
-      if (blockStudent && user.rol_id === 4) {
+      if (blockStudent && userRol === 4) {
         console.log('🚫 ESTUDIANTE BLOQUEADO - Redirigiendo a /dashboard')
         return next({ name: 'Dashboard' })
       }
 
       // ✅ VALIDACIÓN DE ROLES PERMITIDOS
-      if (allowedRoles.length > 0 && !allowedRoles.includes(user.rol_id)) {
-        console.log(`❌ Rol ${user.rol_id} no permitido`)
+      if (allowedRoles.length > 0 && !allowedRoles.includes(userRol)) {
+        console.log(`❌ Rol ${userRol} no permitido para la ruta que pide: ${allowedRoles}`)
         
-        if (user.rol_id === 4) {
+        if (userRol === 4) {
           return next({ name: 'Dashboard' })
-        } else if ([1, 2].includes(user.rol_id)) {
+        } else if ([1, 2].includes(userRol)) {
           return next({ name: 'AdminDashboard' })
+        } else if (userRol === 3) {
+          return next({ name: 'CoordinatorDashboard' })
         }
         
         return next({ name: 'Home' })
@@ -405,9 +452,13 @@ router.beforeEach(async (to, from, next) => {
         const user = response.data
 
         if (user) {
-          if ([1, 2].includes(user.rol_id)) {
+          const userRol = Number(user.rol_id)
+          if ([1, 2].includes(userRol)) {
             console.log('🔄 Admin → /admin/dashboard')
             return next({ name: 'AdminDashboard' })
+          } else if (userRol === 3) {
+            console.log('🔄 Coordinador → /coordinador/dashboard')
+            return next({ name: 'CoordinatorDashboard' })
           } else {
             console.log('🔄 Estudiante → /dashboard')
             return next({ name: 'Dashboard' })

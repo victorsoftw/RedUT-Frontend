@@ -408,7 +408,10 @@ export default {
     },
 
     formatDate(date) {
-      return date.toLocaleDateString('es-MX', { 
+      if (!date) return '';
+      // Si la fecha es un string (YYYY-MM-DD), la parseamos primero anexándole tiempo para evitar desajustes de zona horaria
+      const d = new Date(typeof date === 'string' && !date.includes('T') ? date + 'T00:00:00' : date);
+      return d.toLocaleDateString('es-MX', { 
         year: 'numeric', 
         month: 'long', 
         day: 'numeric' 

@@ -9,15 +9,15 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
  * EXPORTADO para uso en otros componentes
  */
 export const CARRERAS_MAP = {
-  'al01': { carrera_id: 9, direccion_academica_id: 2, nombre: 'Administración' },
-  'al02': { carrera_id: 1, direccion_academica_id: 1, nombre: 'Agrobiotecnología' },
-  'al03': { carrera_id: 11, direccion_academica_id: 2, nombre: 'Mercadotecnia' },
-  'al04': { carrera_id: 3, direccion_academica_id: 1, nombre: 'Procesos Alimentarios' },
-  'al05': { carrera_id: 17, direccion_academica_id: 3, nombre: 'Desarrollo de Software' },
-  'al06': { carrera_id: 5, direccion_academica_id: 1, nombre: 'Acuicultura' },
-  'al07': { carrera_id: 7, direccion_academica_id: 2, nombre: 'Turismo' },
-  'al08': { carrera_id: 13, direccion_academica_id: 2, nombre: 'Gastronomía' },
-  'al09': { carrera_id: 15, direccion_academica_id: 2, nombre: 'Contaduría' },
+  'al01': { carrera_id: 9, direccion_academica_id: 2, nombre: 'Administración', direccion: 'Negocios' },
+  'al02': { carrera_id: 1, direccion_academica_id: 1, nombre: 'Agrobiotecnología', direccion: 'Ciencias Agropecuarias' },
+  'al03': { carrera_id: 11, direccion_academica_id: 2, nombre: 'Mercadotecnia', direccion: 'Negocios' },
+  'al04': { carrera_id: 3, direccion_academica_id: 1, nombre: 'Procesos Alimentarios', direccion: 'Ciencias Agropecuarias' },
+  'al05': { carrera_id: 17, direccion_academica_id: 3, nombre: 'Desarrollo de Software', direccion: 'TI' },
+  'al06': { carrera_id: 5, direccion_academica_id: 1, nombre: 'Acuicultura', direccion: 'Ciencias Agropecuarias' },
+  'al07': { carrera_id: 7, direccion_academica_id: 2, nombre: 'Turismo', direccion: 'Negocios' },
+  'al08': { carrera_id: 13, direccion_academica_id: 2, nombre: 'Gastronomía', direccion: 'Negocios' },
+  'al09': { carrera_id: 15, direccion_academica_id: 2, nombre: 'Contaduría', direccion: 'Negocios' },
 }
 
 // ============================================
@@ -261,7 +261,7 @@ export const calcularVigencia = (anioIngreso) => {
   // Los estudiantes siempre entran el 1 de septiembre
   const fechaIngresoStr = `${anioIngreso}-09-01`
   const fechaIngresoObj = new Date(`${anioIngreso}-09-01T00:00:00`)
-  
+
   // Determinar plan de estudios según el año de ingreso
   const planEstudios = anioIngreso >= 2024 ? 'nuevo' : 'antiguo'
   const mesesLimite = planEstudios === 'nuevo' ? 40 : 44
@@ -270,7 +270,7 @@ export const calcularVigencia = (anioIngreso) => {
   const fechaEgresoObj = new Date(fechaIngresoObj)
   fechaEgresoObj.setMonth(fechaEgresoObj.getMonth() + mesesLimite)
   const fechaEgresoStr = fechaEgresoObj.toISOString().split('T')[0]
-  
+
   const fechaActual = new Date()
   const esEgresado = fechaActual > fechaEgresoObj
 
