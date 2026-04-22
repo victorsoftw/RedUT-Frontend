@@ -384,12 +384,12 @@ const handleDelete = async () => {
 }
 
 .btn-select {
-  background: #00b49d;
+  background: #03837b;
   color: white;
 }
 
 .btn-select:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
 }
 
 .btn-delete {
@@ -484,12 +484,12 @@ const handleDelete = async () => {
 }
 
 .btn-primary {
-  background: #00b49d;
+  background: #03837b;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
 }
 
 .btn-primary:disabled,

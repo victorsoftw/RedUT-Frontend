@@ -19,9 +19,6 @@
           <div v-if="showLogin" class="auth-box">
             <h2 class="form-title">Iniciar Sesión</h2>
             <LoginForm />
-            <p class="switch-text">
-              <a href="#" @click.prevent="handleForgotPassword">¿Olvidaste tu contraseña?</a>
-            </p>
             <button class="btn-outline" @click="showRegister = true; showLogin = false">
               Crear Cuenta Nueva
             </button>
@@ -54,8 +51,8 @@
                 </div>
                 <div class="stat-item">
                   <div class="stat-icon">📚</div>
-                  <div class="stat-number">40+</div>
-                  <div class="stat-label">Grupos</div>
+                  <div class="stat-number">3</div>
+                  <div class="stat-label">Direcciones academicas</div>
                 </div>
                 <div class="stat-item">
                   <div class="stat-icon">🎓</div>
@@ -286,7 +283,7 @@ const handleForgotPassword = () => {
 .stat-number {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #00b49d;
+  color: #03837b;
 }
 
 .stat-label {
@@ -313,7 +310,7 @@ const handleForgotPassword = () => {
 }
 
 .btn-login {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   box-shadow: 0 3px 12px rgba(0, 180, 157, 0.3);
 }
@@ -365,7 +362,7 @@ const handleForgotPassword = () => {
 }
 
 .switch-text a {
-  color: #00b49d;
+  color: #03837b;
   text-decoration: none;
   font-weight: 500;
   transition: color 0.2s;
@@ -391,7 +388,7 @@ const handleForgotPassword = () => {
 
 .btn-outline:hover {
   background: rgba(255, 255, 255, 0.08);
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 /* === PANEL DERECHO - más compacto === */
@@ -473,7 +470,7 @@ const handleForgotPassword = () => {
 }
 
 .feature-text strong {
-  color: #00b49d;
+  color: #03837b;
   font-weight: 600;
 }
 
@@ -509,7 +506,7 @@ const handleForgotPassword = () => {
 }
 
 .btn-primary-solid {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
   box-shadow: 0 3px 12px rgba(0, 180, 157, 0.3);
@@ -536,7 +533,7 @@ const handleForgotPassword = () => {
 .footer-text {
   margin-top: 1.5rem;
   text-align: center;
-  color: #00b49d;
+  color: #03837b;
   font-size: 0.8rem;
   font-weight: 500;
 }

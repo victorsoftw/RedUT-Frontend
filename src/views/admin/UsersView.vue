@@ -542,7 +542,7 @@ onMounted(() => {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #00b49d;
+  background: #03837b;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -652,7 +652,7 @@ onMounted(() => {
   width: 40px;
   height: 40px;
   border: 3px solid #f1f5f9;
-  border-top: 3px solid #00b49d;
+  border-top: 3px solid #03837b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin: 0 auto 1rem;
@@ -695,7 +695,7 @@ onMounted(() => {
 
 .pagination-btn:hover:not(:disabled) {
   background: #f8fafc;
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .pagination-btn:disabled {

@@ -63,7 +63,7 @@ defineProps({
 }
 
 .message-bubble.is-mine .bubble-content {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border-bottom-right-radius: 2px;
 }

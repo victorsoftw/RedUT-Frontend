@@ -221,7 +221,7 @@ onUnmounted(() => {
 
 .search-input-wrapper.is-focused {
   background: white;
-  border-color: #00b49d;
+  border-color: #03837b;
   box-shadow: 0 0 0 3px rgba(0, 180, 157, 0.1);
 }
 
@@ -315,7 +315,7 @@ onUnmounted(() => {
   width: 20px;
   height: 20px;
   border: 2px solid #e4e6eb;
-  border-top-color: #00b49d;
+  border-top-color: #03837b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -438,7 +438,7 @@ onUnmounted(() => {
   padding: 0.75rem;
   background: #f0f2f5;
   border: none;
-  color: #00b49d;
+  color: #03837b;
   font-weight: 600;
   cursor: pointer;
   border-top: 1px solid #e4e6eb;

@@ -171,7 +171,7 @@ onMounted(() => {
 }
 
 .filter-radio input[type="radio"] {
-  accent-color: #00b49d;
+  accent-color: #03837b;
   width: 16px;
   height: 16px;
   cursor: pointer;
@@ -190,7 +190,7 @@ onMounted(() => {
 
 .filter-select:focus {
   outline: none;
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 /* Resultados */
@@ -233,7 +233,7 @@ onMounted(() => {
   width: 40px;
   height: 40px;
   border: 4px solid #e4e6eb;
-  border-top-color: #00b49d;
+  border-top-color: #03837b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -283,7 +283,7 @@ onMounted(() => {
 .user-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .user-avatar {
@@ -311,7 +311,7 @@ onMounted(() => {
 
 .user-badge {
   background: rgba(0, 180, 157, 0.1);
-  color: #00b49d;
+  color: #03837b;
   font-size: 0.7rem;
   padding: 0.2rem 0.5rem;
   border-radius: 10px;

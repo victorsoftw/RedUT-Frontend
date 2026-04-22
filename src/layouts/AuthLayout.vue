@@ -181,7 +181,7 @@ const showRegister = ref(route.path === '/register')
 }
 
 .toggle-text a {
-  color: #00b49d;
+  color: #03837b;
   cursor: pointer;
   text-decoration: none;
   font-weight: 600;
@@ -246,7 +246,7 @@ const showRegister = ref(route.path === '/register')
 }
 
 .check-icon {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   width: 24px;
   height: 24px;
@@ -287,14 +287,14 @@ const showRegister = ref(route.path === '/register')
 }
 
 .cta-btn.active {
-  background: #00b49d;
-  border-color: #00b49d;
+  background: #03837b;
+  border-color: #03837b;
   color: white;
 }
 
 .initiative-text {
   text-align: center;
-  color: #00b49d;
+  color: #03837b;
   font-size: 0.9rem;
   margin-top: 1.5rem;
 }

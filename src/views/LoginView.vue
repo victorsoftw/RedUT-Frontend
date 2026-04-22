@@ -219,7 +219,7 @@ const handleGoogleLogin = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #00b49d 0%, #007a6a 100%);
+  background: linear-gradient(135deg, #03837b 0%, #007a6a 100%);
   padding: 1rem;
 }
 
@@ -285,7 +285,7 @@ form {
 
 .form-group input:focus {
   outline: none;
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .error-msg,
@@ -320,12 +320,12 @@ form {
 }
 
 .btn-primary {
-  background: #00b49d;
+  background: #03837b;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
 }
 
 .btn-primary:disabled {
@@ -377,7 +377,7 @@ form {
 
 .link,
 .link-btn {
-  color: #00b49d;
+  color: #03837b;
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 500;

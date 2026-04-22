@@ -239,7 +239,7 @@ onUnmounted(() => {
   width: 20px;
   height: 20px;
   border: 2px solid #f0f2f5;
-  border-top-color: #00b49d;
+  border-top-color: #03837b;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -301,7 +301,7 @@ onUnmounted(() => {
 }
 
 .result-career {
-  color: #00b49d;
+  color: #03837b;
   font-size: 0.8rem;
   margin: 0;
   white-space: nowrap;

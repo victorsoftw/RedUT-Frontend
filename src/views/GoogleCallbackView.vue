@@ -87,7 +87,7 @@ const fetchUserData = async (token) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #00b49d 0%, #007a6a 100%);
+  background: linear-gradient(135deg, #03837b 0%, #007a6a 100%);
 }
 
 .callback-container {
@@ -105,7 +105,7 @@ const fetchUserData = async (token) => {
   height: 50px;
   margin: 0 auto 1.5rem;
   border: 4px solid #f3f3f3;
-  border-top: 4px solid #00b49d;
+  border-top: 4px solid #03837b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }

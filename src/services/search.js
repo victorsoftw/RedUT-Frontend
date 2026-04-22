@@ -6,18 +6,39 @@ import api from './api'
  */
 export const quickSearch = async (query) => {
   if (!query) return []
-  const response = await api.get('/search/quick', { params: { q: query } })
-  return response.data.results || []
+  // Realiza búsquedas puntuales a usuarios para un quicksearch
+  const response = await api.get('/search/users', { params: { q: query, limit: 5 } })
+  return response.data || []
 }
 
 /**
  * Búsqueda detallada para la vista completa de resultados
  */
 export const fullSearch = async (query, filters = {}) => {
-  const response = await api.get('/search', { 
-    params: { q: query, ...filters } 
-  })
-  return response.data
+  const filterType = filters.type || 'all';
+  const queryParams = { q: query, carrera: filters.carrera };
+  
+  try {
+    let users = [];
+    let posts = [];
+
+    // Si busca personas o todo, usamos la ruta de usuarios (filtrando carrera si fue especificada)
+    if (filterType === 'all' || filterType === 'users') {
+      const respUsers = await api.get('/search/users', { params: queryParams });
+      users = respUsers.data.users || respUsers.data || [];
+    }
+
+    // Si busca posts o todo, usamos la ruta de posts
+    if (filterType === 'all' || filterType === 'posts') {
+      const respPosts = await api.get('/search/posts', { params: { q: query } });
+      posts = respPosts.data.posts || respPosts.data || [];
+    }
+
+    return { users, posts };
+  } catch (error) {
+    console.error("Error fetching search results:", error);
+    return { users: [], posts: [] };
+  }
 }
 
 /**

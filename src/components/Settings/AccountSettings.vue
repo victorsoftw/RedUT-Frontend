@@ -541,7 +541,7 @@ const closeDeleteModal = () => {
 .form-group input:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .input-hint {
@@ -683,8 +683,8 @@ const closeDeleteModal = () => {
 
 .success-msg {
   background: #e7f3f1;
-  color: #00b49d;
-  border: 1px solid #00b49d;
+  color: #03837b;
+  border: 1px solid #03837b;
 }
 
 /* Buttons */
@@ -706,13 +706,13 @@ const closeDeleteModal = () => {
 }
 
 .btn-primary {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   width: 100%;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
 }
 
 .btn-primary:disabled {

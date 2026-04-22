@@ -62,6 +62,6 @@
   color: #c8e6d9;
 }
 h1 {
-  color: #00b49d;
+  color: #03837b;
 }
 </style>

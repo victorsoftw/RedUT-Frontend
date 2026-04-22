@@ -164,7 +164,7 @@ defineEmits(['confirm', 'cancel']);
 }
 
 .btn-primary {
-  background: #00b49d;
+  background: #03837b;
 }
 
 .btn-primary:hover {

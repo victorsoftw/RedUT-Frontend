@@ -345,7 +345,7 @@ const insertEmoji = (emoji) => {
 }
 
 .action-btn.liked {
-  color: #00b49d;
+  color: #03837b;
 }
 
 .action-btn.delete {
@@ -373,7 +373,7 @@ const insertEmoji = (emoji) => {
 
 .replying-badge span {
   font-weight: 600;
-  color: #00b49d;
+  color: #03837b;
 }
 
 .cancel-replying {
@@ -423,7 +423,7 @@ const insertEmoji = (emoji) => {
 }
 
 .send-btn {
-  background: #00b49d;
+  background: #03837b;
   border: none;
   border-radius: 50%;
   width: 32px;
@@ -437,7 +437,7 @@ const insertEmoji = (emoji) => {
 }
 
 .send-btn:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
 }
 
 .send-btn:disabled {

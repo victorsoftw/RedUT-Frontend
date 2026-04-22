@@ -81,39 +81,31 @@
             class="message-bubble-wrapper"
             :class="{ 'is-mine': isMyMessage(msg) }"
           >
-            <!-- Avatar si no es mio y no es anónimo -->
+            <!-- Avatar siempre visible (propio o ajeno) -->
             <img 
-              v-if="!isMyMessage(msg) && !msg.is_anonymous" 
-              :src="msg.sender?.foto || '/default-avatar.png'" 
+              v-if="!msg.is_anonymous" 
+              :src="(isMyMessage(msg) ? currentUser.foto : msg.sender?.foto) || '../public/avatar-default.svg'" 
               class="msg-avatar" 
-              @click="goToProfile(msg.sender?.username)"
+              @click="!isMyMessage(msg) ? goToProfile(msg.sender?.username) : null"
             />
             
             <div 
-              v-if="!isMyMessage(msg) && msg.is_anonymous" 
+              v-else 
               class="msg-avatar anon-avatar"
             >👻</div>
 
             <div class="message-content-box">
-              <div class="msg-header" v-if="!isMyMessage(msg)">
+              <div class="msg-header">
                 <span class="msg-author" :class="{'author-anon': msg.is_anonymous}">
-                  {{ msg.is_anonymous ? 'Alguien Anónimo' : (msg.sender?.nombre || msg.sender?.username) }}
+                  {{ msg.is_anonymous ? 'Alguien Anónimo' : (isMyMessage(msg) ? 'Tú' : (msg.sender?.nombre || msg.sender?.username)) }}
                 </span>
                 <span class="msg-time">{{ formatTime(msg.created_at) }}</span>
               </div>
 
               <!-- Mensaje con clase anónima si aplica -->
               <div class="msg-bubble" :class="{ 'bubble-anon': msg.is_anonymous }">
-                <p>{{ msg.text }}</p>
-                <!-- Reacciones -->
-                <div class="msg-reactions" v-if="msg.reactions && msg.reactions.length > 0">
-                  <span class="reaction-tag" v-for="(r, idx) in msg.reactions" :key="idx">{{r.emoji}}</span>
-                </div>
+                <p>{{ msg.text || msg.contenido }}</p>
               </div>
-            </div>
-            
-            <div class="msg-header" v-if="isMyMessage(msg)">
-               <span class="msg-time my-time">{{ formatTime(msg.created_at) }}</span>
             </div>
           </div>
         </div>
@@ -133,6 +125,7 @@
         </div>
 
         <div class="input-form">
+          <button class="emoji-btn-chat" @click="showEmojiPicker = true">😊</button>
           <textarea 
             v-model="newMessage" 
             placeholder="Escribe tu mensaje a la comunidad..."
@@ -150,21 +143,33 @@
       </footer>
     </main>
 
+    <!-- Modales Globales -->
+    <Teleport to="body">
+      <EmojiPicker
+        v-if="showEmojiPicker"
+        @select="insertEmoji"
+        @close="showEmojiPicker = false"
+      />
+    </Teleport>
+
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
-import { getGlobalMessages, sendGlobalMessage, getAnonymousLimit } from '@/services/globalChat'
+import { getGlobalMessages, sendGlobalMessage, sendGlobalMessageAnonymous, getAnonymousLimit } from '@/services/globalChat'
+import EmojiPicker from '@/components/Common/EmojiPicker.vue'
 
 const router = useRouter()
+const currentUser = ref(JSON.parse(localStorage.getItem('user') || '{}'))
 const currentChannel = ref('utc') // 'utc' o 'global'
 const messages = ref([])
 const loading = ref(true)
 const sending = ref(false)
 const newMessage = ref('')
 const useAnonymous = ref(false)
+const showEmojiPicker = ref(false)
 const messagesContainer = ref(null)
 
 const anonRemaining = ref({
@@ -180,6 +185,7 @@ const switchChannel = (chan) => {
   if(currentChannel.value === chan) return
   currentChannel.value = chan
   useAnonymous.value = false
+  newMessage.value = '' // Limpiar el input al cambiar de chat
   loadMessages()
   loadAnonLimits()
 }
@@ -210,8 +216,11 @@ const loadMessages = async () => {
 
 const loadAnonLimits = async () => {
   try {
-    const data = await getAnonymousLimit(currentChannel.value)
-    anonRemaining.value[currentChannel.value] = data.remaining !== undefined ? data.remaining : 1
+    const data = await getAnonymousLimit()
+    // Puede que el backend devuelva { utc: 1, global: 1 } basado en la cuota límite.
+    if(data.limits) {
+       anonRemaining.value = { ...anonRemaining.value, ...data.limits }
+    }
   } catch (error) {
     console.warn('Error fetching anonymous limit, defaulting to 1', error)
     anonRemaining.value[currentChannel.value] = 1
@@ -225,20 +234,32 @@ const scrollToBottom = async () => {
   }
 }
 
+const insertEmoji = (emoji) => {
+  newMessage.value += emoji
+}
+
 const sendMessage = async () => {
   if (!newMessage.value.trim() || sending.value) return
 
-  // Módulo 12 y Módulo 6 Reglas - Validado en frontend, apoyado por backend
   sending.value = true
   try {
-    const sent = await sendGlobalMessage(currentChannel.value, {
-      text: newMessage.value.trim(),
-      is_anonymous: useAnonymous.value
-    })
+    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    const payload = {
+      contenido: newMessage.value.trim(),
+      chat_type: currentChannel.value === 'utc' ? 'universidad' : 'global'
+    }
+    
+    if (currentChannel.value === 'utc') {
+      payload.universidad_id = user.universidad_id || 1
+    }
 
-    if(useAnonymous.value) {
+    let sent;
+    if (useAnonymous.value) {
+      sent = await sendGlobalMessageAnonymous(payload)
       anonRemaining.value[currentChannel.value] = 0
       useAnonymous.value = false
+    } else {
+      sent = await sendGlobalMessage(payload)
     }
 
     messages.value.push(sent.message || sent)
@@ -253,25 +274,54 @@ const sendMessage = async () => {
 }
 
 const formatTime = (dateStr) => {
-  if(!dateStr) return ''
-  return new Intl.DateTimeFormat('es-MX', { hour: '2-digit', minute: '2-digit' }).format(new Date(dateStr))
+  if (!dateStr) return '';
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) {
+      // Intento de parseo seguro para formato YYYY-MM-DD HH:mm:ss
+      const safeDateStr = dateStr.replace(' ', 'T');
+      const d2 = new Date(safeDateStr);
+      if (isNaN(d2.getTime())) return '';
+      return new Intl.DateTimeFormat('es-MX', { hour: '2-digit', minute: '2-digit' }).format(d2);
+    }
+    return new Intl.DateTimeFormat('es-MX', { hour: '2-digit', minute: '2-digit' }).format(d);
+  } catch (e) {
+    return '';
+  }
 }
 
-// TODO: Para hacerlo funcional 100% "Live", deberíamos poner aquí la suscripción a Laravel Echo (Pusher/Reverb)
-// onMounted(() => { Echo.channel(`global-chat-${currentChannel.value}`).listen('MessageSent', (e) => { ... }) })
+// Conexión básica de Laravel Echo (Reverb) para tiempo real
+const setupWebSocket = () => {
+  if (window.Echo) {
+    // Si usas Reverb, el ecosistema suele estar en window.Echo
+    window.Echo.channel('chat.global')
+      .listen('.message.sent', (event) => {
+        // Evento proveniente del backend
+        if (event.message && event.message.scope === currentChannel.value) {
+          // Validamos para no duplicar el mensaje si fuimos nosotros quienes lo emitimos
+          const exists = messages.value.find(m => m.id === event.message.id)
+          if (!exists) {
+            messages.value.push(event.message)
+            scrollToBottom()
+          }
+        }
+      })
+  }
+}
 
 onMounted(() => {
   loadMessages()
   loadAnonLimits()
+  setupWebSocket()
 })
 </script>
 
 <style scoped>
 .global-chat-page {
   display: flex;
-  height: calc(100vh - 100px);
+  height: calc(100vh - 90px);
   gap: 1.5rem;
-  max-width: 1300px;
+  width: 100%;
   margin: 0 auto;
   position: relative;
 }
@@ -325,7 +375,7 @@ onMounted(() => {
 
 .channel-btn.active {
   background: #e8f5e9;
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .channel-icon {
@@ -399,7 +449,7 @@ onMounted(() => {
 }
 
 .stat-label { color: #bcc0c4; margin-bottom: 0.25rem;}
-.stat-val { font-weight: bold; color: #00b49d; font-size: 1rem;}
+.stat-val { font-weight: bold; color: #03837b; font-size: 1rem;}
 .stat-val.depleted { color: #e41e3f; }
 
 /* Área Principal */
@@ -434,8 +484,7 @@ onMounted(() => {
   flex: 1;
   padding: 1.5rem 2rem;
   overflow-y: auto;
-  background: #e5ddd5; /* Textura de fondo suave rollo WhatsApp */
-  background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><path d="M10 10l... "/></svg>'); /* Ideal un patron chulo */
+  background: #f0f2f5; 
 }
 
 /* Burbujas */
@@ -522,7 +571,8 @@ onMounted(() => {
 }
 
 .message-bubble-wrapper.is-mine .msg-bubble {
-  background: #dcf8c6;
+  background: #03837b;
+  color: white;
   border-bottom-left-radius: 12px;
   border-bottom-right-radius: 4px;
 }
@@ -587,7 +637,7 @@ input:checked + .slider:before { transform: translateX(20px); }
 .msg-input:focus { outline: none; }
 
 .btn-send {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
   width: 40px;
@@ -600,9 +650,24 @@ input:checked + .slider:before { transform: translateX(20px); }
   transition: background 0.2s;
   flex-shrink: 0;
 }
-.btn-send:hover:not(:disabled) { background: #009c88; }
+.btn-send:hover:not(:disabled) { background: #033d3c; }
 .btn-send:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn-send svg { width: 20px; height: 20px; margin-left: 2px;}
+
+.emoji-btn-chat {
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.emoji-btn-chat:hover {
+  transform: scale(1.1);
+}
 
 .spinner-small {
   width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite;
@@ -612,4 +677,28 @@ input:checked + .slider:before { transform: translateX(20px); }
   display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #65676b; text-align: center;
 }
 .empty-icon { font-size: 4rem; margin-bottom: 1rem; opacity: 0.7;}
+
+/* === RESPONSIVE CHAT GLOBAL === */
+@media (max-width: 768px) {
+  .chat-container {
+    flex-direction: column;
+    height: calc(100vh - 70px);
+    margin: 0; 
+    gap: 0.5rem;
+  }
+
+  .chat-sidebar {
+    width: 100%;
+    max-height: 300px;
+    border-radius: 0;
+    box-shadow: none;
+    border-bottom: 1px solid #e4e6eb;
+  }
+
+  .chat-area {
+    border-radius: 0;
+    flex: 1;
+    min-height: 0;
+  }
+}
 </style>

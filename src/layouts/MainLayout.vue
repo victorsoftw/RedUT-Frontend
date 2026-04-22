@@ -6,6 +6,11 @@
     <header class="main-navbar">
       <div class="navbar-container">
         
+        <!-- Botón Menú Izquierdo (Móvil) -->
+        <button class="mobile-menu-btn left-btn" @click="toggleLeftSidebar" v-show="isMobileView">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        </button>
+
         <!-- Logo y nombre -->
         <div class="navbar-brand">
           <img src="../assets/Logo_RedUT.png" alt="RedUT" class="navbar-logo" />
@@ -56,45 +61,56 @@
             </transition>
           </div>
         </nav>
-
       </div>
     </header>
+
+    <!-- Botón Menú Derecho Flotante (Móvil) -->
+    <button class="mobile-floating-btn" @click="toggleRightSidebar" v-show="isMobileView && !isRightSidebarOpen">
+      <span>💡</span>
+    </button>
+
+    <!-- Overlay oscuro para menús en móvil -->
+    <div class="mobile-overlay" v-if="isMobileView && (isLeftSidebarOpen || isRightSidebarOpen)" @click="closeAllSidebars"></div>
 
     <!-- Contenedor principal -->
     <div class="main-container">
       
       <!-- Sidebar izquierdo -->
-      <aside class="sidebar-left">
+      <aside class="sidebar-left" :class="{ 'open': isLeftSidebarOpen }">
+        <div class="mobile-sidebar-header" v-if="isMobileView">
+          <span>Menú RedUT</span>
+          <button @click="toggleLeftSidebar" class="close-sidebar-btn">✕</button>
+        </div>
         <nav class="sidebar-nav">
-          <RouterLink to="/dashboard" class="sidebar-link">
+          <RouterLink to="/dashboard" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon">🏠</span>
             <span>Inicio</span>
           </RouterLink>
-          <RouterLink to="/perfil" class="sidebar-link">
+          <RouterLink to="/perfil" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon">👤</span>
             <span>Mi Perfil</span>
           </RouterLink>
-          <RouterLink to="/amigos" class="sidebar-link">
+          <RouterLink to="/amigos" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon">👥</span>
             <span>Amigos</span>
           </RouterLink>
-          <RouterLink to="/mensajes" class="sidebar-link">
+          <RouterLink to="/mensajes" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon">💬</span>
             <span>Mensajes Privados</span>
           </RouterLink>
-          <RouterLink to="/chat-global" class="sidebar-link">
+          <RouterLink to="/chat-global" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon">🌍</span>
             <span>Chat Global</span>
           </RouterLink>
-          <RouterLink to="/mercado" class="sidebar-link">
+          <RouterLink to="/mercado" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon">🛒</span>
             <span>Marketplace</span>
           </RouterLink>
-          <RouterLink to="/eventos" class="sidebar-link">
+          <RouterLink to="/eventos" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon">📅</span>
             <span>Noticias y Eventos</span>
           </RouterLink>
-          <RouterLink to="/notificaciones" class="sidebar-link">
+          <RouterLink to="/notificaciones" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon">🔔</span>
             <span>Notificaciones</span>
           </RouterLink>
@@ -107,12 +123,16 @@
       </main>
 
       <!-- Sidebar derecho -->
-      <aside class="sidebar-right">
+      <aside class="sidebar-right" :class="{ 'open': isRightSidebarOpen }">
+        <div class="mobile-sidebar-header" v-if="isMobileView">
+          <span>Sugerencias y Eventos</span>
+          <button @click="toggleRightSidebar" class="close-sidebar-btn">✕</button>
+        </div>
         <SuggestionsCard />
         
         <div class="widget">
-          <h3>Próximos Eventos</h3>
-          <p>No hay eventos próximos</p>
+           <h3>Próximos Eventos</h3>
+           <p>No hay eventos próximos</p>
         </div>
       </aside>
 
@@ -122,7 +142,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import SearchBar from '@/components/Common/SearchBar.vue'
 import NotificationDropdown from '@/components/Common/NotificationDropdown.vue'
@@ -133,15 +153,36 @@ const router = useRouter()
 const user = ref(null)
 const showUserMenu = ref(false)
 const notificationsCount = ref(0)
+const isLeftSidebarOpen = ref(false)
+const isRightSidebarOpen = ref(false)
+const isMobileView = ref(false)
+
+const checkMobileView = () => {
+  isMobileView.value = window.innerWidth <= 1024
+  if (!isMobileView.value) {
+    isLeftSidebarOpen.value = false
+    isRightSidebarOpen.value = false
+  }
+}
+
+watch([isLeftSidebarOpen, isRightSidebarOpen], ([left, right]) => {
+  if (left || right) {
+    document.body.style.overflow = 'hidden'
+  } else {
+    document.body.style.overflow = ''
+  }
+})
 
 const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
 
-// Cargar datos del usuario
+// Cargar datos del usuario y checar pantalla
 onMounted(() => {
   const userData = localStorage.getItem('user')
   if (userData) {
     user.value = JSON.parse(userData)
   }
+  checkMobileView()
+  window.addEventListener('resize', checkMobileView)
 })
 
 // Computed properties
@@ -180,8 +221,14 @@ const carreraName = computed(() => {
 })
 
 // Métodos
-const toggleUserMenu = () => {
-  showUserMenu.value = !showUserMenu.value
+const toggleUserMenu = () => { showUserMenu.value = !showUserMenu.value }
+const toggleLeftSidebar = () => { isLeftSidebarOpen.value = !isLeftSidebarOpen.value }
+const toggleRightSidebar = () => { isRightSidebarOpen.value = !isRightSidebarOpen.value }
+const closeAllSidebars = () => { 
+  if(isMobileView.value) {
+    isLeftSidebarOpen.value = false; 
+    isRightSidebarOpen.value = false; 
+  }
 }
 
 const handleLogout = async () => {
@@ -209,6 +256,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   document.removeEventListener('click', closeMenuOnClickOutside)
+  window.removeEventListener('resize', checkMobileView)
 })
 </script>
 
@@ -220,12 +268,12 @@ onUnmounted(() => {
 
 /* === NAVBAR === */
 .main-navbar {
-  background: white;
-  border-bottom: 1px solid #e4e6eb;
+  background: #033d3c;
+  border-bottom: 1px solid #022a29;
   position: sticky;
   top: 0;
   z-index: 1000;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .navbar-container {
@@ -252,7 +300,7 @@ onUnmounted(() => {
 .navbar-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #00b49d;
+  color: white;
 }
 
 .navbar-search {
@@ -272,7 +320,7 @@ onUnmounted(() => {
 .search-input:focus {
   outline: none;
   background: white;
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .navbar-icons {
@@ -294,12 +342,12 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #65676b;
+  color: #e0f2f1;
   text-decoration: none;
 }
 
 .nav-icon:hover {
-  background: #f0f2f5;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .nav-icon svg {
@@ -328,10 +376,11 @@ onUnmounted(() => {
   border-radius: 20px;
   cursor: pointer;
   transition: background 0.2s;
+  color: white;
 }
 
 .user-menu:hover {
-  background: #f0f2f5;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .user-avatar {
@@ -344,7 +393,7 @@ onUnmounted(() => {
 .user-name {
   font-weight: 600;
   font-size: 0.9rem;
-  color: #050505;
+  color: white;
 }
 
 .dropdown-icon {
@@ -469,13 +518,14 @@ onUnmounted(() => {
 
 .user-card-career {
   font-size: 0.8rem;
-  color: #00b49d;
+  color: #03837b;
   font-weight: 600;
 }
 
 /* === MAIN CONTENT === */
 .main-content {
   min-height: 80vh;
+  min-width: 0;
 }
 
 /* === SIDEBAR RIGHT === */
@@ -513,26 +563,77 @@ onUnmounted(() => {
   transform: translateY(-10px);
 }
 
-/* === RESPONSIVE === */
-@media (max-width: 1200px) {
-  .main-container {
-    grid-template-columns: 80px 1fr;
-  }
-
-  .sidebar-right {
-    display: none;
-  }
-
-  .sidebar-link span:not(.sidebar-icon) {
-    display: none;
-  }
-
-  .sidebar-user-card {
-    display: none;
-  }
+/* === ELEMENTOS MÓVILES MÚLTIPLES === */
+.mobile-menu-btn {
+  background: transparent;
+  border: none;
+  color: white;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-right: 0.5rem;
 }
 
-@media (max-width: 768px) {
+.mobile-menu-btn svg { width: 28px; height: 28px; }
+
+.mobile-floating-btn {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #033d3c;
+  color: white;
+  border: 1px solid #00b49d;
+  border-right: none;
+  border-radius: 20px 0 0 20px;
+  padding: 0.75rem 0.5rem 0.75rem 1rem;
+  z-index: 999;
+  cursor: pointer;
+  box-shadow: -2px 0 5px rgba(0,0,0,0.2);
+  font-size: 1.5rem;
+}
+
+.mobile-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1010;
+}
+
+.mobile-sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  font-weight: bold;
+  font-size: 1.1rem;
+  border-bottom: 1px solid #e4e6eb;
+  color: #033d3c;
+  margin-bottom: 1rem;
+}
+
+.close-sidebar-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #65676b;
+}
+
+/* === RESPONSIVE MODERNO === */
+@media (max-width: 1024px) {
+  .main-container {
+    grid-template-columns: 1fr;
+    padding: 1rem 0.5rem;
+  }
+
   .navbar-search {
     display: none;
   }
@@ -541,12 +642,38 @@ onUnmounted(() => {
     display: none;
   }
 
-  .main-container {
-    grid-template-columns: 1fr;
+  /* SIDEBARS MÓVILES (OFF-CANVAS) */
+  .sidebar-left, .sidebar-right {
+    position: fixed;
+    top: 0;
+    height: 100vh;
+    background: white;
+    z-index: 1020;
+    transition: transform 0.3s ease;
+    padding: 0 1rem;
+    overflow-y: auto;
+    width: 280px;
   }
 
   .sidebar-left {
-    display: none;
+    left: 0;
+    transform: translateX(-100%);
+  }
+
+  .sidebar-right {
+    right: 0;
+    transform: translateX(100%);
+  }
+
+  /* ESTADOS ABIERTOS */
+  .sidebar-left.open, .sidebar-right.open {
+    transform: translateX(0);
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+  }
+
+  /* Resetear links completos en caso de grid antiguo */
+  .sidebar-link span:not(.sidebar-icon) {
+    display: inline;
   }
 }
 </style>

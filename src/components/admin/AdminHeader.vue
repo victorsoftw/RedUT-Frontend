@@ -160,7 +160,7 @@ const logout = async () => {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #00b49d;
+  background: #03837b;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -206,7 +206,7 @@ const logout = async () => {
 
 .dropdown-item:hover {
   background: #f8fafc;
-  color: #00b49d;
+  color: #03837b;
 }
 
 .dropdown-item.logout {

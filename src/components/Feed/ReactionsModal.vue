@@ -200,7 +200,7 @@ const filteredUsers = computed(() => {
 
 .tab-btn.active {
   background: rgba(0, 180, 157, 0.1);
-  color: #00b49d;
+  color: #03837b;
 }
 
 .users-list {
@@ -267,7 +267,7 @@ const filteredUsers = computed(() => {
 
 .spinner {
   border: 3px solid #f0f2f5;
-  border-top: 3px solid #00b49d;
+  border-top: 3px solid #03837b;
   border-radius: 50%;
   width: 24px;
   height: 24px;

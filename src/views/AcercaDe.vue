@@ -23,7 +23,7 @@
   line-height: 1.7;
 }
 h1 {
-  color: #00b49d;
+  color: #03837b;
   margin-bottom: 1rem;
 }
 </style>

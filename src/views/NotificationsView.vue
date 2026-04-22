@@ -209,12 +209,12 @@ onMounted(() => {
 }
 
 .filter-btn:hover {
-  color: #00b49d;
+  color: #03837b;
 }
 
 .filter-btn.active {
-  color: #00b49d;
-  border-bottom-color: #00b49d;
+  color: #03837b;
+  border-bottom-color: #03837b;
 }
 
 .loading-container {
@@ -227,7 +227,7 @@ onMounted(() => {
   width: 36px;
   height: 36px;
   border: 4px solid rgba(0, 180, 157, 0.2);
-  border-top-color: #00b49d;
+  border-top-color: #03837b;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -328,7 +328,7 @@ onMounted(() => {
 }
 
 .circle-btn {
-  color: #00b49d;
+  color: #03837b;
 }
 
 .circle-btn:hover {

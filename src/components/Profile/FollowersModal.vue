@@ -258,7 +258,7 @@ onMounted(() => {
 }
 
 .tab.active {
-  color: #00b49d;
+  color: #03837b;
 }
 
 .tab.active::after {
@@ -268,7 +268,7 @@ onMounted(() => {
   left: 0;
   right: 0;
   height: 3px;
-  background: #00b49d;
+  background: #03837b;
 }
 
 .loading-state {
@@ -283,7 +283,7 @@ onMounted(() => {
   width: 40px;
   height: 40px;
   border: 3px solid #f0f2f5;
-  border-top-color: #00b49d;
+  border-top-color: #03837b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }

@@ -35,7 +35,7 @@
   gap: 1rem;
 }
 .contact-btn {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   padding: 0.75rem 1.5rem;
   border-radius: 8px;

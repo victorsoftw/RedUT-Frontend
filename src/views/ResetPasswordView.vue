@@ -263,7 +263,7 @@ input {
 
 input:focus {
   outline: none;
-  border-color: #00b49d;
+  border-color: #03837b;
   background: rgba(255, 255, 255, 0.1);
 }
 
@@ -329,7 +329,7 @@ input::placeholder {
 .btn-primary {
   display: block;
   padding: 0.8rem;
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
   border-radius: 8px;
@@ -342,7 +342,7 @@ input::placeholder {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 180, 157, 0.3);
 }
@@ -391,6 +391,6 @@ input::placeholder {
 }
 
 .back-link a:hover {
-  color: #00b49d;
+  color: #03837b;
 }
 </style>

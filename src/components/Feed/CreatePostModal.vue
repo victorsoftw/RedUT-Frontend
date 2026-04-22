@@ -180,8 +180,8 @@ const handlePublish = async () => {
     const formData = new FormData()
     formData.append('texto', postText.value.trim())
     
-    selectedImages.value.forEach((image, index) => {
-      formData.append(`imagenes[${index}]`, image.file)
+    selectedImages.value.forEach((image) => {
+      formData.append(`imagenes[]`, image.file)
     })
     
     const response = await createPost(formData)
@@ -292,7 +292,7 @@ const handlePublish = async () => {
 .user-career {
   margin: 0.2rem 0 0 0;
   font-size: 0.8rem;
-  color: #00b49d;
+  color: #03837b;
   font-weight: 600;
 }
 
@@ -436,7 +436,7 @@ const handlePublish = async () => {
   width: calc(100% - 2rem);
   margin: 0 1rem 1rem;
   padding: 0.75rem;
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
   border-radius: 8px;
@@ -447,7 +447,7 @@ const handlePublish = async () => {
 }
 
 .publish-btn:not(:disabled):hover {
-  background: #009688;
+  background: #033d3c;
 }
 
 .publish-btn:disabled {

@@ -49,6 +49,22 @@ export const sendMessage = async (conversationId, contenido, file = null) => {
  * Buscar usuarios para iniciar chat
  */
 export const searchUsers = async (search = '') => {
-  const response = await api.get('/messages/search', { params: { search } })
+  const response = await api.get('/messages/search-users', { params: { search } })
   return response.data.users || []
+}
+
+/**
+ * Aceptar solicitud de mensaje
+ */
+export const acceptRequest = async (requestId) => {
+  const response = await api.post(`/message-requests/${requestId}/accept`)
+  return response.data
+}
+
+/**
+ * Rechazar solicitud de mensaje
+ */
+export const rejectRequest = async (requestId) => {
+  const response = await api.post(`/message-requests/${requestId}/reject`)
+  return response.data
 }

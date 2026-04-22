@@ -259,8 +259,8 @@ const handleClose = () => {
 
 .hobby-item.selected {
   background: #e7f3f1;
-  color: #00b49d;
-  border: 1px solid #00b49d;
+  color: #03837b;
+  border: 1px solid #03837b;
 }
 
 .hobby-item.available {
@@ -271,7 +271,7 @@ const handleClose = () => {
 
 .hobby-item.available:hover:not(:disabled) {
   background: #e4e6eb;
-  border-color: #00b49d;
+  border-color: #03837b;
   transform: translateY(-2px);
 }
 
@@ -288,13 +288,13 @@ const handleClose = () => {
 .add-icon {
   font-size: 1.2rem;
   font-weight: 700;
-  color: #00b49d;
+  color: #03837b;
 }
 
 .remove-btn {
   background: transparent;
   border: none;
-  color: #00b49d;
+  color: #03837b;
   font-size: 1.2rem;
   font-weight: 700;
   cursor: pointer;
@@ -329,7 +329,7 @@ const handleClose = () => {
 
 .spinner-small {
   border: 3px solid #f0f2f5;
-  border-top: 3px solid #00b49d;
+  border-top: 3px solid #03837b;
   border-radius: 50%;
   width: 24px;
   height: 24px;
@@ -374,7 +374,7 @@ const handleClose = () => {
 
 .btn-primary {
   padding: 0.75rem 2rem;
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
   border-radius: 8px;
@@ -385,7 +385,7 @@ const handleClose = () => {
 }
 
 .btn-primary:hover {
-  background: #009688;
+  background: #033d3c;
 }
 
 /* Scrollbar */

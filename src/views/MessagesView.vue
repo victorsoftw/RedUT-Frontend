@@ -5,7 +5,7 @@
     <div class="messages-container">
       
       <!-- Lista de conversaciones -->
-      <div class="conversations-panel">
+      <div class="conversations-panel" :class="{ 'hidden-on-mobile': activeConversation }">
         <div class="panel-header">
           <h2>Mensajes</h2>
           <button class="new-chat-btn" @click="showNewChatModal = true" title="Nuevo chat">
@@ -89,10 +89,13 @@
       </div>
 
       <!-- Chat activo -->
-      <div class="chat-panel">
+      <div class="chat-panel" :class="{ 'active-on-mobile': activeConversation, 'no-conversation': !activeConversation }">
         
         <!-- Header del chat -->
         <div v-if="activeConversation" class="chat-header">
+          <button class="mobile-back-btn" @click="activeConversation = null">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/></svg>
+          </button>
           <router-link :to="`/perfil/${activeConversation.other_user.username}`" class="chat-user">
             <div class="chat-avatar-wrapper">
               <img :src="activeConversation.other_user.foto || '/default-avatar.png'" alt="Avatar" class="chat-avatar" />
@@ -248,7 +251,7 @@ import { ref, computed, onMounted, nextTick } from 'vue'
 import NewChatModal from '@/components/Messages/NewChatModal.vue'
 import EmojiPicker from '@/components/Common/EmojiPicker.vue'
 import ReportModal from '@/components/Common/ReportModal.vue'
-import { getConversations, getOrCreateConversation, getMessages, sendMessage as sendMessageApi } from '@/services/messages'
+import { getConversations, getOrCreateConversation, getMessages, sendMessage as sendMessageApi, acceptRequest, rejectRequest } from '@/services/messages'
 
 const conversations = ref([])
 const activeConversation = ref(null)
@@ -376,7 +379,8 @@ const sendMessage = async () => {
 const handleAcceptRequest = async () => {
   acceptingRequest.value = true
   try {
-    // TODO: Llamar a la API real, ej: await api.post(`/conversations/${activeConversation.value.id}/accept`)
+    const requestId = activeConversation.value.id; // Asumiendo que el ID de Request y Conversación se abstraen, o modificar si no.
+    await acceptRequest(requestId)
     activeConversation.value.is_request = false
     alert('Solicitud aceptada.')
     loadConversations()
@@ -391,7 +395,7 @@ const handleRejectRequest = async () => {
   if (!confirm('¿Rechazar solicitud de mensajes? Se eliminará la conversación.')) return
   acceptingRequest.value = true
   try {
-    // TODO: Llamar a la API real, ej: await api.delete(`/conversations/${activeConversation.value.id}/reject`)
+    await rejectRequest(activeConversation.value.id)
     activeConversation.value = null
     alert('Solicitud rechazada.')
     loadConversations()
@@ -481,20 +485,20 @@ const truncate = (text, length) => {
 
 <style scoped>
 .messages-page {
-  max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 0;
 }
 
 .messages-container {
   display: grid;
   grid-template-columns: 350px 1fr;
-  gap: 1rem;
-  height: calc(100vh - 140px);
+  height: calc(100vh - 90px);
   background: white;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e4e6eb;
 }
 
 /* PANEL IZQUIERDO */
@@ -531,12 +535,12 @@ const truncate = (text, length) => {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #00b49d;
+  color: #03837b;
   transition: all 0.2s;
 }
 
 .new-chat-btn:hover {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   transform: translateY(-2px);
 }
@@ -555,7 +559,7 @@ const truncate = (text, length) => {
 
 .spinner {
   border: 3px solid #e0e0e0;
-  border-top: 3px solid #00b49d;
+  border-top: 3px solid #03837b;
   border-radius: 50%;
   width: 36px;
   height: 36px;
@@ -599,7 +603,7 @@ const truncate = (text, length) => {
 .search-input:focus {
   outline: none;
   background: white;
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .msg-tabs {
@@ -627,13 +631,13 @@ const truncate = (text, length) => {
 }
 
 .msg-tab:hover {
-  color: #00b49d;
+  color: #03837b;
   background: rgba(0, 180, 157, 0.05);
 }
 
 .msg-tab.active {
-  color: #00b49d;
-  border-bottom-color: #00b49d;
+  color: #03837b;
+  border-bottom-color: #03837b;
 }
 
 .badge-dot {
@@ -669,7 +673,7 @@ const truncate = (text, length) => {
 
 .conversation-item.active {
   background: rgba(0, 180, 157, 0.08);
-  border-left: 4px solid #00b49d;
+  border-left: 4px solid #03837b;
 }
 
 .conv-avatar-wrapper {
@@ -690,7 +694,7 @@ const truncate = (text, length) => {
   right: 0px;
   width: 14px;
   height: 14px;
-  background-color: #00b49d;
+  background-color: #03837b;
   border: 2px solid white;
   border-radius: 50%;
 }
@@ -737,7 +741,7 @@ const truncate = (text, length) => {
 }
 
 .unread-badge {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   font-size: 0.7rem;
   font-weight: 600;
@@ -771,7 +775,7 @@ const truncate = (text, length) => {
 }
 
 .start-btn {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
@@ -832,7 +836,7 @@ const truncate = (text, length) => {
 
 .chat-status {
   font-size: 0.8rem;
-  color: #00b49d;
+  color: #03837b;
   font-weight: 600;
 }
 
@@ -882,7 +886,7 @@ const truncate = (text, length) => {
   flex: 1;
   overflow-y: auto;
   padding: 2rem;
-  background: #fafafa;
+  background: #f0f2f5;
   display: flex;
   flex-direction: column;
 }
@@ -927,21 +931,19 @@ const truncate = (text, length) => {
 
 .bubble-content {
   background: white;
-  padding: 1.25rem;
-  border-radius: 20px;
+  padding: 1rem 1.25rem;
+  border-radius: 18px;
   border-bottom-left-radius: 4px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
   position: relative;
-  border: 1px solid #f0f2f5;
   color: #050505;
 }
 
 .message-bubble.mine .bubble-content {
-  background: #00b49d;
+  background: #03837b;
   color: white;
-  border-bottom-left-radius: 20px;
+  border-bottom-left-radius: 18px;
   border-bottom-right-radius: 4px;
-  border-color: #00b49d;
 }
 
 .message-actions {
@@ -1085,12 +1087,12 @@ const truncate = (text, length) => {
 }
 
 .btn-accept {
-  background: #00b49d;
+  background: #03837b;
   color: white;
 }
 
 .btn-accept:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
 }
 
 .btn-reject {
@@ -1153,12 +1155,12 @@ textarea {
 
 textarea:focus {
   background: white;
-  border-color: #00b49d;
+  border-color: #03837b;
   box-shadow: 0 0 0 3px rgba(0, 180, 157, 0.1);
 }
 
 .send-btn {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
   width: 48px;
@@ -1172,7 +1174,7 @@ textarea:focus {
 }
 
 .send-btn:hover:not(:disabled) {
-  background: #009c88;
+  background: #033d3c;
   transform: scale(1.05);
 }
 
@@ -1231,6 +1233,18 @@ textarea:focus {
   40% { transform: scale(1); }
 }
 
+/* === RESPONSIVE CHAT MÓVIL === */
+.mobile-back-btn {
+  display: none;
+  background: transparent;
+  border: none;
+  padding: 0.5rem;
+  margin-right: 0.5rem;
+  cursor: pointer;
+  color: #033d3c;
+}
+.mobile-back-btn svg { width: 28px; height: 28px; }
+
 @media (max-width: 1024px) {
   .messages-container {
     grid-template-columns: 300px 1fr;
@@ -1242,12 +1256,20 @@ textarea:focus {
     grid-template-columns: 1fr;
   }
   
-  .conversations-panel {
+  .mobile-back-btn {
+    display: block;
+  }
+  
+  .conversations-panel.hidden-on-mobile {
     display: none;
   }
   
-  .chat-panel.no-conversation {
+  .chat-panel {
     display: none;
+  }
+
+  .chat-panel.active-on-mobile {
+    display: flex;
   }
 }
 </style>

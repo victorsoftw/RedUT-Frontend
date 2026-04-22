@@ -83,7 +83,7 @@ defineProps({
 .app-name {
   font-weight: 700;
   font-size: 1.1rem;
-  color: #00b49d;
+  color: #03837b;
 }
 
 .sidebar-nav {
@@ -103,13 +103,13 @@ defineProps({
 .nav-item:hover {
   background: rgba(255, 255, 255, 0.05);
   color: white;
-  border-left-color: #00b49d;
+  border-left-color: #03837b;
 }
 
 .nav-item.router-link-active {
   background: rgba(0, 180, 157, 0.1);
-  color: #00b49d;
-  border-left-color: #00b49d;
+  color: #03837b;
+  border-left-color: #03837b;
 }
 
 .nav-icon {

@@ -209,7 +209,7 @@ onMounted(() => {
   width: 40px;
   height: 40px;
   border: 3px solid #f0f2f5;
-  border-top-color: #00b49d;
+  border-top-color: #03837b;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -266,7 +266,7 @@ onMounted(() => {
 }
 
 .suggestion-connection {
-  color: #00b49d;
+  color: #03837b;
   font-size: 0.8rem;
   margin: 0 0 0.25rem 0;
   font-weight: 600;
@@ -285,7 +285,7 @@ onMounted(() => {
   padding: 0.5rem 1rem;
   border: none;
   border-radius: 6px;
-  background: #00b49d;
+  background: #03837b;
   color: white;
   font-weight: 600;
   font-size: 0.85rem;
@@ -295,7 +295,7 @@ onMounted(() => {
 }
 
 .btn-follow:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
 }
 
 .btn-follow:disabled {

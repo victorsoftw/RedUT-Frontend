@@ -104,7 +104,7 @@ h2 {
   width: 30px;
   height: 30px;
   border: 3px solid #f0f2f5;
-  border-top-color: #00b49d;
+  border-top-color: #03837b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 1rem;
@@ -173,7 +173,7 @@ h2 {
   background: #f8f9fa;
   padding: 0.75rem;
   border-radius: 6px;
-  border-left: 3px solid #00b49d;
+  border-left: 3px solid #03837b;
   color: #65676b;
   font-style: italic;
   font-size: 0.95rem;
@@ -189,7 +189,7 @@ h2 {
 }
 
 .resolution-date {
-  color: #00b49d;
+  color: #03837b;
   font-weight: 600;
 }
 </style>

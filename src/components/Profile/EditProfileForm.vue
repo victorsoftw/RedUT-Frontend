@@ -495,7 +495,7 @@ input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 input:disabled {
@@ -554,7 +554,7 @@ textarea {
   margin-top: 1rem;
   padding: 0.75rem;
   background: #e7f3f1;
-  border-left: 3px solid #00b49d;
+  border-left: 3px solid #03837b;
   border-radius: 4px;
   font-size: 0.85rem;
   color: #050505;
@@ -576,8 +576,8 @@ textarea {
 
 .success-msg {
   background: #e7f3f1;
-  color: #00b49d;
-  border: 1px solid #00b49d;
+  color: #03837b;
+  border: 1px solid #03837b;
 }
 
 .form-actions {
@@ -598,12 +598,12 @@ textarea {
 }
 
 .btn-primary {
-  background: #00b49d;
+  background: #03837b;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
 }
 
 .btn-primary:disabled {
@@ -644,7 +644,7 @@ textarea {
 }
 
 .username-input-group:focus-within {
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .username-prefix {

@@ -95,7 +95,7 @@ const loadSuggestions = async () => {
   loading.value = true
   try {
     const response = await getFriendSuggestions()
-    suggestions.value = response.suggestions || []
+    suggestions.value = response || []
   } catch (error) {
     console.error('Error al cargar sugerencias:', error)
   } finally {
@@ -133,7 +133,7 @@ onMounted(() => {
 .suggestions-title svg {
   width: 22px;
   height: 22px;
-  color: #00b49d;
+  color: #03837b;
 }
 
 .loading-state {
@@ -146,7 +146,7 @@ onMounted(() => {
   width: 30px;
   height: 30px;
   border: 3px solid #f0f2f5;
-  border-top-color: #00b49d;
+  border-top-color: #03837b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -180,7 +180,7 @@ onMounted(() => {
 
 .suggestion-card:hover {
   background: #f8f9fa;
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .suggestion-avatar {
@@ -210,12 +210,12 @@ onMounted(() => {
 }
 
 .suggestion-name:hover {
-  color: #00b49d;
+  color: #03837b;
 }
 
 .suggestion-username {
   font-size: 0.8rem;
-  color: #00b49d;
+  color: #03837b;
   margin: 0 0 0.25rem 0;
 }
 
@@ -240,7 +240,7 @@ onMounted(() => {
 }
 
 .btn-view-profile:hover {
-  background: #00b49d;
+  background: #03837b;
   color: white;
 }
 

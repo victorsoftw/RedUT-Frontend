@@ -107,7 +107,7 @@ const gmailComposeUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=la.redut.
 }
 
 .footer-title {
-  color: #00b49d;
+  color: #03837b;
   font-size: 1.1rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
@@ -147,7 +147,7 @@ const gmailComposeUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=la.redut.
 }
 
 .footer-link:hover {
-  color: #00b49d;
+  color: #03837b;
   transform: translateX(5px);
 }
 
@@ -185,7 +185,7 @@ const gmailComposeUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=la.redut.
 }
 
 .footer-credits {
-  color: #00b49d;
+  color: #03837b;
   font-size: 0.8rem;
   font-weight: 500;
 }

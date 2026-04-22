@@ -84,8 +84,8 @@ const getBlockedAvatar = (user) => {
 const loadBlockedUsers = async () => {
   loading.value = true
   try {
-    const response = await getBlockedUsers()
-    blockedUsers.value = response.blocked || []
+    const responseArray = await getBlockedUsers()
+    blockedUsers.value = responseArray || []
   } catch (error) {
     console.error('Error al cargar bloqueados:', error)
   } finally {
@@ -154,7 +154,7 @@ onMounted(() => {
   width: 30px;
   height: 30px;
   border: 3px solid #f0f2f5;
-  border-top-color: #00b49d;
+  border-top-color: #03837b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -260,7 +260,7 @@ onMounted(() => {
 }
 
 .btn-unblock:hover:not(:disabled) {
-  background: #00b49d;
+  background: #03837b;
   color: white;
 }
 

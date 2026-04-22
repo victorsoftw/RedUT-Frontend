@@ -43,11 +43,11 @@
     <p v-if="error" class="error-msg">{{ error }}</p>
 
     <!-- Separador -->
+    <!--
     <div class="separator">
       <span>o</span>
     </div>
 
-    <!-- Botón de Google OAuth -->
     <button type="button" @click="loginWithGoogle" class="btn-google" :disabled="loading">
       <svg class="google-icon" viewBox="0 0 24 24">
         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -250,7 +250,7 @@ input {
 
 input:focus {
   outline: none;
-  border-color: #00b49d;
+  border-color: #03837b;
   background: rgba(255, 255, 255, 0.1);
 }
 
@@ -272,7 +272,7 @@ input::placeholder {
 
 .btn-primary {
   padding: 0.8rem;
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
   border-radius: 8px;
@@ -284,7 +284,7 @@ input::placeholder {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 180, 157, 0.3);
 }
@@ -356,7 +356,7 @@ input::placeholder {
 }
 
 .forgot-link {
-  color: #00b49d;
+  color: white;
   font-size: 0.85rem;
   text-decoration: none;
   opacity: 0.85;
@@ -434,13 +434,13 @@ input::placeholder {
 }
 
 .btn-modal-verify {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
 }
 
 .btn-modal-verify:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
   transform: translateY(-2px);
 }
 

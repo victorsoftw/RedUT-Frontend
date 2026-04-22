@@ -266,14 +266,14 @@ const handleSubmit = async () => {
 }
 
 .reason-radio.selected {
-  border-color: #00b49d;
+  border-color: #03837b;
   background: rgba(0, 180, 157, 0.05);
 }
 
 .reason-radio input[type="radio"] {
   width: 18px;
   height: 18px;
-  accent-color: #00b49d;
+  accent-color: #03837b;
   cursor: pointer;
 }
 
@@ -297,7 +297,7 @@ const handleSubmit = async () => {
 
 .form-textarea:focus {
   outline: none;
-  border-color: #00b49d;
+  border-color: #03837b;
   box-shadow: 0 0 0 2px rgba(0, 180, 157, 0.1);
 }
 

@@ -57,7 +57,7 @@ const router = useRouter()
 }
 
 .login-link a {
-  color: #00b49d;
+  color: #03837b;
   text-decoration: none;
   transition: color 0.2s;
 }
@@ -85,13 +85,13 @@ const router = useRouter()
 }
 
 .btn-register-active {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
 }
 
 .btn-register-active:hover {
-  background: #009688;
+  background: #033d3c;
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(0, 180, 157, 0.4);
 }

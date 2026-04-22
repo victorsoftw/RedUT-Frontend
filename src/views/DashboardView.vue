@@ -326,7 +326,7 @@ const getEmptyStateMessage = () => {
 }
 
 .filter-btn.active {
-  background: linear-gradient(135deg, #00b49d 0%, #009688 100%);
+  background: linear-gradient(135deg, #03837b 0%, #033d3c 100%);
   color: white;
   box-shadow: 0 2px 8px rgba(0, 180, 157, 0.3);
 }
@@ -344,7 +344,7 @@ const getEmptyStateMessage = () => {
 
 .spinner {
   border: 4px solid #f0f2f5;
-  border-top: 4px solid #00b49d;
+  border-top: 4px solid #03837b;
   border-radius: 50%;
   width: 48px;
   height: 48px;
@@ -382,8 +382,8 @@ const getEmptyStateMessage = () => {
 .btn-load-more {
   padding: 0.875rem 2rem;
   background: white;
-  color: #00b49d;
-  border: 2px solid #00b49d;
+  color: #03837b;
+  border: 2px solid #03837b;
   border-radius: 24px;
   font-weight: 600;
   font-size: 0.95rem;
@@ -395,7 +395,7 @@ const getEmptyStateMessage = () => {
 }
 
 .btn-load-more:hover:not(:disabled) {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 180, 157, 0.3);
@@ -435,7 +435,7 @@ const getEmptyStateMessage = () => {
 
 .btn-primary {
   padding: 0.875rem 2rem;
-  background: linear-gradient(135deg, #00b49d 0%, #009688 100%);
+  background: linear-gradient(135deg, #03837b 0%, #033d3c 100%);
   color: white;
   border: none;
   border-radius: 24px;

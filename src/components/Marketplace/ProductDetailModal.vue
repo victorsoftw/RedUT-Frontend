@@ -74,6 +74,33 @@
             </button>
           </div>
 
+          <!-- Q&A (Preguntas Públicas) -->
+          <div class="qa-section">
+            <hr class="qa-divider" />
+            <h3>Preguntas Públicas</h3>
+            
+            <div class="qa-list">
+              <div v-if="!product.questions || product.questions.length === 0" class="empty-qa">
+                Nadie ha preguntado aún. Sé el primero.
+              </div>
+              <div class="qa-item" v-for="q in product.questions" :key="q.id">
+                <div class="qa-user"><strong>{{ q.user?.username || 'Usuario' }}</strong>: {{ q.question }}</div>
+                <div class="qa-answer" v-if="q.answer">
+                  <strong>Vendedor:</strong> {{ q.answer }}
+                </div>
+                <div class="qa-reply" v-else-if="isOwnProduct">
+                  <input type="text" v-model="answers[q.id]" placeholder="Responder a esta pregunta..." class="qa-input"/>
+                  <button class="btn-small" @click="submitAnswer(q.id)">Responder</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="qa-box" v-if="!isOwnProduct">
+              <input type="text" v-model="newQuestion" placeholder="Escribe una pregunta para el vendedor..." class="qa-input" maxlength="200" />
+              <button class="btn-primary btn-auto" :disabled="!newQuestion.trim()" @click="submitQuestion">Preguntar</button>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -93,7 +120,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { toggleFavorite as toggleFavApi, deleteProduct, updateProduct } from '@/services/marketplace'
+import { toggleFavorite as toggleFavApi, deleteProduct, updateProduct, askQuestion, replyQuestion } from '@/services/marketplace'
 import ReportModal from '@/components/Common/ReportModal.vue'
 
 const props = defineProps({
@@ -109,6 +136,9 @@ const router = useRouter()
 const currentImageIndex = ref(0)
 const isFavorite = ref(props.product.is_favorite || false)
 const showReportModal = ref(false)
+
+const newQuestion = ref('')
+const answers = ref({})
 
 const currentImage = computed(() => {
   if (!props.product.images || props.product.images.length === 0) return null
@@ -172,6 +202,28 @@ const deleteItem = async () => {
     console.error(e)
   }
 }
+
+const submitQuestion = async () => {
+  if(!newQuestion.value.trim()) return
+  try {
+    await askQuestion(props.product.id, newQuestion.value)
+    newQuestion.value = ''
+    emit('updated')
+  } catch (error) {
+    console.error('Error al preguntar', error)
+  }
+}
+
+const submitAnswer = async (questionId) => {
+  if(!answers.value[questionId]?.trim()) return
+  try {
+    await replyQuestion(questionId, answers.value[questionId])
+    answers.value[questionId] = ''
+    emit('updated')
+  } catch(error) {
+    console.error('Error al responder', error)
+  }
+}
 </script>
 
 <style scoped>
@@ -231,7 +283,7 @@ const deleteItem = async () => {
 .thumb-img {
   width: 60px; height: 60px; object-fit: cover; border-radius: 6px; cursor: pointer; opacity: 0.6; transition: all 0.2s; border: 2px solid transparent;
 }
-.thumb-img.active { opacity: 1; border-color: #00b49d; }
+.thumb-img.active { opacity: 1; border-color: #03837b; }
 
 /* Columna Derecha: Detalles */
 .product-details {
@@ -239,7 +291,7 @@ const deleteItem = async () => {
 }
 
 .category-tag {
-  font-size: 0.85rem; font-weight: 600; color: #00b49d; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; display: block;
+  font-size: 0.85rem; font-weight: 600; color: #03837b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; display: block;
 }
 
 .title { margin: 0 0 0.5rem 0; font-size: 1.8rem; color: #050505; line-height: 1.2; }
@@ -263,9 +315,9 @@ const deleteItem = async () => {
 .user-actions { flex-direction: column; gap: 0.75rem; }
 
 .btn-primary {
-  flex: 1; background: #00b49d; color: white; border: none; padding: 0.8rem; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: background 0.2s;
+  flex: 1; background: #03837b; color: white; border: none; padding: 0.8rem; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: background 0.2s;
 }
-.btn-primary:hover:not(:disabled) { background: #009c88; }
+.btn-primary:hover:not(:disabled) { background: #033d3c; }
 .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .btn-secondary {
@@ -282,6 +334,26 @@ const deleteItem = async () => {
   background: #f0f2f5; border: none; border-radius: 8px; padding: 0 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; transition: background 0.2s;
 }
 .btn-icon:hover { background: #e4e6eb; }
+
+/* Q&A Section */
+.qa-section { margin-top: 2rem; }
+.qa-divider { border: 0; border-top: 1px solid #e4e6eb; margin-bottom: 1.5rem; }
+.qa-section h3 { margin: 0 0 1rem 0; font-size: 1.1rem; color: #050505; }
+.empty-qa { color: #65676b; font-size: 0.9rem; margin-bottom: 1rem; }
+
+.qa-list { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; }
+.qa-item { background: #f8f9fa; border-radius: 8px; padding: 1rem; font-size: 0.95rem; color: #050505;}
+.qa-user { margin-bottom: 0.5rem; }
+.qa-answer { margin-top: 0.5rem; border-left: 2px solid #03837b; padding-left: 0.8rem; color: #65676b;}
+
+.qa-box { display: flex; gap: 0.5rem; }
+.qa-reply { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.qa-input { flex: 1; padding: 0.75rem; border: 1px solid #ccd0d5; border-radius: 8px; font-family: inherit; font-size: 0.95rem; }
+.qa-input:focus { outline: none; border-color: #03837b; }
+
+.btn-auto { flex: none; width: auto; padding: 0.75rem 1.25rem; }
+.btn-small { background: #03837b; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-weight: bold; cursor: pointer; }
+.btn-small:hover { background: #033d3c; }
 
 @media (max-width: 768px) {
   .modal-content { flex-direction: column; }

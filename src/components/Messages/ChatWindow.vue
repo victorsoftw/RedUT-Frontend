@@ -242,7 +242,7 @@ const scrollToBottom = () => {
 
 .spinner {
   border: 3px solid #e4e6eb;
-  border-top: 3px solid #00b49d;
+  border-top: 3px solid #03837b;
   border-radius: 50%;
   width: 30px;
   height: 30px;
@@ -297,11 +297,11 @@ const scrollToBottom = () => {
 
 .message-input:focus {
   outline: none;
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .send-btn {
-  background: #00b49d;
+  background: #03837b;
   border: none;
   border-radius: 50%;
   width: 44px;
@@ -316,7 +316,7 @@ const scrollToBottom = () => {
 }
 
 .send-btn:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
   transform: scale(1.05);
 }
 

@@ -176,7 +176,7 @@ input {
 
 input:focus {
   outline: none;
-  border-color: #00b49d;
+  border-color: #03837b;
   background: rgba(255, 255, 255, 0.1);
 }
 
@@ -198,7 +198,7 @@ input::placeholder {
 
 .btn-primary {
   padding: 0.8rem;
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
   border-radius: 8px;
@@ -210,7 +210,7 @@ input::placeholder {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 180, 157, 0.3);
 }
@@ -262,7 +262,7 @@ input::placeholder {
 }
 
 .email-sent {
-  color: #00b49d !important;
+  color: #03837b !important;
   font-weight: 600;
   font-size: 1rem !important;
   margin: 0.5rem 0 !important;
@@ -278,7 +278,7 @@ input::placeholder {
   padding: 0.7rem 1.5rem;
   background: transparent;
   border: 1px solid rgba(0, 180, 157, 0.5);
-  color: #00b49d;
+  color: #03837b;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
@@ -288,7 +288,7 @@ input::placeholder {
 
 .btn-secondary:hover {
   background: rgba(0, 180, 157, 0.1);
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 /* Link de volver */
@@ -306,6 +306,6 @@ input::placeholder {
 }
 
 .back-link a:hover {
-  color: #00b49d;
+  color: #03837b;
 }
 </style>

@@ -272,7 +272,7 @@ const toggleTwoFactor = async () => {
 
 .form-group input:focus {
   outline: none;
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 /* Two Factor Status */
@@ -295,7 +295,7 @@ const toggleTwoFactor = async () => {
 
 .status-badge.active {
   background: #e7f3f1;
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .status-icon {
@@ -349,7 +349,7 @@ const toggleTwoFactor = async () => {
 .device-badge {
   padding: 0.25rem 0.75rem;
   background: #e7f3f1;
-  color: #00b49d;
+  color: #03837b;
   border-radius: 12px;
   font-size: 0.8rem;
   font-weight: 600;
@@ -378,8 +378,8 @@ const toggleTwoFactor = async () => {
 
 .success-msg {
   background: #e7f3f1;
-  color: #00b49d;
-  border: 1px solid #00b49d;
+  color: #03837b;
+  border: 1px solid #03837b;
 }
 
 /* Buttons */
@@ -395,13 +395,13 @@ const toggleTwoFactor = async () => {
 }
 
 .btn-primary {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   width: 100%;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
 }
 
 .btn-primary:disabled {

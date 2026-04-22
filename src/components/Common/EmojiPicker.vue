@@ -140,7 +140,7 @@ const selectEmoji = (emoji) => {
 }
 
 .search-input:focus {
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .emoji-categories {

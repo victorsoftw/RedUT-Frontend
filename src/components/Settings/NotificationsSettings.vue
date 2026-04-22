@@ -270,7 +270,7 @@ const handleSubmit = async () => {
 }
 
 .toggle-switch input:checked + .toggle-slider {
-  background-color: #00b49d;
+  background-color: #03837b;
 }
 
 .toggle-switch input:checked + .toggle-slider:before {
@@ -366,8 +366,8 @@ const handleSubmit = async () => {
 
 .success-msg {
   background: #e7f3f1;
-  color: #00b49d;
-  border: 1px solid #00b49d;
+  color: #03837b;
+  border: 1px solid #03837b;
 }
 
 .form-actions {
@@ -379,7 +379,7 @@ const handleSubmit = async () => {
 
 .btn-primary {
   padding: 0.75rem 2rem;
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
   border-radius: 8px;
@@ -390,7 +390,7 @@ const handleSubmit = async () => {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
 }
 
 .btn-primary:disabled {

@@ -7,6 +7,7 @@ const api = axios.create({
   headers: {
     'Accept': 'application/json',
     'Content-Type': 'application/json',
+    'ngrok-skip-browser-warning': '69420'
   }
 })
 
@@ -32,13 +33,13 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('access_token')
       localStorage.removeItem('user')
-      
+
       // Redirigir a login solo si no estamos ya en login
       if (!window.location.pathname.includes('/login')) {
         window.location.href = '/login'
       }
     }
-    
+
     return Promise.reject(error)
   }
 )

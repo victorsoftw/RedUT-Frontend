@@ -21,7 +21,7 @@ export const getUnreadCount = async () => {
  * Marcar una notificación específica como leída
  */
 export const markAsRead = async (id) => {
-  const response = await api.post(`/notifications/${id}/read`)
+  const response = await api.put(`/notifications/${id}/mark-read`)
   return response.data
 }
 
@@ -29,7 +29,7 @@ export const markAsRead = async (id) => {
  * Marcar TODAS las notificaciones como leídas
  */
 export const markAllAsRead = async () => {
-  const response = await api.post('/notifications/mark-all-read')
+  const response = await api.put('/notifications/mark-all-read')
   return response.data
 }
 

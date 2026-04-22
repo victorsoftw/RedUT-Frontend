@@ -228,7 +228,7 @@ const handleReplyDeleted = () => {
 .comment-input:focus {
   outline: none;
   background: white;
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .input-actions {
@@ -255,7 +255,7 @@ const handleReplyDeleted = () => {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
   display: flex;
@@ -266,7 +266,7 @@ const handleReplyDeleted = () => {
 }
 
 .send-btn:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
   transform: scale(1.05);
 }
 
@@ -292,7 +292,7 @@ const handleReplyDeleted = () => {
 
 .spinner-small {
   border: 3px solid #f0f2f5;
-  border-top: 3px solid #00b49d;
+  border-top: 3px solid #03837b;
   border-radius: 50%;
   width: 20px;
   height: 20px;

@@ -344,7 +344,7 @@ const handleReplyDeleted = () => {
 }
 
 .post-career {
-  color: #00b49d;
+  color: #03837b;
   font-weight: 500;
 }
 
@@ -529,7 +529,7 @@ const handleReplyDeleted = () => {
 }
 
 .action-button.reacted {
-  color: #00b49d;
+  color: #03837b;
 }
 
 .reaction-display {

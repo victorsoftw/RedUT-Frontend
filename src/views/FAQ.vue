@@ -26,13 +26,13 @@ const faqs = [
   color: #c8e6d9;
 }
 h1 {
-  color: #00b49d;
+  color: #03837b;
   margin-bottom: 2rem;
 }
 .faq-item {
   margin-bottom: 1.5rem;
 }
 h3 {
-  color: #00b49d;
+  color: #03837b;
 }
 </style>

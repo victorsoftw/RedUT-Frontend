@@ -20,11 +20,11 @@
   line-height: 1.8;
 }
 h1 {
-  color: #00b49d;
+  color: #03837b;
   margin-bottom: 1rem;
 }
 a {
-  color: #00b49d;
+  color: #03837b;
   text-decoration: underline;
 }
 </style>

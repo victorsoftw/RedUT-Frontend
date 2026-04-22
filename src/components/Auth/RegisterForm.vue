@@ -103,11 +103,12 @@
     </button>
 
     <!-- Separador -->
+    <!--
     <div class="separator">
       <span>o</span>
     </div>
 
-    <!-- Botón de Google OAuth -->
+    Botón de Google OAuth
     <button type="button" @click="loginWithGoogle" class="btn-google" :disabled="loading">
       <svg class="google-icon" viewBox="0 0 24 24">
         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -117,6 +118,7 @@
       </svg>
       Continuar con Google
     </button>
+    -->
 
     <!-- Mensaje de error -->
     <p v-if="error" class="error-msg">{{ error }}</p>
@@ -253,7 +255,7 @@ export default {
       this.vigenciaInfo = calcularVigencia(data.anio_completo)
 
       if (this.vigenciaInfo.esEgresado) {
-        this.emailError = `Estudiante egresado (fecha de egreso: ${this.formatDate(this.vigenciaInfo.fechaEgreso)}). No puedes registrarte.`
+        this.emailError = `Estudiante egresado (fecha de egreso: ${this.vigenciaInfo.fechaEgreso}). No puedes registrarte.`
         return
       }
 
@@ -301,6 +303,12 @@ export default {
           email: this.form.email,
           password: this.form.password,
           password_confirmation: this.form.password_confirmation,
+          carrera_id: this.carreraData.carrera_id,
+          direccion_academica_id: this.carreraData.direccion_academica_id,
+          anio_ingreso: this.matriculaInfo.anio_completo,
+          fecha_ingreso: this.vigenciaInfo.fechaIngreso,
+          fecha_graduacion_esperada: this.vigenciaInfo.fechaEgreso,
+          duracion_plan_meses: this.vigenciaInfo.mesesLimite
         }
 
         await register(payload)
@@ -449,7 +457,7 @@ input {
 
 input:focus {
   outline: none;
-  border-color: #00b49d;
+  border-color: #03837b;
   background: rgba(255, 255, 255, 0.1);
 }
 
@@ -484,7 +492,7 @@ input::placeholder {
 }
 
 .info-box h4 {
-  color: #00b49d;
+  color: #03837b;
   font-size: 1rem;
   margin: 0 0 1rem 0;
   font-weight: 600;
@@ -499,7 +507,7 @@ input::placeholder {
 .nivel-badge {
   display: inline-block;
   background: rgba(0, 180, 157, 0.2);
-  color: #00b49d;
+  color: #03837b;
   font-size: 0.7rem;
   font-weight: 700;
   padding: 0.1rem 0.4rem;
@@ -546,7 +554,7 @@ input::placeholder {
 
 .btn-primary {
   padding: 0.8rem;
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
   border-radius: 8px;
@@ -558,7 +566,7 @@ input::placeholder {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 180, 157, 0.3);
 }
@@ -679,7 +687,7 @@ input::placeholder {
 }
 
 .modal-email {
-  color: #00b49d;
+  color: #03837b;
   font-weight: 600;
   font-size: 1.1rem;
   margin: 1rem 0;
@@ -699,13 +707,13 @@ input::placeholder {
   transition: all 0.3s;
   margin: 0.5rem;
   font-size: 1rem;
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
 }
 
 .btn-modal-ok:hover {
-  background: #009688;
+  background: #033d3c;
   transform: translateY(-2px);
 }
 
@@ -760,7 +768,7 @@ input::placeholder {
 
 .btn-resend {
   padding: 0.7rem 1.5rem;
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
   border-radius: 8px;
@@ -771,7 +779,7 @@ input::placeholder {
 }
 
 .btn-resend:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
   transform: translateY(-2px);
 }
 

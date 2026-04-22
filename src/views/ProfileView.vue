@@ -471,6 +471,7 @@ import { blockUser } from '../services/friends'
 import { getUserPosts } from '../services/posts'
 import EditProfileForm from '../components/Profile/EditProfileForm.vue'
 import PhotoUploadModal from '../components/Profile/PhotoUploadModal.vue'
+import HobbiesModal from '../components/Profile/HobbiesModal.vue'
 import FollowersModal from '../components/Profile/FollowersModal.vue'
 import ReportModal from '../components/Common/ReportModal.vue'
 import PostCard from '../components/Feed/PostCard.vue'
@@ -488,6 +489,7 @@ const activeTab = ref('posts')
 const moreMenuRef = ref(null)
 
 const showReportModal = ref(false)
+const showUploadModal = ref(false)
 
 
 const showHobbiesModal = ref(false)
@@ -912,7 +914,7 @@ onUnmounted(() => {
   width: 50px;
   height: 50px;
   border: 4px solid #f0f2f5;
-  border-top-color: #00b49d;
+  border-top-color: #03837b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -945,7 +947,7 @@ onUnmounted(() => {
 /* Cover */
 .profile-cover {
   height: 280px;
-  background: linear-gradient(135deg, #00b49d 0%, #006a55 100%);
+  background: linear-gradient(135deg, #03837b 0%, #006a55 100%);
   position: relative;
 }
 
@@ -1101,7 +1103,7 @@ onUnmounted(() => {
 
 .user-career {
   font-size: 0.9rem;
-  color: #00b49d;
+  color: #03837b;
   font-weight: 600;
   margin: 0;
   line-height: 1.3;
@@ -1142,12 +1144,12 @@ onUnmounted(() => {
 }
 
 .btn-primary {
-  background: #00b49d;
+  background: #03837b;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #009688;
+  background: #033d3c;
 }
 
 .btn-primary:active {
@@ -1233,7 +1235,7 @@ onUnmounted(() => {
 }
 
 .btn-secondary.active {
-  background: #00b49d;
+  background: #03837b;
   color: white;
 }
 
@@ -1383,7 +1385,7 @@ onUnmounted(() => {
 
 .privacy-indicator {
   font-size: 0.75rem;
-  color: #00b49d;
+  color: #03837b;
 }
 
 .info-value {
@@ -1395,7 +1397,7 @@ onUnmounted(() => {
 
 .info-link {
   font-size: 0.95rem;
-  color: #00b49d;
+  color: #03837b;
   text-decoration: none;
 }
 
@@ -1434,7 +1436,7 @@ onUnmounted(() => {
 .hobby-tag {
   padding: 0.4rem 0.8rem;
   background: #e7f3f1;
-  color: #00b49d;
+  color: #03837b;
   border-radius: 16px;
   font-size: 0.85rem;
   font-weight: 600;
@@ -1447,7 +1449,7 @@ onUnmounted(() => {
 }
 
 .stats-card {
-  background: #00b49d;
+  background: #03837b;
   color: white;
 }
 
@@ -1576,7 +1578,7 @@ onUnmounted(() => {
 }
 
 /* Responsive */
-@media (max-width: 968px) {
+@media (max-width: 1024px) {
   .profile-content {
     grid-template-columns: 1fr;
   }

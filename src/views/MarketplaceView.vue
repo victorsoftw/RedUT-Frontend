@@ -25,6 +25,9 @@
           <li :class="{ active: filters.category === '' }" @click="setCategory('')">
             <span class="emoji">🛍️</span> Todo
           </li>
+          <li :class="{ active: filters.category === 'my-products' }" @click="setCategory('my-products')">
+            <span class="emoji">📦</span> Mis Productos
+          </li>
           <li :class="{ active: filters.category === 'Tecnología' }" @click="setCategory('Tecnología')">
             <span class="emoji">💻</span> Tecnología y Electrónica
           </li>
@@ -53,13 +56,13 @@
         <div v-else-if="products.length > 0" class="products-grid">
           <div class="product-card" v-for="product in products" :key="product.id" @click="openProductDetail(product)">
             <div class="product-image-wrapper">
-              <img :src="product.images?.[0] || '/default-product.png'" class="product-image" />
-              <div v-if="product.status === 'sold'" class="badge-sold">VENDIDO</div>
+              <img :src="(product.images || product.fotos)?.[0] || '/default-product.png'" class="product-image" />
+              <div v-if="product.status === 'sold' || product.estado === 'vendido'" class="badge-sold">VENDIDO</div>
             </div>
             <div class="product-info">
-              <span class="product-price">${{ formatPrice(product.price) }} MXN</span>
-              <h4 class="product-title">{{ product.title }}</h4>
-              <p class="product-location">{{ product.category }}</p>
+              <span class="product-price">${{ formatPrice(product.price || product.precio) }} MXN</span>
+              <h4 class="product-title">{{ product.title || product.titulo }}</h4>
+              <p class="product-location">{{ product.category || product.categoria }}</p>
             </div>
           </div>
         </div>
@@ -92,7 +95,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getProducts } from '@/services/marketplace'
+import { getProducts, getMyProducts } from '@/services/marketplace'
 import CreateProductModal from '@/components/Marketplace/CreateProductModal.vue'
 import ProductDetailModal from '@/components/Marketplace/ProductDetailModal.vue'
 
@@ -117,8 +120,13 @@ const debouncedSearch = () => {
 const loadData = async () => {
   loading.value = true
   try {
-    const data = await getProducts(filters.value)
-    products.value = data.products || []
+    if (filters.value.category === 'my-products') {
+      const data = await getMyProducts()
+      products.value = data || []
+    } else {
+      const data = await getProducts(filters.value)
+      products.value = data.products || []
+    }
   } catch (error) {
     console.error('Error fetching marketplace products:', error)
   } finally {
@@ -151,13 +159,13 @@ onMounted(() => {
 
 <style scoped>
 .marketplace-page {
-  max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
   padding-bottom: 3rem;
 }
 
 .marketplace-header {
-  background: linear-gradient(135deg, #00b49d, #008775);
+  background: linear-gradient(135deg, #03837b, #008775);
   border-radius: 12px;
   padding: 2.5rem 3rem;
   color: white;
@@ -181,7 +189,7 @@ onMounted(() => {
 
 .btn-create {
   background: white;
-  color: #00b49d;
+  color: #03837b;
   border: none;
   padding: 1rem 1.5rem;
   border-radius: 8px;
@@ -273,7 +281,7 @@ onMounted(() => {
 
 .category-list li.active {
   background: rgba(0, 180, 157, 0.1);
-  color: #00b49d;
+  color: #03837b;
 }
 
 .category-list li .emoji {
@@ -368,7 +376,7 @@ onMounted(() => {
   padding: 4rem;
   color: #65676b;
 }
-.spinner { width: 40px; height: 40px; border: 4px solid #e4e6eb; border-top-color: #00b49d; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1rem;}
+.spinner { width: 40px; height: 40px; border: 4px solid #e4e6eb; border-top-color: #03837b; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1rem;}
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .empty-state { text-align: center; padding: 4rem; color: #65676b; }

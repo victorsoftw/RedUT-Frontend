@@ -185,7 +185,7 @@ onUnmounted(() => {
 .bell-btn {
   background: transparent;
   border: none;
-  color: #65676b;
+  color: white;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -217,7 +217,7 @@ onUnmounted(() => {
   padding: 0.15rem 0.35rem;
   border-radius: 10px;
   line-height: 1;
-  border: 2px solid #00b49d; /* Match the header color */
+  border: 2px solid #03837b; /* Match the header color */
 }
 
 /* Panel Menu */
@@ -271,7 +271,7 @@ onUnmounted(() => {
 .mark-read-btn, .view-all-btn {
   background: transparent;
   border: none;
-  color: #00b49d;
+  color: #03837b;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -298,7 +298,7 @@ onUnmounted(() => {
   width: 24px;
   height: 24px;
   border: 2px solid rgba(0, 180, 157, 0.2);
-  border-top-color: #00b49d;
+  border-top-color: #03837b;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -383,7 +383,7 @@ onUnmounted(() => {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #00b49d;
+  background: #03837b;
   margin-top: 5px;
   flex-shrink: 0;
 }

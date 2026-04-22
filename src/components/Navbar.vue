@@ -72,7 +72,7 @@ const goHome = () => router.push('/')
 .nav-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #00b49d;
+  color: #03837b;
   letter-spacing: -0.5px;
 }
 
@@ -99,12 +99,12 @@ const goHome = () => router.push('/')
   left: 0;
   width: 0;
   height: 2px;
-  background: #00b49d;
+  background: #03837b;
   transition: width 0.3s;
 }
 
 .nav-link:hover {
-  color: #00b49d;
+  color: #03837b;
 }
 
 .nav-link:hover::after {
@@ -130,20 +130,20 @@ const goHome = () => router.push('/')
 }
 
 .btn-nav-login {
-  color: #00b49d;
+  color: #03837b;
   background: transparent;
   border: 1px solid rgba(0, 180, 157, 0.3);
 }
 
 .btn-nav-login:hover {
   background: rgba(0, 180, 157, 0.1);
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .btn-nav-register {
   color: white;
-  background: #00b49d;
-  border: 1px solid #00b49d;
+  background: #03837b;
+  border: 1px solid #03837b;
   box-shadow: 0 2px 8px rgba(0, 180, 157, 0.3);
 }
 

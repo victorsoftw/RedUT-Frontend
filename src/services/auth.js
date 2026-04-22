@@ -9,15 +9,15 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
  * EXPORTADO para uso en otros componentes
  */
 export const CARRERAS_MAP = {
-  'al01': { codigo: 'tsu_admin', nombre: 'Administración', direccion: 'Negocios' },
-  'al02': { codigo: 'tsu_agro', nombre: 'Agrobiotecnología', direccion: 'Ciencias Agropecuarias' },
-  'al03': { codigo: 'tsu_mercadotecnia', nombre: 'Mercadotecnia', direccion: 'Negocios' },
-  'al04': { codigo: 'tsu_procesos', nombre: 'Procesos Alimentarios', direccion: 'Ciencias Agropecuarias' },
-  'al05': { codigo: 'tidsm', nombre: 'Desarrollo de Software', direccion: 'Tecnologías de la Información' },
-  'al06': { codigo: 'tsu_acuicultura', nombre: 'Acuicultura', direccion: 'Ciencias Agropecuarias' },
-  'al07': { codigo: 'tsu_turismo', nombre: 'Turismo', direccion: 'Negocios' },
-  'al08': { codigo: 'tsu_gastronomia', nombre: 'Gastronomía', direccion: 'Negocios' },
-  'al09': { codigo: 'tsu_contaduria', nombre: 'Contaduría', direccion: 'Negocios' },
+  'al01': { carrera_id: 9, direccion_academica_id: 2, nombre: 'Administración' },
+  'al02': { carrera_id: 1, direccion_academica_id: 1, nombre: 'Agrobiotecnología' },
+  'al03': { carrera_id: 11, direccion_academica_id: 2, nombre: 'Mercadotecnia' },
+  'al04': { carrera_id: 3, direccion_academica_id: 1, nombre: 'Procesos Alimentarios' },
+  'al05': { carrera_id: 17, direccion_academica_id: 3, nombre: 'Desarrollo de Software' },
+  'al06': { carrera_id: 5, direccion_academica_id: 1, nombre: 'Acuicultura' },
+  'al07': { carrera_id: 7, direccion_academica_id: 2, nombre: 'Turismo' },
+  'al08': { carrera_id: 13, direccion_academica_id: 2, nombre: 'Gastronomía' },
+  'al09': { carrera_id: 15, direccion_academica_id: 2, nombre: 'Contaduría' },
 }
 
 // ============================================
@@ -30,7 +30,10 @@ export const CARRERAS_MAP = {
 export const getCsrfCookie = async () => {
   const baseUrl = API_URL.replace('/api', '')
   await axios.get(`${baseUrl}/sanctum/csrf-cookie`, {
-    withCredentials: true
+    withCredentials: true,
+    headers: {
+      'ngrok-skip-browser-warning': '69420'
+    }
   })
 }
 
@@ -39,14 +42,21 @@ export const getCsrfCookie = async () => {
  */
 export const register = async (data) => {
   await getCsrfCookie()
-  
+
   const response = await api.post('/register', {
     nombre: data.nombre,
     email: data.email,
     password: data.password,
-    password_confirmation: data.password_confirmation
+    password_confirmation: data.password_confirmation,
+    carrera_id: data.carrera_id,
+    direccion_academica_id: data.direccion_academica_id,
+    nivel_actual: 'TSU',
+    anio_ingreso: data.anio_ingreso,
+    fecha_ingreso: data.fecha_ingreso,
+    fecha_graduacion_esperada: data.fecha_graduacion_esperada,
+    duracion_plan_meses: data.duracion_plan_meses
   })
-  
+
   return response
 }
 
@@ -55,12 +65,12 @@ export const register = async (data) => {
  */
 export const verifyEmail = async (token) => {
   const response = await api.post('/email/verify', { token })
-  
+
   if (response.data.access_token) {
     localStorage.setItem('access_token', response.data.access_token)
     localStorage.setItem('user', JSON.stringify(response.data.user))
   }
-  
+
   return response.data
 }
 
@@ -69,23 +79,23 @@ export const verifyEmail = async (token) => {
  */
 export const login = async (credentials) => {
   await getCsrfCookie()
-  
+
   const response = await api.post('/login', {
     email: credentials.email,
     password: credentials.password
   })
-  
+
   const data = response.data
-  
+
   // Si requiere código de admin, no guardar token todavía
   if (data.requires_admin_code) {
     return { data }
   }
-  
+
   // Guardar token y usuario en localStorage
   if (data.access_token) {
     localStorage.setItem('access_token', data.access_token)
-    
+
     // ASEGURAR QUE LA FOTO SE GUARDA
     const userData = {
       ...data.user,
@@ -93,7 +103,7 @@ export const login = async (credentials) => {
     }
     localStorage.setItem('user', JSON.stringify(userData))
   }
-  
+
   return { data }
 }
 
@@ -105,15 +115,15 @@ export const verifyAdminCode = async (payload) => {
     email: payload.email,
     code: payload.code
   })
-  
+
   const data = response.data
-  
+
   // Guardar token y usuario
   if (data.access_token) {
     localStorage.setItem('access_token', data.access_token)
     localStorage.setItem('user', JSON.stringify(data.user))
   }
-  
+
   return { data }
 }
 
@@ -123,7 +133,7 @@ export const verifyAdminCode = async (payload) => {
  */
 export const getUser = async () => {
   const response = await api.get('/user')
-  
+
   // Actualizar usuario en localStorage
   if (response.data) {
     const userData = {
@@ -132,7 +142,7 @@ export const getUser = async () => {
     }
     localStorage.setItem('user', JSON.stringify(userData))
   }
-  
+
   return response.data
 }
 
@@ -174,7 +184,7 @@ export const loginWithGoogle = () => {
  */
 export const getCurrentUser = async () => {
   const response = await api.get('/google/user')
-  
+
   // ACTUALIZAR USUARIO EN LOCALSTORAGE (incluyendo foto)
   if (response.data.user) {
     const userData = {
@@ -183,7 +193,7 @@ export const getCurrentUser = async () => {
     }
     localStorage.setItem('user', JSON.stringify(userData))
   }
-  
+
   return response.data
 }
 
@@ -223,7 +233,7 @@ export const parseMatricula = (email) => {
 
   const prefijo = parts[0] // al05
   const ultimosCuatroDigitos = parts[2] // 0323
-  
+
   // Extraer año de los últimos 2 dígitos: 0323 → 23 → 2023
   const anio_corto = ultimosCuatroDigitos.slice(2) // 0323 → 23
   const anio_completo = 2000 + parseInt(anio_corto) // 2023
@@ -248,27 +258,28 @@ export const getCarreraInfo = (prefijo) => {
  * Determina si aún puede registrarse o ya egresó
  */
 export const calcularVigencia = (anioIngreso) => {
-  const fechaIngreso = new Date(anioIngreso, 8, 1) // Septiembre = mes 8
-  const fechaActual = new Date()
+  // Los estudiantes siempre entran el 1 de septiembre
+  const fechaIngresoStr = `${anioIngreso}-09-01`
+  const fechaIngresoObj = new Date(`${anioIngreso}-09-01T00:00:00`)
   
-  const mesesTranscurridos = Math.floor(
-    (fechaActual - fechaIngreso) / (1000 * 60 * 60 * 24 * 30)
-  )
-
-  // Determinar plan de estudios
+  // Determinar plan de estudios según el año de ingreso
   const planEstudios = anioIngreso >= 2024 ? 'nuevo' : 'antiguo'
   const mesesLimite = planEstudios === 'nuevo' ? 40 : 44
-  
+
   // Fecha estimada de egreso
-  const fechaEgreso = new Date(fechaIngreso)
-  fechaEgreso.setMonth(fechaEgreso.getMonth() + mesesLimite)
+  const fechaEgresoObj = new Date(fechaIngresoObj)
+  fechaEgresoObj.setMonth(fechaEgresoObj.getMonth() + mesesLimite)
+  const fechaEgresoStr = fechaEgresoObj.toISOString().split('T')[0]
+  
+  const fechaActual = new Date()
+  const esEgresado = fechaActual > fechaEgresoObj
 
   return {
     planEstudios,
-    mesesTranscurridos,
     mesesLimite,
-    fechaEgreso,
-    esEgresado: mesesTranscurridos >= mesesLimite
+    fechaIngreso: fechaIngresoStr,
+    fechaEgreso: fechaEgresoStr,
+    esEgresado
   }
 }
 
@@ -337,25 +348,25 @@ export default {
   verifyEmail,
   verifyAdminCode,
   getUser, // AGREGADO PARA EL ROUTER
-  
+
   // Google OAuth
   getGoogleAuthUrl,
   loginWithGoogle,
   getCurrentUser,
-  
+
   // Validación
   validateInstitutionalEmail,
   parseMatricula,
   getCarreraInfo,
   calcularVigencia,
-  
+
   // Password
   resendVerificationEmail,
   resendAdminVerificationCode,
   forgotPassword,
   resetPassword,
   changePassword,
-  
+
   // Utils
   getCsrfCookie
 }

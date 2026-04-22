@@ -222,7 +222,7 @@ const getImageGridClass = () => {
   padding: 1rem;
   border-radius: 8px;
   margin-bottom: 1rem;
-  border-left: 4px solid #00b49d;
+  border-left: 4px solid #03837b;
 }
 
 .detail-item {
@@ -294,7 +294,7 @@ const getImageGridClass = () => {
 .count-text { font-size: 0.85rem; color: #65676b; margin-left: -0.25rem; }
 
 .attend-btn.attending {
-  color: #00b49d;
+  color: #03837b;
 }
 .attend-btn.attending:hover {
   background: rgba(0, 180, 157, 0.1);

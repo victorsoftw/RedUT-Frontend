@@ -134,13 +134,16 @@ const handleSubmit = async () => {
   loading.value = true
   try {
     const formData = new FormData()
-    formData.append('title', form.value.title)
-    formData.append('price', form.value.price)
-    formData.append('category', form.value.category)
-    formData.append('description', form.value.description)
+    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    
+    formData.append('titulo', form.value.title)
+    formData.append('precio', form.value.price)
+    formData.append('categoria', form.value.category)
+    formData.append('descripcion', form.value.description)
+    formData.append('universidad_id', user.universidad_id || 1)
     
     files.value.forEach((file, index) => {
-      formData.append(`images[${index}]`, file)
+      formData.append('fotos[]', file) // Laravel requiere nombre[] para que lo tome como arreglo
     })
 
     const newProduct = await createProduct(formData)
@@ -148,7 +151,9 @@ const handleSubmit = async () => {
     emit('close')
   } catch (error) {
     console.error('Error creating product:', error)
-    alert('Hubo un error al publicar el producto.')
+    const backendMsg = error.response?.data?.message || 'Error desconocido';
+    const validationErrors = error.response?.data?.errors ? JSON.stringify(error.response.data.errors) : '';
+    alert(`Error del Servidor: ${backendMsg}\nDetalles: ${validationErrors}`)
   } finally {
     loading.value = false
   }
@@ -162,12 +167,14 @@ const handleSubmit = async () => {
   background-color: rgba(0,0,0,0.6);
   display: flex; align-items: center; justify-content: center;
   z-index: 1000; backdrop-filter: blur(4px);
+  padding: 1rem; /* Margen de seguridad en móviles */
 }
 
 .modal-wrapper {
   background: white;
   width: 100%;
   max-width: 550px;
+  max-height: 95vh; /* Evitar que supere la pantalla */
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 10px 25px rgba(0,0,0,0.2);
@@ -185,7 +192,7 @@ const handleSubmit = async () => {
 .close-btn:hover { background: #f0f2f5; color: #e41e3f; }
 .close-btn svg { width: 20px; height: 20px; }
 
-.modal-content { padding: 1.5rem; max-height: 80vh; overflow-y: auto;}
+.modal-content { padding: 1.5rem; overflow-y: auto; flex: 1; }
 
 .form-group { margin-bottom: 1.25rem; }
 .form-row { display: flex; gap: 1rem; }
@@ -195,11 +202,11 @@ label { display: block; font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9r
 input[type="text"], input[type="number"], select, textarea {
   width: 100%; padding: 0.75rem; border: 1px solid #ccd0d5; border-radius: 8px; font-family: inherit; font-size: 0.95rem; background: white;
 }
-input:focus, select:focus, textarea:focus { outline: none; border-color: #00b49d; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: #03837b; }
 
 .file-input { display: none; }
 .upload-btn {
-  display: inline-block; padding: 0.75rem 1rem; background: #e8f5e9; color: #00b49d; border-radius: 8px; cursor: pointer; font-weight: 600; text-align: center; border: 1px dashed #00b49d; width: 100%;
+  display: inline-block; padding: 0.75rem 1rem; background: #e8f5e9; color: #03837b; border-radius: 8px; cursor: pointer; font-weight: 600; text-align: center; border: 1px dashed #03837b; width: 100%;
 }
 .upload-btn.disabled { opacity: 0.5; pointer-events: none; }
 
@@ -216,13 +223,13 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #00b49d
 .remove-photo:hover { background: #e41e3f; }
 
 .modal-footer {
-  display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;
+  display: flex; justify-content: flex-end; gap: 1rem; padding: 1.25rem 1.5rem; border-top: 1px solid #e4e6eb; background: white;
 }
 .btn-cancel { background: transparent; border: none; font-weight: 600; color: #65676b; cursor: pointer; padding: 0.5rem 1rem; border-radius: 6px; }
 .btn-cancel:hover { background: #f0f2f5; }
 
-.btn-submit { background: #00b49d; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: 600; cursor: pointer; min-width: 120px; display: flex; justify-content: center; }
-.btn-submit:hover:not(:disabled) { background: #009c88; }
+.btn-submit { background: #03837b; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: 600; cursor: pointer; min-width: 120px; display: flex; justify-content: center; }
+.btn-submit:hover:not(:disabled) { background: #033d3c; }
 .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }

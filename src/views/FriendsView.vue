@@ -80,11 +80,10 @@ const activeTab = ref('friends')
 
 <style scoped>
 .friends-view {
-  max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
-  padding: 2rem 1.5rem;
-  min-height: 100vh;
-  background: #f0f2f5;
+  padding: 1rem 0;
+  background: transparent;
 }
 
 .page-header {
@@ -145,7 +144,7 @@ const activeTab = ref('friends')
 }
 
 .tab.active {
-  background: #00b49d;
+  background: #03837b;
   color: white;
 }
 

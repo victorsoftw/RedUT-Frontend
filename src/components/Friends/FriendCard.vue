@@ -197,12 +197,12 @@ const handleBlock = async () => {
 }
 
 .friend-name:hover {
-  color: #00b49d;
+  color: #03837b;
 }
 
 .friend-username {
   font-size: 0.85rem;
-  color: #00b49d;
+  color: #03837b;
   margin: 0 0 0.25rem 0;
   display: flex;
   align-items: center;
@@ -211,7 +211,7 @@ const handleBlock = async () => {
 
 .badge-mutual {
   background: rgba(0, 180, 157, 0.15);
-  color: #00b49d;
+  color: #03837b;
   font-size: 0.7rem;
   font-weight: 700;
   padding: 0.15rem 0.4rem;
@@ -255,7 +255,7 @@ const handleBlock = async () => {
 }
 
 .btn-message {
-  background: #00b49d;
+  background: #03837b;
 }
 
 .btn-message svg {
@@ -263,7 +263,7 @@ const handleBlock = async () => {
 }
 
 .btn-message:hover {
-  background: #009688;
+  background: #033d3c;
   transform: scale(1.05);
 }
 

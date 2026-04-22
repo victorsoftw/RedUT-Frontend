@@ -45,7 +45,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #00b49d 0%, #007a6a 100%);
+  background: linear-gradient(135deg, #03837b 0%, #007a6a 100%);
   padding: 2rem;
 }
 
@@ -99,7 +99,7 @@ onMounted(() => {
 .checkmark {
   width: 35px;
   height: 60px;
-  border: solid #00b49d;
+  border: solid #03837b;
   border-width: 0 6px 6px 0;
   transform: rotate(45deg);
   animation: checkmarkDraw 0.5s ease-out 0.5s both;
@@ -147,21 +147,21 @@ h1 {
 }
 
 .btn-primary {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   box-shadow: 0 4px 12px rgba(0, 180, 157, 0.3);
 }
 
 .btn-primary:hover {
-  background: #009688;
+  background: #033d3c;
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(0, 180, 157, 0.4);
 }
 
 .btn-secondary {
   background: transparent;
-  color: #00b49d;
-  border: 2px solid #00b49d;
+  color: #03837b;
+  border: 2px solid #03837b;
 }
 
 .btn-secondary:hover {

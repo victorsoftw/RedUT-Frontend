@@ -96,8 +96,8 @@ const filteredFriends = computed(() => {
 const loadFriends = async () => {
   loading.value = true
   try {
-    const response = await getFriends()
-    friends.value = response.friends || []
+    const responseArray = await getFriends()
+    friends.value = responseArray || []
   } catch (error) {
     console.error('Error al cargar amigos:', error)
   } finally {
@@ -153,7 +153,7 @@ onMounted(() => {
 .list-title svg {
   width: 24px;
   height: 24px;
-  color: #00b49d;
+  color: #03837b;
 }
 
 .search-box {
@@ -183,7 +183,7 @@ onMounted(() => {
 
 .search-input:focus {
   outline: none;
-  border-color: #00b49d;
+  border-color: #03837b;
   box-shadow: 0 0 0 3px rgba(0, 180, 157, 0.1);
 }
 
@@ -200,7 +200,7 @@ onMounted(() => {
   width: 40px;
   height: 40px;
   border: 4px solid #f0f2f5;
-  border-top-color: #00b49d;
+  border-top-color: #03837b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -238,7 +238,7 @@ onMounted(() => {
 .btn-primary {
   display: inline-block;
   padding: 0.75rem 1.5rem;
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border-radius: 8px;
   text-decoration: none;
@@ -247,7 +247,7 @@ onMounted(() => {
 }
 
 .btn-primary:hover {
-  background: #009688;
+  background: #033d3c;
   transform: translateY(-2px);
 }
 

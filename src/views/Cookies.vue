@@ -12,7 +12,7 @@
     <p>
       Mostrar opción de “Configurar” con toggle para categorías (necesarias, analítica, publicidad, funcionales). Necesarias = siempre activas.
     </p>
-    <hr style="border: 1px solid #00b49d; margin: 2rem 0;" />
+    <hr style="border: 1px solid #03837b; margin: 2rem 0;" />
     <div style="margin: 2rem 0;"></div>
     <ul>
         <li>Qué son cookies; lista de cookies usadas (nombre, proveedor, propósito, duración). Ejemplo: _session, XSRF-TOKEN, _ga (Google Analytics).</li>
@@ -31,6 +31,6 @@
   color: #c8e6d9;
 }
 h1 {
-  color: #00b49d;
+  color: #03837b;
 }
 </style>

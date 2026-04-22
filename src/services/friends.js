@@ -2,19 +2,52 @@
 import api from './api'
 
 /**
- * Obtener lista de amigos
+ * Obtener seguidores de un usuario
  */
-export const getFriends = async (userId = null) => {
-  const endpoint = userId ? `/friends/${userId}` : '/friends'
+export const getFollowers = async (userId = null) => {
+  const endpoint = userId ? `/users/${userId}/followers` : '/followers'
   const response = await api.get(endpoint)
+  return response.data.users || response.data // Retornamos el array desestructurado si existe
+}
+
+/**
+ * Obtener a quién sigue un usuario
+ */
+export const getFollowing = async (userId = null) => {
+  const endpoint = userId ? `/users/${userId}/following` : '/following'
+  const response = await api.get(endpoint)
+  return response.data.users || response.data
+}
+
+/**
+ * Obtener amigos mutuos (Opcional, puede usar endpoint nativo si existe)
+ */
+export const getFriends = async () => {
+  const response = await api.get('/users/friends')
+  return response.data.users || response.data
+}
+
+/**
+ * Seguir a un usuario
+ */
+export const followUser = async (userId) => {
+  const response = await api.post(`/users/${userId}/follow`)
   return response.data
 }
 
 /**
- * Verificar estado de amistad con un usuario
+ * Dejar de seguir a un usuario
+ */
+export const unfollowUser = async (userId) => {
+  const response = await api.delete(`/users/${userId}/follow`)
+  return response.data
+}
+
+/**
+ * Verificar estado de amistad/follow con un usuario
  */
 export const getFriendshipStatus = async (userId) => {
-  const response = await api.get(`/friends/status/${userId}`)
+  const response = await api.get(`/users/${userId}/follow-status`)
   return response.data
 }
 
@@ -22,15 +55,15 @@ export const getFriendshipStatus = async (userId) => {
  * Obtener sugerencias de amigos
  */
 export const getFriendSuggestions = async () => {
-  const response = await api.get('/friends/suggestions/list')
-  return response.data
+  const response = await api.get('/users/suggestions')
+  return response.data.users || response.data
 }
 
 /**
  * Bloquear usuario
  */
 export const blockUser = async (userId) => {
-  const response = await api.post(`/friends/block/${userId}`)
+  const response = await api.post(`/users/${userId}/block`)
   return response.data
 }
 
@@ -38,7 +71,7 @@ export const blockUser = async (userId) => {
  * Desbloquear usuario
  */
 export const unblockUser = async (userId) => {
-  const response = await api.post(`/friends/unblock/${userId}`)
+  const response = await api.delete(`/users/${userId}/unblock`)
   return response.data
 }
 
@@ -46,6 +79,6 @@ export const unblockUser = async (userId) => {
  * Obtener usuarios bloqueados
  */
 export const getBlockedUsers = async () => {
-  const response = await api.get('/friends/blocked/list')
-  return response.data
+  const response = await api.get('/users/blocked')
+  return response.data.users || response.data
 }

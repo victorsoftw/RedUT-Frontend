@@ -169,7 +169,7 @@ const handleSettingsUpdated = (updatedSettings) => {
 
 .tab-btn.active {
   background: #e7f3f1;
-  color: #00b49d;
+  color: #03837b;
 }
 
 .tab-icon {

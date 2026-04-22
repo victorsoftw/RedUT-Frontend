@@ -110,7 +110,7 @@ const truncate = (text, length) => {
 }
 
 .new-chat-btn {
-  background: #00b49d;
+  background: #03837b;
   border: none;
   border-radius: 50%;
   width: 40px;
@@ -124,7 +124,7 @@ const truncate = (text, length) => {
 }
 
 .new-chat-btn:hover {
-  background: #009688;
+  background: #033d3c;
   transform: scale(1.05);
 }
 
@@ -142,7 +142,7 @@ const truncate = (text, length) => {
 
 .spinner {
   border: 3px solid #f0f2f5;
-  border-top: 3px solid #00b49d;
+  border-top: 3px solid #03837b;
   border-radius: 50%;
   width: 40px;
   height: 40px;
@@ -237,7 +237,7 @@ const truncate = (text, length) => {
 }
 
 .unread-badge {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   font-size: 0.7rem;
   font-weight: 600;
@@ -271,7 +271,7 @@ const truncate = (text, length) => {
 }
 
 .start-chat-btn {
-  background: #00b49d;
+  background: #03837b;
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
@@ -282,6 +282,6 @@ const truncate = (text, length) => {
 }
 
 .start-chat-btn:hover {
-  background: #009688;
+  background: #033d3c;
 }
 </style>

@@ -155,7 +155,7 @@ onMounted(() => {
 
 .tab-btn.active {
   background: rgba(0, 180, 157, 0.1);
-  color: #00b49d;
+  color: #03837b;
 }
 
 .loading-state {
@@ -171,7 +171,7 @@ onMounted(() => {
   width: 40px;
   height: 40px;
   border: 4px solid #e4e6eb;
-  border-top-color: #00b49d;
+  border-top-color: #03837b;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 1rem;

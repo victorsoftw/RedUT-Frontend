@@ -193,7 +193,7 @@ const selectUser = (user) => {
 .search-input:focus {
   outline: none;
   background: white;
-  border-color: #00b49d;
+  border-color: #03837b;
 }
 
 .loading-users {
@@ -205,7 +205,7 @@ const selectUser = (user) => {
 
 .spinner {
   border: 3px solid #f0f2f5;
-  border-top: 3px solid #00b49d;
+  border-top: 3px solid #03837b;
   border-radius: 50%;
   width: 40px;
   height: 40px;

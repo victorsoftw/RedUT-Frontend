@@ -119,7 +119,7 @@ const routes = [
     meta: { 
       requiresAuth: true, 
       layout: 'main',
-      roles: [3], // ✅ SOLO ESTUDIANTES
+      roles: [4], // ✅ SOLO ESTUDIANTES
       blockAdmin: true // ✅ BLOQUEAR ADMIN EXPLÍCITAMENTE
     }
   },
@@ -130,7 +130,7 @@ const routes = [
     meta: { 
       requiresAuth: true, 
       layout: 'main',
-      roles: [3],
+      roles: [4],
       blockAdmin: true
     }
   },
@@ -141,7 +141,7 @@ const routes = [
     meta: { 
       requiresAuth: true, 
       layout: 'main',
-      roles: [3],
+      roles: [4],
       blockAdmin: true
     }
   },
@@ -152,7 +152,7 @@ const routes = [
     meta: { 
       requiresAuth: true, 
       layout: 'main',
-      roles: [3],
+      roles: [4],
       blockAdmin: true
     }
   },
@@ -163,7 +163,7 @@ const routes = [
     meta: { 
       requiresAuth: true, 
       layout: 'main',
-      roles: [3],
+      roles: [4],
       blockAdmin: true
     }
   },
@@ -174,7 +174,7 @@ const routes = [
     meta: { 
       requiresAuth: true,
       layout: 'main',
-      roles: [3],
+      roles: [4],
       blockAdmin: true
     }
   },
@@ -185,7 +185,7 @@ const routes = [
     meta: { 
       requiresAuth: true, 
       layout: 'main',
-      roles: [3],
+      roles: [4],
       blockAdmin: true
     }
   },
@@ -196,7 +196,7 @@ const routes = [
     meta: { 
       requiresAuth: true,
       layout: 'main',
-      roles: [3],
+      roles: [4],
       blockAdmin: true
     }
   },
@@ -207,7 +207,7 @@ const routes = [
     meta: { 
       requiresAuth: true,
       layout: 'main',
-      roles: [3],
+      roles: [4],
       blockAdmin: true
     }
   },
@@ -218,7 +218,7 @@ const routes = [
     meta: { 
       requiresAuth: true,
       layout: 'main',
-      roles: [3],
+      roles: [4],
       blockAdmin: true
     }
   },
@@ -229,7 +229,7 @@ const routes = [
     meta: { 
       requiresAuth: true,
       layout: 'main',
-      roles: [3],
+      roles: [4],
       blockAdmin: true
     }
   },
@@ -240,7 +240,7 @@ const routes = [
     meta: { 
       requiresAuth: true,
       layout: 'main',
-      roles: [3],
+      roles: [4],
       blockAdmin: true
     }
   },
@@ -362,7 +362,7 @@ router.beforeEach(async (to, from, next) => {
       }
 
       // 🔴 BLOQUEO EXPLÍCITO: Estudiante intentando acceder a rutas de admin
-      if (blockStudent && user.rol_id === 3) {
+      if (blockStudent && user.rol_id === 4) {
         console.log('🚫 ESTUDIANTE BLOQUEADO - Redirigiendo a /dashboard')
         return next({ name: 'Dashboard' })
       }
@@ -371,7 +371,7 @@ router.beforeEach(async (to, from, next) => {
       if (allowedRoles.length > 0 && !allowedRoles.includes(user.rol_id)) {
         console.log(`❌ Rol ${user.rol_id} no permitido`)
         
-        if (user.rol_id === 3) {
+        if (user.rol_id === 4) {
           return next({ name: 'Dashboard' })
         } else if ([1, 2].includes(user.rol_id)) {
           return next({ name: 'AdminDashboard' })
