@@ -136,14 +136,25 @@ const handleSubmit = async () => {
     const formData = new FormData()
     const user = JSON.parse(localStorage.getItem('user') || '{}')
     
+    // Mapeo de categorías a IDs (Asegúrate que coincidan con los de la DB)
+    const categoryMap = {
+      'Tecnología': 1,
+      'Libros': 2,
+      'Ropa': 3,
+      'Hogar': 4,
+      'Servicios': 5,
+      'Otros': 6
+    }
+    
     formData.append('titulo', form.value.title)
     formData.append('precio', form.value.price)
-    formData.append('categoria', form.value.category)
+    formData.append('category_id', categoryMap[form.value.category] || 6)
+    formData.append('tipo', form.value.category === 'Servicios' ? 'servicio' : 'producto')
     formData.append('descripcion', form.value.description)
     formData.append('universidad_id', user.universidad_id || 1)
     
     files.value.forEach((file, index) => {
-      formData.append('fotos[]', file) // Laravel requiere nombre[] para que lo tome como arreglo
+      formData.append('fotos[]', file)
     })
 
     const newProduct = await createProduct(formData)

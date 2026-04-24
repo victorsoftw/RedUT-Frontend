@@ -11,7 +11,11 @@
     </header>
 
     <!-- Lista de Noticias -->
-    <div class="news-list" v-if="!loading">
+    <div v-if="loading" class="loading-state">
+      <i class="fas fa-spinner fa-spin"></i> Cargando noticias...
+    </div>
+    
+    <div class="news-list" v-else-if="noticias.length > 0">
       <div class="news-card glass-panel" v-for="noticia in noticias" :key="noticia.id" :class="{'is-urgent': noticia.urgente}">
         <div class="news-meta">
           <span class="badge" :class="noticia.tipo">{{ noticia.tipo }}</span>
@@ -30,8 +34,10 @@
       </div>
     </div>
     
-    <div v-else class="loading-state">
-      <i class="fas fa-spinner fa-spin"></i> Cargando noticias...
+    <div v-else class="empty-state glass-panel" style="text-align: center; padding: 3rem;">
+      <i class="fas fa-bullhorn" style="font-size: 3rem; color: #4B5563; margin-bottom: 1rem;"></i>
+      <h3>No hay anuncios ni noticias</h3>
+      <p style="color: #9CA3AF;">Aún no has publicado nada. Crea tu primera publicación ahora.</p>
     </div>
 
     <!-- Modal Crear Noticia -->
@@ -189,14 +195,14 @@ export default {
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
 .page-header { display: flex; justify-content: space-between; align-items: center; }
-.page-title { font-size: 1.75rem; font-weight: 700; color: #F9FAFB; margin: 0; }
-.page-subtitle { color: #9CA3AF; margin: 0.25rem 0 0 0; font-size: 0.9rem; }
+.page-title { font-size: 1.75rem; font-weight: 700; color: var(--text-main); margin: 0; }
+.page-subtitle { color: var(--text-secondary); margin: 0.25rem 0 0 0; font-size: 0.9rem; }
 
 .btn-primary { background-color: #3B82F6; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s ease; }
 .btn-primary:hover { background-color: #2563EB; transform: translateY(-1px); }
-.btn-secondary { background: transparent; color: #F9FAFB; border: 1px solid #374151; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.btn-secondary { background: #f0f2f5; color: #050505; border: 1px solid #e4e6eb; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
 
-.glass-panel { background: rgba(31, 41, 55, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; }
+.glass-panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
 
 .news-list { display: flex; flex-direction: column; gap: 1rem; }
 .news-card { padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; transition: transform 0.2s ease; }
@@ -209,25 +215,25 @@ export default {
 .badge.anuncio { background: rgba(245, 158, 11, 0.2); color: #FBBF24; }
 .badge-urgent { background: #EF4444; color: white; padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: bold; font-size: 0.7rem; display: flex; align-items: center; gap: 0.3rem; }
 
-.news-title { font-size: 1.25rem; color: #F9FAFB; margin: 0; }
-.news-desc { font-size: 0.9rem; color: #9CA3AF; margin: 0; line-height: 1.5; }
+.news-title { font-size: 1.25rem; color: var(--text-main); margin: 0; }
+.news-desc { font-size: 0.9rem; color: var(--text-secondary); margin: 0; line-height: 1.5; }
 
-.news-footer { display: flex; justify-content: flex-end; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1rem; margin-top: 0.5rem; }
+.news-footer { display: flex; justify-content: flex-end; border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 0.5rem; }
 .actions { display: flex; gap: 0.5rem; }
-.btn-icon { background: rgba(255,255,255,0.05); border: none; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.btn-icon { background: #f0f2f5; border: none; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
 .text-blue { color: #60A5FA; } .text-red { color: #F87171; }
 .btn-icon:hover { background: rgba(255,255,255,0.1); }
 
 /* Modal Styles */
 .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 100; }
 .modal-content { width: 100%; max-width: 600px; padding: 0; display: flex; flex-direction: column; }
-.modal-header { padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; }
-.modal-header h2 { margin: 0; color: #F9FAFB; font-size: 1.25rem; }
-.btn-close { background: none; border: none; color: #9CA3AF; font-size: 1.25rem; cursor: pointer; }
+.modal-header { padding: 1.5rem; border-bottom: 1px solid #e4e6eb; display: flex; justify-content: space-between; align-items: center; }
+.modal-header h2 { margin: 0; color: #050505; font-size: 1.25rem; }
+.btn-close { background: none; border: none; color: #65676b; font-size: 1.25rem; cursor: pointer; }
 .modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
 .form-row { display: flex; gap: 1rem; align-items: flex-end; }
-.form-group label { display: block; margin-bottom: 0.4rem; color: #D1D5DB; font-size: 0.85rem; font-weight: 500; }
-.coord-select, .coord-input { background: rgba(17, 24, 39, 0.6); border: 1px solid #374151; color: #F9FAFB; padding: 0.6rem 1rem; border-radius: 6px; font-family: inherit; font-size: 0.9rem; width: 100%; box-sizing: border-box;}
+.form-group label { display: block; margin-bottom: 0.4rem; color: var(--text-main); font-size: 0.85rem; font-weight: 500; }
+.coord-select, .coord-input { background: var(--bg-layout); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.6rem 1rem; border-radius: 6px; font-family: inherit; font-size: 0.9rem; width: 100%; box-sizing: border-box;}
 .coord-select:focus, .coord-input:focus { outline: none; border-color: #3B82F6; }
 .w-full { width: 100%; } .w-half { width: 48%; }
 .textarea { resize: vertical; min-height: 100px; }
@@ -236,7 +242,7 @@ export default {
 .file-btn { background: rgba(59, 130, 246, 0.1); color: #60A5FA; padding: 0.6rem 1rem; border-radius: 6px; border: 1px dashed rgba(59, 130, 246, 0.4); cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s; }
 .pdf-btn { background: rgba(239, 68, 68, 0.1); color: #F87171; border-color: rgba(239, 68, 68, 0.4); }
 
-.modal-footer { padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: flex-end; gap: 1rem; }
+.modal-footer { padding: 1.5rem; border-top: 1px solid #e4e6eb; display: flex; justify-content: flex-end; gap: 1rem; }
 
 /* Switch Toggle */
 .toggle-container { display: flex; flex-direction: column; align-items: center; }

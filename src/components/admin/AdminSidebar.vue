@@ -1,7 +1,7 @@
 <template>
   <aside class="admin-sidebar" :class="{ collapsed: isCollapsed }">
     <div class="sidebar-header">
-      <img v-if="!isCollapsed" src="@/assets/Logo_RedUT.png" alt="RedUT Admin" class="logo" />
+      <img v-if="!isCollapsed" src="@/assets/Logo_RedUT2.png" alt="RedUT Admin" class="logo" />
       <span class="app-name" v-if="!isCollapsed">RedUT Admin</span>
     </div>
     

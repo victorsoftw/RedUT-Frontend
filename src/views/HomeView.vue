@@ -77,7 +77,7 @@
         <div class="right-panel">
           <div class="info-card">
             <div class="logo-container">
-              <img src="../assets/Logo_RedUT.png" alt="RedUT" class="logo" />
+              <img src="../assets/Logo_RedUT2.png" alt="RedUT" class="logo" />
             </div>
             
             <h3 class="card-title">¡Bienvenido a RedUT!</h3>

@@ -134,10 +134,11 @@ onMounted(() => {
 
 <style scoped>
 .suggestions-card {
-  background: white;
-  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
   padding: 1rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .card-header {
@@ -150,7 +151,7 @@ onMounted(() => {
 .card-title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #050505;
+  color: var(--text-main);
   margin: 0;
 }
 
@@ -158,7 +159,7 @@ onMounted(() => {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #f0f2f5;
+  background: var(--bg-layout);
   border: none;
   display: flex;
   align-items: center;
@@ -168,7 +169,7 @@ onMounted(() => {
 }
 
 .refresh-btn:hover:not(:disabled) {
-  background: #e4e6eb;
+  background: var(--hover-bg);
 }
 
 .refresh-btn:disabled {
@@ -179,7 +180,7 @@ onMounted(() => {
 .refresh-btn svg {
   width: 20px;
   height: 20px;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .refresh-btn svg.spinning {
@@ -193,7 +194,7 @@ onMounted(() => {
 
 .card-subtitle {
   font-size: 0.85rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0 0 1rem 0;
 }
 
@@ -208,14 +209,14 @@ onMounted(() => {
 .spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid #f0f2f5;
-  border-top-color: #03837b;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--primary-color);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
 
 .loading-state p {
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.9rem;
   margin: 0;
 }
@@ -238,7 +239,7 @@ onMounted(() => {
 }
 
 .suggestion-item:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .suggestion-avatar {
@@ -246,7 +247,7 @@ onMounted(() => {
   height: 56px;
   border-radius: 50%;
   object-fit: cover;
-  background: #f0f2f5;
+  background: var(--bg-layout);
   flex-shrink: 0;
 }
 
@@ -257,7 +258,7 @@ onMounted(() => {
 
 .suggestion-name {
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 0.25rem 0;
   font-size: 0.95rem;
   white-space: nowrap;
@@ -266,14 +267,14 @@ onMounted(() => {
 }
 
 .suggestion-connection {
-  color: #03837b;
+  color: var(--primary-color);
   font-size: 0.8rem;
   margin: 0 0 0.25rem 0;
   font-weight: 600;
 }
 
 .suggestion-career {
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.8rem;
   margin: 0;
   white-space: nowrap;
@@ -285,7 +286,7 @@ onMounted(() => {
   padding: 0.5rem 1rem;
   border: none;
   border-radius: 6px;
-  background: #03837b;
+  background: var(--primary-color);
   color: white;
   font-weight: 600;
   font-size: 0.85rem;
@@ -299,8 +300,8 @@ onMounted(() => {
 }
 
 .btn-follow:disabled {
-  background: #e4e6eb;
-  color: #65676b;
+  background: var(--bg-layout);
+  color: var(--text-secondary);
   cursor: not-allowed;
 }
 
@@ -315,13 +316,13 @@ onMounted(() => {
 .empty-state svg {
   width: 64px;
   height: 64px;
-  color: #65676b;
+  color: var(--text-secondary);
   opacity: 0.5;
   margin-bottom: 1rem;
 }
 
 .empty-state p {
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0 0 1rem 0;
 }
 

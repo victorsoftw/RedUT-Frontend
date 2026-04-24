@@ -1,0 +1,1 @@
+﻿<template><div class='p-6'><h1 class='text-2xl font-bold text-main'>AdminReports</h1><p class='text-secondary'>Módulo en construcción...</p></div></template><script setup></script><style scoped>.text-main{color:var(--text-main);}.text-secondary{color:var(--text-secondary);}</style>

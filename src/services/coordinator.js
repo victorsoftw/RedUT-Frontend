@@ -1,32 +1,13 @@
 // frontend/src/services/coordinator.js
 import api from './api'
 
-/**
- * MOCK SERVICES
- * Estos servicios están preparados para enchufarse al backend cuando los endpoints estén listos.
- */
-
 // ============================================
 // DASHBOARD & ESTADÍSTICAS (Módulo 4)
 // ============================================
 
 export const getDashboardStats = async () => {
-  // TODO: Reemplazar con endpoint real cuando esté listo
-  // const response = await api.get('/coordinador/stats')
-  // return response.data
-
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        total_eventos: 15,
-        total_noticias: 42,
-        vistas_eventos: 3240,
-        vistas_noticias: 8900,
-        interacciones_eventos: 450,
-        interacciones_noticias: 1200
-      })
-    }, 800)
-  })
+  const response = await api.get('/coordinator/stats')
+  return response.data
 }
 
 // ============================================
@@ -34,35 +15,20 @@ export const getDashboardStats = async () => {
 // ============================================
 
 export const getMisEventos = async () => {
-  // TODO: const response = await api.get('/coordinador/eventos')
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve([
-        {
-          id: 1,
-          titulo: 'Torneo de Robótica 2026',
-          descripcion: 'Gran torneo interno de la DITI para elegir a nuestros representantes nacionales.',
-          fecha: '2026-05-20',
-          ubicacion: 'Laboratorio de Sistemas',
-          categoria: 'académico',
-          estado: 'activo',
-          imagenes: []
-        }
-      ])
-    }, 600)
-  })
+  const response = await api.get('/coordinator/events')
+  return response.data
 }
 
 export const createEvento = async (formData) => {
-  // TODO: const response = await api.post('/coordinador/eventos', formData, { headers: { 'Content-Type': 'multipart/form-data' } })
-  console.log('Enviando evento al servidor...', Object.fromEntries(formData))
-  return new Promise((resolve) => setTimeout(resolve, 1000))
+  const response = await api.post('/coordinator/events', formData, { 
+    headers: { 'Content-Type': 'multipart/form-data' } 
+  })
+  return response.data
 }
 
 export const deleteEvento = async (id) => {
-  // TODO: await api.delete(`/coordinador/eventos/${id}`)
-  console.log('Eliminando evento...', id)
-  return new Promise((resolve) => setTimeout(resolve, 500))
+  const response = await api.delete(`/coordinator/events/${id}`)
+  return response.data
 }
 
 // ============================================
@@ -70,47 +36,36 @@ export const deleteEvento = async (id) => {
 // ============================================
 
 export const getMisNoticias = async () => {
-  // TODO: const response = await api.get('/coordinador/noticias')
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve([
-        {
-          id: 1,
-          titulo: 'Becas de Manutención Abiertas',
-          descripcion: 'Se ha abierto la convocatoria oficial. Favor de entregar papeles en ventanilla.',
-          tipo: 'anuncio', // noticia, anuncio
-          estado: 'activo',
-          urgente: true
-        }
-      ])
-    }, 600)
-  })
+  const response = await api.get('/coordinator/news')
+  return response.data
 }
 
 export const createNoticia = async (formData) => {
-  // TODO: const response = await api.post('/coordinador/noticias', formData, { headers: { 'Content-Type': 'multipart/form-data' } })
-  console.log('Enviando noticia al servidor...', Object.fromEntries(formData))
-  return new Promise((resolve) => setTimeout(resolve, 1000))
+  const response = await api.post('/coordinator/news', formData, { 
+    headers: { 'Content-Type': 'multipart/form-data' } 
+  })
+  return response.data
 }
 
 export const deleteNoticia = async (id) => {
-  // TODO: await api.delete(`/coordinador/noticias/${id}`)
-  console.log('Eliminando noticia...', id)
-  return new Promise((resolve) => setTimeout(resolve, 500))
+  const response = await api.delete(`/coordinator/news/${id}`)
+  return response.data
 }
 
 // ============================================
 // PERFIL (Módulo 5)
 // ============================================
-
+// NOTA: Usa los endpoints de perfil estándar de Laravel/Sanctum o adáptalo a lo requerido
 export const updatePerfil = async (data) => {
-  // TODO: const response = await api.put('/coordinador/perfil', data)
-  console.log('Actualizando perfil...', data)
-  return new Promise((resolve) => setTimeout(resolve, 1000))
+  const response = await api.put('/user/profile-information', data)
+  return response.data
 }
 
 export const changePassword = async (data) => {
-  // TODO: const response = await api.post('/coordinador/password', data)
-  console.log('Actualizando password...', data)
-  return new Promise((resolve) => setTimeout(resolve, 1000))
+  const response = await api.put('/user/password', {
+    current_password: data.current,
+    password: data.new,
+    password_confirmation: data.confirm
+  })
+  return response.data
 }

@@ -487,6 +487,7 @@ const showPhotoModal = ref(false)
 const showPhotoMenu = ref(false)
 const activeTab = ref('posts')
 const moreMenuRef = ref(null)
+const showMoreMenu = ref(false)
 
 const showReportModal = ref(false)
 const showUploadModal = ref(false)
@@ -841,15 +842,19 @@ const formatGenero = (genero) => {
 }
 
 const handleClickOutside = (event) => {
-  const photoMenu = document.querySelector('.photo-menu')
-  const editBtn = document.querySelector('.edit-avatar-btn')
-  
-  if (photoMenu && editBtn && !photoMenu.contains(event.target) && !editBtn.contains(event.target)) {
-    showPhotoMenu.value = false
-  }
+  try {
+    const photoMenu = document.querySelector('.photo-menu')
+    const editBtn = document.querySelector('.edit-avatar-btn')
+    
+    if (photoMenu && editBtn && !photoMenu.contains(event.target) && !editBtn.contains(event.target)) {
+      if (typeof showPhotoMenu !== 'undefined' && showPhotoMenu) showPhotoMenu.value = false
+    }
 
-  if (moreMenuRef.value && !moreMenuRef.value.contains(event.target)) {
-    showMoreMenu.value = false
+    if (typeof moreMenuRef !== 'undefined' && moreMenuRef?.value && !moreMenuRef.value.contains(event.target)) {
+      if (typeof showMoreMenu !== 'undefined' && showMoreMenu) showMoreMenu.value = false
+    }
+  } catch (e) {
+    console.warn('Error in handleClickOutside:', e)
   }
 }
 

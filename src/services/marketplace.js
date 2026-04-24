@@ -14,7 +14,7 @@ export const getProducts = async (filters = {}) => {
  */
 export const getMyProducts = async () => {
   const response = await api.get('/marketplace/my-products')
-  return response.data.products || []
+  return response.data.data || response.data || []
 }
 
 /**

@@ -124,8 +124,22 @@ const loadData = async () => {
       const data = await getMyProducts()
       products.value = data || []
     } else {
-      const data = await getProducts(filters.value)
-      products.value = data.products || []
+      // Mapeo de categorías a IDs (Asegúrate que coincidan con los de la DB)
+      const categoryMap = {
+        'Tecnología': 1,
+        'Libros': 2,
+        'Ropa': 3,
+        'Hogar': 4,
+        'Servicios': 5,
+        'Otros': 6
+      }
+      
+      const apiFilters = {
+        search: filters.value.query,
+        category_id: filters.value.category ? categoryMap[filters.value.category] : ''
+      }
+      const data = await getProducts(apiFilters)
+      products.value = data.data || data.products || []
     }
   } catch (error) {
     console.error('Error fetching marketplace products:', error)

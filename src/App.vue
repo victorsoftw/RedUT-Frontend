@@ -9,12 +9,15 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import MainLayout from './layouts/MainLayout.vue'
+import CoordinatorLayout from './layouts/CoordinatorLayout.vue'
 
 const route = useRoute()
 
 // Determinar qué layout usar según la ruta
 const layout = computed(() => {
-  return route.meta.layout === 'main' ? MainLayout : 'div'
+  if (route.meta.layout === 'main') return MainLayout
+  if (route.meta.layout === 'coordinator') return CoordinatorLayout
+  return 'div'
 })
 </script>
 

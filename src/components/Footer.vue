@@ -11,7 +11,7 @@
             Red social universitaria de la Universidad Tecnológica de la Costa
           </p>
           <div class="footer-logo">
-            <img src="../assets/Logo_RedUT.png" alt="RedUT" class="footer-logo-img" />
+            <img src="../assets/Logo_RedUT2.png" alt="RedUT" class="footer-logo-img" />
           </div>
         </div>
 

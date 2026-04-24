@@ -229,7 +229,8 @@ const getEmptyStateMessage = () => {
 }
 
 .create-post-card {
-  background: white;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 1rem;
   margin-bottom: 1rem;
@@ -248,8 +249,8 @@ const getEmptyStateMessage = () => {
 
 .create-post-input {
   padding: 0.875rem 1.25rem;
-  background: #f0f2f5;
-  border-radius: 24px;
+  background: var(--bg-layout);
+  border-radius: 20px;
   transition: background 0.2s;
 }
 
@@ -258,15 +259,15 @@ const getEmptyStateMessage = () => {
 }
 
 .placeholder-text {
-  color: #65676b;
-  font-size: 1rem;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
 }
 
 .create-post-actions {
   display: flex;
   gap: 0.5rem;
   padding-top: 0.75rem;
-  border-top: 1px solid #e4e6eb;
+  border-top: 1px solid var(--border-color);
 }
 
 .action-btn {
@@ -280,14 +281,14 @@ const getEmptyStateMessage = () => {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  color: #65676b;
+  color: var(--text-secondary);
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   transition: all 0.2s;
 }
 
 .action-btn:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .action-icon {
@@ -295,17 +296,17 @@ const getEmptyStateMessage = () => {
 }
 
 .feed-filters {
-  background: white;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
-  padding: 0.5rem;
-  margin-bottom: 1rem;
-  display: flex;
-  gap: 0.5rem;
+  padding: 0.3rem;
+  margin-bottom: 1.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .filter-btn {
-  flex: 1;
   padding: 0.625rem 1rem;
   background: transparent;
   border: none;
@@ -313,7 +314,7 @@ const getEmptyStateMessage = () => {
   cursor: pointer;
   font-weight: 600;
   font-size: 0.9rem;
-  color: #65676b;
+  color: var(--text-secondary);
   transition: all 0.15s;
   display: flex;
   align-items: center;
@@ -322,13 +323,13 @@ const getEmptyStateMessage = () => {
 }
 
 .filter-btn:hover:not(.active) {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .filter-btn.active {
-  background: linear-gradient(135deg, #03837b 0%, #033d3c 100%);
+  background: var(--primary-color);
   color: white;
-  box-shadow: 0 2px 8px rgba(0, 180, 157, 0.3);
+  box-shadow: 0 2px 8px var(--shadow-color);
 }
 
 .filter-icon {
@@ -336,15 +337,15 @@ const getEmptyStateMessage = () => {
 }
 
 .loading-posts {
-  background: white;
+  background: var(--bg-card);
   border-radius: 12px;
   padding: 4rem 2rem;
   text-align: center;
 }
 
 .spinner {
-  border: 4px solid #f0f2f5;
-  border-top: 4px solid #03837b;
+  border: 4px solid var(--border-color);
+  border-top: 4px solid var(--primary-color);
   border-radius: 50%;
   width: 48px;
   height: 48px;
@@ -381,9 +382,9 @@ const getEmptyStateMessage = () => {
 
 .btn-load-more {
   padding: 0.875rem 2rem;
-  background: white;
-  color: #03837b;
-  border: 2px solid #03837b;
+  background: var(--bg-card);
+  color: var(--primary-color);
+  border: 2px solid var(--primary-color);
   border-radius: 24px;
   font-weight: 600;
   font-size: 0.95rem;
@@ -395,10 +396,10 @@ const getEmptyStateMessage = () => {
 }
 
 .btn-load-more:hover:not(:disabled) {
-  background: #03837b;
+  background: var(--primary-color);
   color: white;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 180, 157, 0.3);
+  box-shadow: 0 4px 12px var(--shadow-color);
 }
 
 .btn-load-more:disabled {
@@ -408,10 +409,12 @@ const getEmptyStateMessage = () => {
 }
 
 .empty-state {
-  background: white;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
-  padding: 4rem 2rem;
+  padding: 3rem 2rem;
   text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .empty-icon {
@@ -421,7 +424,7 @@ const getEmptyStateMessage = () => {
 }
 
 .empty-state h3 {
-  color: #050505;
+  color: var(--text-main);
   font-size: 1.5rem;
   margin-bottom: 0.75rem;
 }

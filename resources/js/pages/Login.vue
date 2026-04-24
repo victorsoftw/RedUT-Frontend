@@ -6,7 +6,7 @@
         <!-- Logo -->
         <div class="text-center">
           <img
-            src="/src/assets/Logo_RedUT.png"
+            src="/src/assets/Logo_RedUT2.png"
             alt="RedUT Logo"
             class="mx-auto w-20 h-20 mb-2 drop-shadow-md"
           />
@@ -46,19 +46,6 @@
             class="w-full bg-green-700 hover:bg-green-800 text-white font-semibold py-2 rounded-lg transition duration-300"
           >
             Iniciar sesión
-          </button>
-
-          <!-- Opción de Google -->
-          <div class="flex items-center justify-center mt-4">
-            <span class="text-gray-400 text-sm">o</span>
-          </div>
-          <button
-            type="button"
-            class="w-full border border-gray-300 text-gray-700 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-gray-100 transition"
-            @click="loginWithGoogle"
-          >
-            <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" class="w-5 h-5" />
-            Continuar con Google
           </button>
 
           <!-- Enlaces -->
@@ -121,10 +108,6 @@ const login = async () => {
   }
 }
 
-// Función Google (pendiente de implementar)
-const loginWithGoogle = () => {
-  alert('Funcionalidad de Google aún no implementada')
-}
 </script>
 
 <style scoped>

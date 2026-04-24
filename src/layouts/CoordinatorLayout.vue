@@ -1,515 +1,535 @@
 <template>
-  <div class="coordinator-layout">
-    <!-- Sidebar / Menú Lateral -->
-    <aside class="sidebar" :class="{ 'sidebar-open': isMobileMenuOpen }">
-      <div class="sidebar-header">
-        <div class="logo-container">
-          <img src="@/assets/img/redut_logo.png" alt="RedUT Logo" class="logo-img" @error="handleImageError" />
-          <h2 class="logo-text">Red<span>UT</span> <span class="badge-rol">Coordinador</span></h2>
-        </div>
-        <button class="mobile-close" @click="toggleMobileMenu">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-
-      <nav class="sidebar-nav">
-        <router-link to="/coordinador/dashboard" class="nav-item" active-class="active">
-          <i class="fas fa-chart-pie"></i>
-          <span>Dashboard</span>
-        </router-link>
+  <div class="main-layout">
+    
+    <!-- Navbar superior -->
+    <header class="main-navbar">
+      <div class="navbar-container">
         
-        <router-link to="/coordinador/eventos" class="nav-item" active-class="active">
-          <i class="fas fa-calendar-alt"></i>
-          <span>Eventos</span>
-        </router-link>
-        
-        <router-link to="/coordinador/noticias" class="nav-item" active-class="active">
-          <i class="fas fa-bullhorn"></i>
-          <span>Noticias y Anuncios</span>
-        </router-link>
-
-        <div class="nav-divider"></div>
-
-        <router-link to="/coordinador/perfil" class="nav-item" active-class="active">
-          <i class="fas fa-user-tie"></i>
-          <span>Mi Perfil</span>
-        </router-link>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div class="user-mini-profile" v-if="user">
-          <div class="avatar-circle">
-            <img v-if="user.foto" :src="getUserAvatar(user.foto)" alt="Avatar" class="avatar-img" @error="handleAvatarError" />
-            <span v-else>{{ getInitials(user.nombre) }}</span>
-          </div>
-          <div class="user-info">
-            <span class="user-name">{{ user.nombre }}</span>
-            <span class="user-role">Coordinador</span>
-          </div>
-        </div>
-        <button @click="handleLogout" class="btn-logout" :disabled="isLoggingOut">
-          <i class="fas fa-sign-out-alt"></i>
-          <span>{{ isLoggingOut ? 'Saliendo...' : 'Cerrar Sesión' }}</span>
+        <!-- Botón Menú Izquierdo (Móvil) -->
+        <button class="mobile-menu-btn left-btn" @click="toggleLeftSidebar" v-show="isMobileView">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
         </button>
-      </div>
-    </aside>
 
-    <!-- Área Principal -->
-    <div class="main-content">
-      <header class="topbar">
-        <button class="mobile-toggle" @click="toggleMobileMenu">
-          <i class="fas fa-bars"></i>
-        </button>
-        <div class="topbar-title">
-          <h2>Panel de Coordinación</h2>
+        <!-- Logo y nombre -->
+        <div class="navbar-brand">
+          <img src="@/assets/Logo_RedUT2.png" alt="RedUT" class="navbar-logo" />
+          <span class="navbar-title">RedUT <span style="font-size: 0.8rem; background: #e41e3f; padding: 2px 6px; border-radius: 8px;">Coordinador</span></span>
         </div>
-        <div class="topbar-actions">
-          <button class="notification-btn">
-            <i class="fas fa-bell"></i>
-            <span class="notification-badge">3</span>
+
+        <!-- Buscador -->
+        <div class="navbar-search">
+           <input type="text" class="search-input" placeholder="Buscar en RedUT..." />
+        </div>
+
+        <nav class="navbar-icons">
+          <!-- Botón de Tema -->
+          <button class="nav-icon" @click="toggleTheme" :title="getThemeTitle()">
+            <!-- Icono Sol (para cuando está en Dark, al clickear cambia a Clean) -->
+            <svg v-if="currentTheme === 'dark'" viewBox="0 0 24 24" fill="currentColor" style="width: 24px; height: 24px; color: #fff;">
+              <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/>
+            </svg>
+            <!-- Icono Luna (para cuando está en RedUT, al clickear cambia a Dark) -->
+            <svg v-else-if="currentTheme === 'redut'" viewBox="0 0 24 24" fill="currentColor" style="width: 24px; height: 24px; color: #fff;">
+              <path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-3.03 0-5.5-2.47-5.5-5.5 0-1.82.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/>
+            </svg>
+            <!-- Icono RedUT (para cuando está en Clean, al clickear cambia a RedUT) -->
+            <svg v-else viewBox="0 0 24 24" fill="currentColor" style="width: 24px; height: 24px; color: #fff;">
+               <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/>
+            </svg>
           </button>
-        </div>
-      </header>
+          
+          <!-- Menú de usuario -->
+          <div class="user-menu" @click="toggleUserMenu">
+            <img :src="userAvatar" alt="Usuario" class="user-avatar" />
+            <span class="user-name">{{ userName }}</span>
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 10l5 5 5-5z"/>
+            </svg>
+            
+            <!-- Dropdown menu -->
+            <transition name="dropdown">
+              <div v-if="showUserMenu" class="dropdown-menu">
+                <RouterLink to="/coordinador/perfil" class="dropdown-item" @click="showUserMenu = false">
+                  👤 Mi Perfil
+                </RouterLink>
+                <div class="dropdown-divider"></div>
+                <button @click="handleLogout" class="dropdown-item logout-btn">
+                  🚪 Cerrar Sesión
+                </button>
+              </div>
+            </transition>
+          </div>
+        </nav>
+      </div>
+    </header>
 
-      <main class="page-content">
-        <!-- Renderiza la vista hija -->
-        <router-view v-slot="{ Component }">
-          <transition name="fade" mode="out-in">
-            <component :is="Component" />
-          </transition>
-        </router-view>
+    <!-- Overlay oscuro para menús en móvil -->
+    <div class="mobile-overlay" v-if="isMobileView && isLeftSidebarOpen" @click="closeAllSidebars"></div>
+
+    <!-- Contenedor principal -->
+    <div class="main-container">
+      
+      <!-- Sidebar izquierdo -->
+      <aside class="sidebar-left" :class="{ 'open': isLeftSidebarOpen }">
+        <div class="mobile-sidebar-header" v-if="isMobileView">
+          <span>Menú Coordinador</span>
+          <button @click="toggleLeftSidebar" class="close-sidebar-btn">✕</button>
+        </div>
+        <nav class="sidebar-nav">
+          <RouterLink to="/coordinador/dashboard" class="sidebar-link" @click="closeAllSidebars">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </RouterLink>
+          <RouterLink to="/coordinador/eventos" class="sidebar-link" @click="closeAllSidebars">
+            <span class="sidebar-icon">📅</span>
+            <span>Gestión de Eventos</span>
+          </RouterLink>
+          <RouterLink to="/coordinador/noticias" class="sidebar-link" @click="closeAllSidebars">
+            <span class="sidebar-icon">📢</span>
+            <span>Noticias y Anuncios</span>
+          </RouterLink>
+          <RouterLink to="/coordinador/perfil" class="sidebar-link" @click="closeAllSidebars">
+            <span class="sidebar-icon">👤</span>
+            <span>Mi Perfil</span>
+          </RouterLink>
+        </nav>
+      </aside>
+
+      <!-- Contenido principal -->
+      <main class="main-content">
+        <RouterView />
       </main>
+
     </div>
 
-    <!-- Overlay para menú móvil -->
-    <div 
-      class="mobile-overlay" 
-      v-if="isMobileMenuOpen" 
-      @click="toggleMobileMenu"
-    ></div>
   </div>
 </template>
 
-<script>
+<script setup>
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { logout } from '@/services/auth'
 
-export default {
-  name: 'CoordinatorLayout',
-  data() {
-    return {
-      isMobileMenuOpen: false,
-      isLoggingOut: false,
-      user: null
-    }
-  },
-  created() {
-    // Obtener datos del usuario desde localStorage
-    try {
-      const userData = localStorage.getItem('user')
-      if (userData) {
-        this.user = JSON.parse(userData)
-      }
-    } catch (e) {
-      console.error('Error al cargar datos del usuario', e)
-    }
-  },
-  methods: {
-    toggleMobileMenu() {
-      this.isMobileMenuOpen = !this.isMobileMenuOpen
-    },
-    async handleLogout() {
-      if (this.isLoggingOut) return
-      this.isLoggingOut = true
-      
-      try {
-        await logout()
-      } catch (error) {
-        console.error('Error en logout:', error)
-      } finally {
-        this.isLoggingOut = false
-        this.$router.push('/login')
-      }
-    },
-    getInitials(name) {
-      if (!name) return 'CO'
-      const parts = name.split(' ')
-      if (parts.length >= 2) {
-        return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
-      }
-      return name.substring(0, 2).toUpperCase()
-    },
-    getUserAvatar(foto) {
-      if (!foto) return ''
-      // Verificar si es una URL absoluta (como las de Google OAuth)
-      if (foto.startsWith('http://') || foto.startsWith('https://')) {
-        return foto
-      }
-      // Construir URL completa
-      const baseUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
-      return `${baseUrl}/storage/${foto}`
-    },
-    handleAvatarError(e) {
-      e.target.style.display = 'none'
-      e.target.parentElement.classList.add('fallback-active')
-      e.target.parentElement.innerHTML = `<span>${this.getInitials(this.user?.nombre)}</span>`
-    },
-    handleImageError(e) {
-      e.target.style.display = 'none'
-    }
+const router = useRouter()
+const user = ref(null)
+const showUserMenu = ref(false)
+const isLeftSidebarOpen = ref(false)
+const isMobileView = ref(false)
+const currentTheme = ref(localStorage.getItem('theme') || 'clean')
+
+const applyTheme = (theme) => {
+  document.documentElement.setAttribute('data-theme', theme)
+  localStorage.setItem('theme', theme)
+  currentTheme.value = theme
+}
+
+const toggleTheme = () => {
+  let newTheme = 'clean'
+  if (currentTheme.value === 'clean') newTheme = 'redut'
+  else if (currentTheme.value === 'redut') newTheme = 'dark'
+  else newTheme = 'clean'
+  
+  applyTheme(newTheme)
+}
+
+const getThemeTitle = () => {
+  if (currentTheme.value === 'clean') return 'Cambiar a Tema RedUT'
+  if (currentTheme.value === 'redut') return 'Cambiar a Tema Oscuro'
+  return 'Cambiar a Tema Claro'
+}
+
+const checkMobileView = () => {
+  isMobileView.value = window.innerWidth <= 1024
+  if (!isMobileView.value) {
+    isLeftSidebarOpen.value = false
   }
 }
+
+watch([isLeftSidebarOpen], ([left]) => {
+  if (left) {
+    document.body.style.overflow = 'hidden'
+  } else {
+    document.body.style.overflow = ''
+  }
+})
+
+const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
+
+// Cargar datos del usuario y checar pantalla
+onMounted(() => {
+  const userData = localStorage.getItem('user')
+  if (userData) {
+    user.value = JSON.parse(userData)
+  }
+  
+  // Inicializar tema
+  applyTheme(currentTheme.value)
+  
+  checkMobileView()
+  window.addEventListener('resize', checkMobileView)
+})
+
+// Computed properties
+const userName = computed(() => {
+  if (!user.value) return 'Coordinador'
+  return user.value.nombre || 'Coordinador'
+})
+
+const userAvatar = computed(() => {
+  if (!user.value?.foto) return '/avatar-default.svg'
+  if (user.value.foto.startsWith('http')) return user.value.foto
+  return `${apiUrl}/storage/${user.value.foto}`
+})
+
+// Métodos
+const toggleUserMenu = () => { showUserMenu.value = !showUserMenu.value }
+const toggleLeftSidebar = () => { isLeftSidebarOpen.value = !isLeftSidebarOpen.value }
+const closeAllSidebars = () => { 
+  if(isMobileView.value) {
+    isLeftSidebarOpen.value = false; 
+  }
+}
+
+const handleLogout = async () => {
+  try {
+    await logout()
+  } catch (err) {
+    console.error('Error al cerrar sesión:', err)
+  } finally {
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('user')
+    router.push('/login')
+  }
+}
+
+// Cerrar menú al hacer clic fuera
+const closeMenuOnClickOutside = (e) => {
+  if (!e.target.closest('.user-menu')) {
+    showUserMenu.value = false
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('click', closeMenuOnClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', closeMenuOnClickOutside)
+  window.removeEventListener('resize', checkMobileView)
+})
 </script>
 
 <style scoped>
-/* Variables Premium de RedUT para Coordinador (Tonos Oscuros/Dorado) */
-.coordinator-layout {
-  --coord-primary: #1F2937; /* Gris muy oscuro */
-  --coord-secondary: #F59E0B; /* Ámbar/Dorado */
-  --coord-bg: #111827; /* Fondo general ultra oscuro */
-  --coord-surface: #1F2937; /* Superficies de tarjetas */
-  --coord-border: #374151; /* Bordes suaves */
-  --coord-text: #F9FAFB; /* Texto principal brillante */
-  --coord-text-muted: #9CA3AF; /* Texto secundario apagado */
-  --coord-hover: #374151; /* Color hover en menú */
-  
-  display: flex;
+.main-layout {
   min-height: 100vh;
-  background-color: var(--coord-bg);
-  color: var(--coord-text);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-layout);
 }
 
-/* Sidebar Estilo Dashboard Administrativo */
-.sidebar {
-  width: 260px;
-  background-color: var(--coord-primary);
-  border-right: 1px solid var(--coord-border);
-  display: flex;
-  flex-direction: column;
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 100vh;
-  z-index: 50;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.sidebar-header {
-  padding: 1.5rem;
-  border-bottom: 1px solid var(--coord-border);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.logo-container {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.logo-img {
-  height: 35px;
-  width: auto;
-  border-radius: 8px;
-}
-
-.logo-text {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: white;
-  margin: 0;
-  letter-spacing: -0.5px;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-
-.logo-text span:first-child {
-  color: #0ea5e9; /* Cyan RedUT original */
-  display: inline;
-}
-
-.badge-rol {
-  font-size: 0.65rem;
-  background-color: var(--coord-secondary);
-  color: #000;
-  padding: 2px 6px;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-top: 2px;
-  align-self: flex-start;
-}
-
-.mobile-close {
-  display: none;
-  background: none;
-  border: none;
-  color: var(--coord-text-muted);
-  font-size: 1.5rem;
-  cursor: pointer;
-}
-
-.sidebar-nav {
-  flex: 1;
-  padding: 1.5rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  overflow-y: auto;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.85rem 1rem;
-  border-radius: 8px;
-  color: var(--coord-text-muted);
-  text-decoration: none;
-  font-weight: 500;
-  transition: all 0.2s ease;
-}
-
-.nav-item i {
-  font-size: 1.1rem;
-  width: 20px;
-  text-align: center;
-}
-
-.nav-item:hover {
-  background-color: var(--coord-hover);
-  color: white;
-}
-
-.nav-item.active {
-  background-color: rgba(245, 158, 11, 0.1);
-  color: var(--coord-secondary);
-  border-left: 3px solid var(--coord-secondary);
-}
-
-.nav-divider {
-  height: 1px;
-  background-color: var(--coord-border);
-  margin: 1rem 0;
-}
-
-.sidebar-footer {
-  padding: 1.2rem;
-  border-top: 1px solid var(--coord-border);
-  background-color: rgba(0, 0, 0, 0.2);
-}
-
-.user-mini-profile {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  padding: 0.5rem;
-  background-color: rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
-}
-
-.avatar-circle {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--coord-secondary), #d97706);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  color: white;
-  overflow: hidden;
-  font-size: 0.85rem;
-  border: 2px solid var(--coord-primary);
-}
-
-.avatar-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.user-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.user-name {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: white;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 130px;
-}
-
-.user-role {
-  font-size: 0.7rem;
-  color: var(--coord-secondary);
-}
-
-.btn-logout {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border: 1px solid var(--coord-border);
-  background-color: transparent;
-  color: #ef4444; /* Rojo para salir */
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-logout:hover {
-  background-color: rgba(239, 68, 68, 0.1);
-  border-color: #ef4444;
-}
-
-.btn-logout:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Área de contenido principal */
-.main-content {
-  flex: 1;
-  margin-left: 260px;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-.topbar {
-  height: 70px;
-  background-color: var(--coord-primary);
-  border-bottom: 1px solid var(--coord-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 2rem;
+/* === NAVBAR === */
+.main-navbar {
+  background: var(--navbar-bg);
+  border-bottom: 1px solid rgba(0,0,0,0.1);
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 1000;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
-.mobile-toggle {
-  display: none;
-  background: none;
-  border: none;
-  color: white;
-  font-size: 1.25rem;
-  cursor: pointer;
-}
-
-.topbar-title h2 {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--coord-text-muted);
-  margin: 0;
-}
-
-.topbar-actions {
+.navbar-container {
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
   display: flex;
   align-items: center;
   gap: 1rem;
 }
 
-.notification-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--coord-border);
-  color: white;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+.navbar-brand {
   display: flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  position: relative;
-  transition: background-color 0.2s;
+  gap: 0.5rem;
+  min-width: 200px;
 }
 
-.notification-btn:hover {
+.navbar-logo {
+  width: 60px;
+  height: 60px;
+}
+
+.navbar-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: white;
+}
+
+.navbar-search {
+  flex: 1;
+  max-width: 600px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.6rem 1rem;
+  border: 1px solid #e4e6eb;
+  border-radius: 20px;
+  background: #f0f2f5;
+  font-size: 0.95rem;
+}
+
+.search-input:focus {
+  outline: none;
+  background: white;
+  border-color: #03837b;
+}
+
+.navbar-icons {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.user-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.2s;
+  color: white;
+}
+
+.user-menu:hover {
   background: rgba(255, 255, 255, 0.1);
 }
 
-.notification-badge {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  background-color: #ef4444;
-  color: white;
-  font-size: 0.65rem;
-  font-weight: bold;
-  width: 18px;
-  height: 18px;
+.user-avatar {
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
+  object-fit: cover;
+}
+
+.user-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: white;
+}
+
+.dropdown-icon {
+  width: 16px;
+  height: 16px;
+  color: #65676b;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 0.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  min-width: 250px;
+  overflow: hidden;
+}
+
+.dropdown-item {
+  display: block;
+  padding: 0.75rem 1rem;
+  color: var(--text-main);
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 0.95rem;
+}
+
+.dropdown-item:hover {
+  background: var(--hover-bg);
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 0.5rem 0;
+}
+
+.logout-btn {
+  color: #e41e3f;
+  font-weight: 600;
+}
+
+.nav-icon {
+  background: transparent;
+  border: none;
+  color: white;
+  padding: 0.5rem;
+  border-radius: 50%;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background 0.2s;
+  margin-right: 0.5rem;
+}
+.nav-icon:hover { background: rgba(255,255,255,0.1); }
+
+
+/* === MAIN CONTAINER === */
+.main-container {
+  max-width: 1920px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: var(--bg-container);
 }
 
-.page-content {
-  flex: 1;
-  padding: 2rem;
-  overflow-y: auto;
+/* === SIDEBAR LEFT === */
+.sidebar-left {
+  position: sticky;
+  top: 70px;
+  height: fit-content;
 }
 
-/* Transiciones de página */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+.sidebar-nav {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
 }
 
-.fade-enter-from,
-.fade-leave-to {
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  color: var(--text-main);
+  text-decoration: none;
+  transition: background 0.2s;
+  font-weight: 500;
+}
+
+.sidebar-link:hover,
+.sidebar-link.router-link-active {
+  background: var(--hover-bg);
+}
+
+.sidebar-icon {
+  font-size: 1.5rem;
+}
+
+/* === MAIN CONTENT === */
+.main-content {
+  min-height: 80vh;
+  min-width: 0;
+}
+
+/* === ANIMATIONS === */
+.dropdown-enter-active, .dropdown-leave-active {
+  transition: all 0.2s ease;
+}
+
+.dropdown-enter-from, .dropdown-leave-to {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(-10px);
 }
 
-/* Responsive (Tabletas y Móviles) */
+/* === ELEMENTOS MÓVILES MÚLTIPLES === */
+.mobile-menu-btn {
+  background: transparent;
+  border: none;
+  color: white;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-right: 0.5rem;
+}
+
+.mobile-menu-btn svg { width: 28px; height: 28px; }
+
+.mobile-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1010;
+}
+
+.mobile-sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  font-weight: bold;
+  font-size: 1.1rem;
+  border-bottom: 1px solid #e4e6eb;
+  color: #033d3c;
+  margin-bottom: 1rem;
+}
+
+.close-sidebar-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #65676b;
+}
+
+/* === RESPONSIVE MODERNO === */
 @media (max-width: 1024px) {
-  .sidebar {
+  .main-container {
+    grid-template-columns: 1fr;
+    padding: 1rem 0.5rem;
+  }
+
+  .navbar-search {
+    display: none;
+  }
+
+  .user-name {
+    display: none;
+  }
+
+  /* SIDEBARS MÓVILES (OFF-CANVAS) */
+  .sidebar-left {
+    position: fixed;
+    top: 0;
+    height: 100vh;
+    background: white;
+    z-index: 1020;
+    transition: transform 0.3s ease;
+    padding: 0 1rem;
+    overflow-y: auto;
+    width: 280px;
+    left: 0;
     transform: translateX(-100%);
   }
 
-  .sidebar-open {
+  /* ESTADOS ABIERTOS */
+  .sidebar-left.open {
     transform: translateX(0);
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
   }
 
-  .main-content {
-    margin-left: 0;
-  }
-
-  .mobile-toggle, .mobile-close {
-    display: block;
-  }
-
-  .topbar {
-    padding: 0 1.5rem;
-  }
-
-  .page-content {
-    padding: 1.5rem 1rem;
-  }
-
-  .mobile-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100vh;
-    background-color: rgba(0, 0, 0, 0.6);
-    z-index: 45;
-    backdrop-filter: blur(3px);
+  /* Resetear links completos en caso de grid antiguo */
+  .sidebar-link span:not(.sidebar-icon) {
+    display: inline;
   }
 }
 </style>

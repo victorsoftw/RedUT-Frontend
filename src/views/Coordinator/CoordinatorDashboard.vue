@@ -21,18 +21,13 @@
     </section>
 
     <div class="dashboard-content">
-      <!-- Sección Gráfica Simulada -->
+      <!-- Sección Gráfica -->
       <div class="glass-panel chart-panel">
         <div class="panel-header">
           <h3>Actividad Reciente</h3>
-          <button class="btn-icon"><i class="fas fa-ellipsis-v"></i></button>
         </div>
         <div class="chart-placeholder">
-          <!-- Placeholder de gráfico de barras estético -->
-          <div class="bar-container" v-for="i in 7" :key="i">
-            <div class="bar-fill" :style="{ height: Math.random() * 80 + 20 + '%' }"></div>
-            <span class="bar-label">Día {{ i }}</span>
-          </div>
+          <p class="empty-msg">No hay suficientes datos registrados para generar gráficas aún.</p>
         </div>
       </div>
 
@@ -42,20 +37,9 @@
           <h3>Eventos Top</h3>
           <router-link to="/coordinador/eventos" class="link-action">Ver todos</router-link>
         </div>
-        <ul class="popular-list">
-          <li class="popular-item" v-for="i in 3" :key="i">
-            <div class="popular-img-box">
-              <i class="fas fa-calendar-star"></i>
-            </div>
-            <div class="popular-details">
-              <h4>Conferencia Tecnológica {{ i }}</h4>
-              <p>Publicado hace {{ i }} días</p>
-            </div>
-            <div class="popular-stats">
-              <span class="stat-badge"><i class="fas fa-eye"></i> {{ 120 * i }}</span>
-            </div>
-          </li>
-        </ul>
+        <div class="empty-msg-box">
+          <p class="empty-msg">Aún no hay eventos populares.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -75,12 +59,19 @@ export default {
   },
   computed: {
     kpis() {
-      if (!this.stats) return []
+      if (!this.stats) {
+        return [
+          { label: 'Total Eventos', value: 0, icon: 'fas fa-calendar-alt', color: '#10B981', colorBg: 'rgba(16, 185, 129, 0.15)' },
+          { label: 'Total Noticias', value: 0, icon: 'fas fa-bullhorn', color: '#3B82F6', colorBg: 'rgba(59, 130, 246, 0.15)' },
+          { label: 'Vistas Totales', value: 0, icon: 'fas fa-eye', color: '#F59E0B', colorBg: 'rgba(245, 158, 11, 0.15)' },
+          { label: 'Interacciones', value: 0, icon: 'fas fa-heart', color: '#EF4444', colorBg: 'rgba(239, 68, 68, 0.15)' },
+        ]
+      }
       return [
-        { label: 'Total Eventos', value: this.stats.total_eventos, icon: 'fas fa-calendar-alt', color: '#10B981', colorBg: 'rgba(16, 185, 129, 0.15)' },
-        { label: 'Total Noticias', value: this.stats.total_noticias, icon: 'fas fa-bullhorn', color: '#3B82F6', colorBg: 'rgba(59, 130, 246, 0.15)' },
-        { label: 'Vistas Totales', value: this.stats.vistas_eventos + this.stats.vistas_noticias, icon: 'fas fa-eye', color: '#F59E0B', colorBg: 'rgba(245, 158, 11, 0.15)' },
-        { label: 'Interacciones', value: this.stats.interacciones_eventos + this.stats.interacciones_noticias, icon: 'fas fa-heart', color: '#EF4444', colorBg: 'rgba(239, 68, 68, 0.15)' },
+        { label: 'Total Eventos', value: this.stats.total_eventos || 0, icon: 'fas fa-calendar-alt', color: '#10B981', colorBg: 'rgba(16, 185, 129, 0.15)' },
+        { label: 'Total Noticias', value: this.stats.total_noticias || 0, icon: 'fas fa-bullhorn', color: '#3B82F6', colorBg: 'rgba(59, 130, 246, 0.15)' },
+        { label: 'Vistas Totales', value: (this.stats.vistas_eventos || 0) + (this.stats.vistas_noticias || 0), icon: 'fas fa-eye', color: '#F59E0B', colorBg: 'rgba(245, 158, 11, 0.15)' },
+        { label: 'Interacciones', value: (this.stats.interacciones_eventos || 0) + (this.stats.interacciones_noticias || 0), icon: 'fas fa-heart', color: '#EF4444', colorBg: 'rgba(239, 68, 68, 0.15)' },
       ]
     }
   },
@@ -125,13 +116,13 @@ export default {
 .page-title {
   font-size: 2rem;
   font-weight: 700;
-  color: #F9FAFB;
+  color: var(--text-main);
   margin: 0 0 0.25rem 0;
   letter-spacing: -0.5px;
 }
 
 .page-subtitle {
-  color: #9CA3AF;
+  color: #65676b;
   font-size: 0.95rem;
   margin: 0;
 }
@@ -143,11 +134,10 @@ export default {
 }
 
 .glass-panel {
-  background: rgba(31, 41, 55, 0.7);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   padding: 1.5rem;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -176,14 +166,14 @@ export default {
 .kpi-info h3 {
   font-size: 1.75rem;
   font-weight: 800;
-  color: #F9FAFB;
+  color: var(--text-main);
   margin: 0;
   line-height: 1;
 }
 
 .kpi-info p {
   font-size: 0.85rem;
-  color: #9CA3AF;
+  color: var(--text-secondary);
   margin: 0.25rem 0 0 0;
   font-weight: 500;
 }
@@ -204,7 +194,7 @@ export default {
 .panel-header h3 {
   font-size: 1.15rem;
   font-weight: 600;
-  color: #F9FAFB;
+  color: var(--text-main);
   margin: 0;
 }
 
@@ -240,7 +230,7 @@ export default {
   justify-content: space-between;
   height: 200px;
   padding-top: 1rem;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid #e4e6eb;
 }
 
 .bar-container {

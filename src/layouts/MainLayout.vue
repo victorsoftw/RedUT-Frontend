@@ -13,7 +13,7 @@
 
         <!-- Logo y nombre -->
         <div class="navbar-brand">
-          <img src="../assets/Logo_RedUT.png" alt="RedUT" class="navbar-logo" />
+          <img src="../assets/Logo_RedUT2.png" alt="RedUT" class="navbar-logo" />
           <span class="navbar-title">RedUT</span>
         </div>
 
@@ -31,6 +31,22 @@
           </RouterLink>
           
           <NotificationDropdown />
+          
+          <!-- Botón de Tema -->
+          <button class="nav-icon" @click="toggleTheme" :title="getThemeTitle()">
+            <!-- Icono Sol (para cuando está en Dark, al clickear cambia a Clean) -->
+            <svg v-if="currentTheme === 'dark'" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/>
+            </svg>
+            <!-- Icono Luna (para cuando está en RedUT, al clickear cambia a Dark) -->
+            <svg v-else-if="currentTheme === 'redut'" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-3.03 0-5.5-2.47-5.5-5.5 0-1.82.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/>
+            </svg>
+            <!-- Icono RedUT (para cuando está en Clean, al clickear cambia a RedUT) -->
+            <svg v-else viewBox="0 0 24 24" fill="currentColor">
+               <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/>
+            </svg>
+          </button>
           
           <!-- Menú de usuario -->
           <div class="user-menu" @click="toggleUserMenu">
@@ -156,6 +172,28 @@ const notificationsCount = ref(0)
 const isLeftSidebarOpen = ref(false)
 const isRightSidebarOpen = ref(false)
 const isMobileView = ref(false)
+const currentTheme = ref(localStorage.getItem('theme') || 'clean')
+
+const applyTheme = (theme) => {
+  document.documentElement.setAttribute('data-theme', theme)
+  localStorage.setItem('theme', theme)
+  currentTheme.value = theme
+}
+
+const toggleTheme = () => {
+  let newTheme = 'clean'
+  if (currentTheme.value === 'clean') newTheme = 'redut'
+  else if (currentTheme.value === 'redut') newTheme = 'dark'
+  else newTheme = 'clean'
+  
+  applyTheme(newTheme)
+}
+
+const getThemeTitle = () => {
+  if (currentTheme.value === 'clean') return 'Cambiar a Tema RedUT'
+  if (currentTheme.value === 'redut') return 'Cambiar a Tema Oscuro'
+  return 'Cambiar a Tema Claro'
+}
 
 const checkMobileView = () => {
   isMobileView.value = window.innerWidth <= 1024
@@ -181,6 +219,10 @@ onMounted(() => {
   if (userData) {
     user.value = JSON.parse(userData)
   }
+  
+  // Inicializar tema
+  applyTheme(currentTheme.value)
+  
   checkMobileView()
   window.addEventListener('resize', checkMobileView)
 })
@@ -263,13 +305,13 @@ onUnmounted(() => {
 <style scoped>
 .main-layout {
   min-height: 100vh;
-  background: #f0f2f5;
+  background-color: var(--bg-layout);
 }
 
 /* === NAVBAR === */
 .main-navbar {
-  background: #033d3c;
-  border-bottom: 1px solid #022a29;
+  background: var(--navbar-bg);
+  border-bottom: 1px solid rgba(0,0,0,0.1);
   position: sticky;
   top: 0;
   z-index: 1000;
@@ -311,16 +353,22 @@ onUnmounted(() => {
 .search-input {
   width: 100%;
   padding: 0.6rem 1rem;
-  border: 1px solid #e4e6eb;
+  border: 1px solid var(--border-color);
   border-radius: 20px;
-  background: #f0f2f5;
+  background: var(--bg-layout);
+  color: var(--text-main);
   font-size: 0.95rem;
 }
 
 .search-input:focus {
   outline: none;
-  background: white;
-  border-color: #03837b;
+  background: var(--bg-card);
+  border-color: var(--primary-color);
+}
+
+.search-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.8;
 }
 
 .navbar-icons {
@@ -452,7 +500,7 @@ onUnmounted(() => {
   grid-template-columns: 280px 1fr 320px;
   gap: 1rem;
   padding: 1rem;
-  background: rgb(0, 180, 156);
+  background-color: var(--bg-container);
 }
 
 /* === SIDEBAR LEFT === */
@@ -463,8 +511,9 @@ onUnmounted(() => {
 }
 
 .sidebar-nav {
-  background: white;
-  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
   padding: 0.5rem;
   margin-bottom: 1rem;
 }
@@ -475,7 +524,7 @@ onUnmounted(() => {
   gap: 0.75rem;
   padding: 0.75rem;
   border-radius: 8px;
-  color: #050505;
+  color: var(--text-main);
   text-decoration: none;
   transition: background 0.2s;
   font-weight: 500;
@@ -483,7 +532,7 @@ onUnmounted(() => {
 
 .sidebar-link:hover,
 .sidebar-link.router-link-active {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .sidebar-icon {
@@ -491,8 +540,9 @@ onUnmounted(() => {
 }
 
 .sidebar-user-card {
-  background: white;
-  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
   padding: 1.5rem;
   text-align: center;
 }
@@ -507,18 +557,18 @@ onUnmounted(() => {
 
 .sidebar-user-card h4 {
   margin: 0.5rem 0;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .user-card-email {
   font-size: 0.85rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0.25rem 0;
 }
 
 .user-card-career {
   font-size: 0.8rem;
-  color: #03837b;
+  color: var(--primary-color);
   font-weight: 600;
 }
 
@@ -536,8 +586,9 @@ onUnmounted(() => {
 }
 
 .widget {
-  background: white;
-  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
   padding: 1rem;
   margin-bottom: 1rem;
 }
@@ -545,11 +596,11 @@ onUnmounted(() => {
 .widget h3 {
   font-size: 1.1rem;
   margin-bottom: 0.75rem;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .widget p {
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 

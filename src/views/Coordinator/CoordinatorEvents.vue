@@ -34,7 +34,11 @@
     </div>
 
     <!-- Lista de Eventos -->
-    <div class="events-grid" v-if="!loading">
+    <div v-if="loading" class="loading-state">
+      <i class="fas fa-spinner fa-spin"></i> Cargando eventos...
+    </div>
+    
+    <div class="events-grid" v-else-if="filteredEventos.length > 0">
       <div class="event-card glass-panel" v-for="evento in filteredEventos" :key="evento.id">
         <div class="event-image-placeholder">
           <i class="fas fa-image"></i>
@@ -57,8 +61,10 @@
       </div>
     </div>
     
-    <div v-else class="loading-state">
-      <i class="fas fa-spinner fa-spin"></i> Cargando eventos...
+    <div v-else class="empty-state glass-panel" style="text-align: center; padding: 3rem;">
+      <i class="fas fa-calendar-times" style="font-size: 3rem; color: #4B5563; margin-bottom: 1rem;"></i>
+      <h3>No hay eventos</h3>
+      <p style="color: #9CA3AF;">Aún no se han registrado eventos que coincidan con la búsqueda.</p>
     </div>
 
     <!-- Modal Crear Evento -->
@@ -263,11 +269,11 @@ export default {
 .page-title {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #F9FAFB;
+  color: var(--text-main);
   margin: 0;
 }
 
-.page-subtitle { color: #9CA3AF; margin: 0.25rem 0 0 0; font-size: 0.9rem; }
+.page-subtitle { color: var(--text-secondary); margin: 0.25rem 0 0 0; font-size: 0.9rem; }
 
 .btn-primary {
   background-color: #F59E0B;
@@ -297,10 +303,10 @@ export default {
 }
 
 .glass-panel {
-  background: rgba(31, 41, 55, 0.7);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .filters-bar {
@@ -315,13 +321,13 @@ export default {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  color: #9CA3AF;
+  color: var(--text-secondary);
 }
 
 .coord-select, .coord-input {
-  background: rgba(17, 24, 39, 0.6);
-  border: 1px solid #374151;
-  color: #F9FAFB;
+  background: var(--bg-layout);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
   padding: 0.5rem 1rem;
   border-radius: 6px;
   font-family: inherit;
@@ -354,12 +360,12 @@ export default {
 
 .event-image-placeholder {
   height: 140px;
-  background: linear-gradient(135deg, #1F2937, #111827);
+  background: #f0f2f5;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 2.5rem;
-  color: #374151;
+  color: #bcc0c4;
 }
 
 .event-content { padding: 1.25rem; display: flex; flex-direction: column; flex: 1; }
@@ -389,14 +395,14 @@ export default {
 
 .event-title {
   font-size: 1.1rem;
-  color: #F9FAFB;
+  color: var(--text-main);
   margin: 0 0 0.5rem 0;
   line-height: 1.3;
 }
 
 .event-desc {
   font-size: 0.85rem;
-  color: #9CA3AF;
+  color: var(--text-secondary);
   margin: 0 0 1rem 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -409,7 +415,7 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-top: 1px solid rgba(255,255,255,0.05);
+  border-top: 1px solid var(--border-color);
   padding-top: 1rem;
 }
 
@@ -417,7 +423,7 @@ export default {
 
 .actions { display: flex; gap: 0.5rem; }
 .btn-icon {
-  background: rgba(255,255,255,0.05);
+  background: #f0f2f5;
   border: none;
   width: 32px;
   height: 32px;
@@ -447,16 +453,16 @@ export default {
 }
 
 .modal-header {
-  padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05);
+  padding: 1.5rem; border-bottom: 1px solid #e4e6eb;
   display: flex; justify-content: space-between; align-items: center;
 }
 
-.modal-header h2 { margin: 0; color: #F9FAFB; font-size: 1.25rem; }
-.btn-close { background: none; border: none; color: #9CA3AF; font-size: 1.25rem; cursor: pointer; }
+.modal-header h2 { margin: 0; color: #050505; font-size: 1.25rem; }
+.btn-close { background: none; border: none; color: #65676b; font-size: 1.25rem; cursor: pointer; }
 
 .modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
 .form-row { display: flex; gap: 1rem; justify-content: space-between; }
-.form-group label { display: block; margin-bottom: 0.4rem; color: #D1D5DB; font-size: 0.85rem; font-weight: 500; }
+.form-group label { display: block; margin-bottom: 0.4rem; color: #050505; font-size: 0.85rem; font-weight: 500; }
 
 .file-upload-zone { display: flex; gap: 1rem; margin-top: 0.5rem; }
 .file-btn {
@@ -469,12 +475,12 @@ export default {
 .pdf-btn { background: rgba(239, 68, 68, 0.1); color: #F87171; border-color: rgba(239, 68, 68, 0.4); }
 .pdf-btn:hover { background: rgba(239, 68, 68, 0.2); }
 
-.files-preview { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem; background: rgba(0,0,0,0.2); border-radius: 6px; }
-.file-tag { background: #374151; color: #F9FAFB; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.75rem; display: flex; align-items: center; gap: 0.4rem; }
-.pdf-tag { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; }
+.files-preview { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem; background: #f0f2f5; border-radius: 6px; }
+.file-tag { background: #e4e6eb; color: #050505; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.75rem; display: flex; align-items: center; gap: 0.4rem; }
+.pdf-tag { background: rgba(239, 68, 68, 0.1); color: #EF4444; }
 
 .modal-footer {
-  padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05);
+  padding: 1.5rem; border-top: 1px solid #e4e6eb;
   display: flex; justify-content: flex-end; gap: 1rem;
 }
 </style>

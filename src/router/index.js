@@ -5,7 +5,7 @@ import api from '@/services/api'
 // Layouts
 import AuthLayout from '../layouts/AuthLayout.vue'
 import MainLayout from '../layouts/MainLayout.vue'
-import AdminLayout from '@/components/admin/AdminLayout.vue'
+import AdminLayout from '../layouts/AdminLayout.vue'
 
 // Auth Views
 import HomeView from '../views/HomeView.vue'
@@ -308,34 +308,63 @@ const routes = [
       {
         path: 'dashboard',
         name: 'AdminDashboard',
-        component: () => import('@/views/admin/DashboardView.vue'),
-        meta: { 
-          requiresAuth: true,
-          roles: [1, 2],
-          blockStudent: true
-        }
+        component: () => import('@/views/admin/AdminDashboard.vue'),
+        meta: { requiresAuth: true, roles: [1, 2], blockStudent: true }
       },
       {
         path: 'users',
         name: 'AdminUsers',
-        component: () => import('@/views/admin/UsersView.vue'),
-        meta: { 
-          requiresAuth: true,
-          roles: [1, 2],
-          blockStudent: true
-        }
+        component: () => import('@/views/admin/AdminUsers.vue'),
+        meta: { requiresAuth: true, roles: [1, 2], blockStudent: true }
       },
       {
-        path: 'users/:id/edit',
-        name: 'AdminUserEdit',
-        component: () => import('@/views/admin/UserEditView.vue'),
-        props: true,
-        meta: { 
-          requiresAuth: true,
-          roles: [1, 2],
-          blockStudent: true
-        }
+        path: 'posts',
+        name: 'AdminPosts',
+        component: () => import('@/views/admin/AdminPosts.vue'),
+        meta: { requiresAuth: true, roles: [1, 2], blockStudent: true }
       },
+      {
+        path: 'comments',
+        name: 'AdminComments',
+        component: () => import('@/views/admin/AdminComments.vue'),
+        meta: { requiresAuth: true, roles: [1, 2], blockStudent: true }
+      },
+      {
+        path: 'global-chat',
+        name: 'AdminGlobalChat',
+        component: () => import('@/views/admin/AdminGlobalChat.vue'),
+        meta: { requiresAuth: true, roles: [1, 2], blockStudent: true }
+      },
+      {
+        path: 'marketplace',
+        name: 'AdminMarketplace',
+        component: () => import('@/views/admin/AdminMarketplace.vue'),
+        meta: { requiresAuth: true, roles: [1, 2], blockStudent: true }
+      },
+      {
+        path: 'reports',
+        name: 'AdminReports',
+        component: () => import('@/views/admin/AdminReports.vue'),
+        meta: { requiresAuth: true, roles: [1, 2], blockStudent: true }
+      },
+      {
+        path: 'sanctions',
+        name: 'AdminSanctions',
+        component: () => import('@/views/admin/AdminSanctions.vue'),
+        meta: { requiresAuth: true, roles: [1, 2], blockStudent: true }
+      },
+      {
+        path: 'logs',
+        name: 'AdminLogs',
+        component: () => import('@/views/admin/AdminLogs.vue'),
+        meta: { requiresAuth: true, roles: [1, 2], blockStudent: true }
+      },
+      {
+        path: 'profile',
+        name: 'AdminProfile',
+        component: () => import('@/views/admin/AdminProfile.vue'),
+        meta: { requiresAuth: true, roles: [1, 2], blockStudent: true }
+      }
     ]
   },
 

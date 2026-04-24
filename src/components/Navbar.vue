@@ -4,7 +4,7 @@
     <nav class="nav-container">
       <!-- Logo y nombre -->
       <div class="nav-brand">
-        <img src="../assets/Logo_RedUT.png" alt="RedUT" class="nav-logo" />
+        <img src="../assets/Logo_RedUT2.png" alt="RedUT" class="nav-logo" />
         <span class="nav-title">RedUT</span>
       </div>
 

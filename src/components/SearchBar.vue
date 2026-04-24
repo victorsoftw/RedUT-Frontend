@@ -164,27 +164,29 @@ onUnmounted(() => {
   left: 1rem;
   width: 20px;
   height: 20px;
-  color: #65676b;
+  color: var(--text-secondary);
   pointer-events: none;
 }
 
 .search-input {
   width: 100%;
   padding: 0.75rem 3rem 0.75rem 3rem;
-  border: none;
+  border: 1px solid var(--border-color);
   border-radius: 50px;
-  background: #f0f2f5;
+  background: var(--bg-layout);
+  color: var(--text-main);
   font-size: 0.95rem;
   transition: all 0.2s;
 }
 
 .search-input:focus {
   outline: none;
-  background: #e4e6eb;
+  background: var(--bg-card);
+  border-color: var(--primary-color);
 }
 
 .search-input::placeholder {
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .clear-btn {
@@ -198,7 +200,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #65676b;
+  color: var(--text-secondary);
   border-radius: 50%;
   transition: background 0.2s;
   padding: 0;
@@ -218,9 +220,10 @@ onUnmounted(() => {
   top: calc(100% + 0.5rem);
   left: 0;
   right: 0;
-  background: white;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   max-height: 400px;
   overflow-y: auto;
   z-index: 1000;
@@ -232,14 +235,14 @@ onUnmounted(() => {
   justify-content: center;
   gap: 0.75rem;
   padding: 1.5rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .spinner-small {
   width: 20px;
   height: 20px;
-  border: 2px solid #f0f2f5;
-  border-top-color: #03837b;
+  border: 2px solid var(--border-color);
+  border-top-color: var(--primary-color);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -264,7 +267,7 @@ onUnmounted(() => {
 }
 
 .result-item:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .result-avatar {
@@ -272,7 +275,7 @@ onUnmounted(() => {
   height: 48px;
   border-radius: 50%;
   object-fit: cover;
-  background: #f0f2f5;
+  background: var(--bg-layout);
   flex-shrink: 0;
 }
 
@@ -283,7 +286,7 @@ onUnmounted(() => {
 
 .result-name {
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 0.25rem 0;
   font-size: 0.95rem;
   white-space: nowrap;
@@ -292,7 +295,7 @@ onUnmounted(() => {
 }
 
 .result-username {
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.85rem;
   margin: 0 0 0.25rem 0;
   white-space: nowrap;
@@ -301,7 +304,7 @@ onUnmounted(() => {
 }
 
 .result-career {
-  color: #03837b;
+  color: var(--primary-color);
   font-size: 0.8rem;
   margin: 0;
   white-space: nowrap;
@@ -315,7 +318,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 0.75rem;
   padding: 2rem 1rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .no-results svg {

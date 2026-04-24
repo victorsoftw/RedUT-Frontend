@@ -4,7 +4,7 @@
     <!-- Navbar -->
     <header class="bg-green-950/90 backdrop-blur-md shadow-md">
       <nav class="max-w-7xl mx-auto flex justify-between items-center py-4 px-6">
-      <img src="../assets/Logo_RedUT.png" :style="{width: '100px', height: '100px'}" alt="Imagen">
+      <img src="../assets/Logo_RedUT2.png" :style="{width: '100px', height: '100px'}" alt="Imagen">
         <div class="text-2xl font-bold tracking-wide text-green-300">
           RedUT
         </div>

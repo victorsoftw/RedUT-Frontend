@@ -300,10 +300,12 @@ const handleReplyDeleted = () => {
 
 <style scoped>
 .post-card {
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .post-header {
@@ -329,7 +331,7 @@ const handleReplyDeleted = () => {
   margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   text-decoration: none;
 }
 
@@ -339,7 +341,7 @@ const handleReplyDeleted = () => {
 
 .post-meta {
   font-size: 0.8rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0.2rem 0 0 0;
 }
 
@@ -419,11 +421,11 @@ const handleReplyDeleted = () => {
 }
 
 .post-text {
-  color: #050505;
-  line-height: 1.5;
-  margin: 0 0 1rem 0;
+  font-size: 1rem;
+  color: var(--text-main);
+  margin-bottom: 0.75rem;
   white-space: pre-wrap;
-  word-wrap: break-word;
+  word-break: break-word;
 }
 
 .post-images {
@@ -464,11 +466,11 @@ const handleReplyDeleted = () => {
 
 .post-stats {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.5rem 1rem;
-  border-top: 1px solid #e4e6eb;
-  border-bottom: 1px solid #e4e6eb;
+  justify-content: space-between;
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
 }
 
 .stat-item {
@@ -508,24 +510,24 @@ const handleReplyDeleted = () => {
 }
 
 .action-button {
-  width: 100%;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.5rem;
   background: transparent;
   border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  color: #65676b;
+  padding: 0.6rem;
+  border-radius: 8px;
+  color: var(--text-secondary);
   font-weight: 600;
   font-size: 0.9rem;
+  cursor: pointer;
   transition: background 0.2s;
 }
 
 .action-button:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .action-button.reacted {
