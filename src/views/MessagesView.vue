@@ -247,11 +247,14 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
 import NewChatModal from '@/components/Messages/NewChatModal.vue'
 import EmojiPicker from '@/components/Common/EmojiPicker.vue'
 import ReportModal from '@/components/Common/ReportModal.vue'
 import { getConversations, getOrCreateConversation, getMessages, sendMessage as sendMessageApi, acceptRequest, rejectRequest } from '@/services/messages'
+
+const route = useRoute()
 
 const conversations = ref([])
 const activeConversation = ref(null)
@@ -269,6 +272,9 @@ const searchQuery = ref('')
 const activeTab = ref('active')
 const messagesArea = ref(null)
 const inputRef = ref(null)
+
+let convInterval = null
+let msgInterval = null
 
 const requestsCount = computed(() => {
   return conversations.value.filter(c => c.is_request).length
@@ -297,8 +303,25 @@ const filteredConversations = computed(() => {
   return filtered
 })
 
-onMounted(() => {
-  loadConversations()
+onMounted(async () => {
+  await loadConversations()
+
+  // Si la URL tiene un userId (viene de perfil, amigos, o marketplace)
+  const userIdParam = route.params.userId ? Number(route.params.userId) : null
+  if (userIdParam) {
+    await openConversationWithUser(userIdParam)
+  }
+
+  // Polling: actualizar lista de conversaciones cada 15s
+  convInterval = setInterval(loadConversationsSilent, 15000)
+
+  // Polling: actualizar mensajes del chat activo cada 5s
+  msgInterval = setInterval(pollMessages, 5000)
+})
+
+onUnmounted(() => {
+  if (convInterval) clearInterval(convInterval)
+  if (msgInterval) clearInterval(msgInterval)
 })
 
 const loadConversations = async () => {
@@ -309,6 +332,73 @@ const loadConversations = async () => {
     console.error('Error al cargar conversaciones:', error)
   } finally {
     loadingConversations.value = false
+  }
+}
+
+// Versión silenciosa para polling (sin spinner)
+const loadConversationsSilent = async () => {
+  try {
+    conversations.value = await getConversations()
+  } catch (error) {
+    // Silencioso
+  }
+}
+
+// Polling silencioso de mensajes nuevos
+const pollMessages = async () => {
+  if (!activeConversation.value) return
+  try {
+    const newMsgs = await getMessages(activeConversation.value.id)
+    if (newMsgs.length !== messages.value.length) {
+      const wasAtBottom = isAtBottom()
+      messages.value = newMsgs
+      if (wasAtBottom) {
+        await nextTick()
+        scrollToBottom()
+      }
+    } else if (newMsgs.length > 0) {
+      const lastNew = newMsgs[newMsgs.length - 1]
+      const lastCurrent = messages.value[messages.value.length - 1]
+      if (lastNew?.id !== lastCurrent?.id) {
+        const wasAtBottom = isAtBottom()
+        messages.value = newMsgs
+        if (wasAtBottom) {
+          await nextTick()
+          scrollToBottom()
+        }
+      }
+    }
+  } catch (error) {
+    // Silencioso
+  }
+}
+
+const isAtBottom = () => {
+  if (!messagesArea.value) return true
+  const { scrollTop, scrollHeight, clientHeight } = messagesArea.value
+  return scrollHeight - scrollTop - clientHeight < 100
+}
+
+// Abrir o crear conversación con un usuario por su ID
+const openConversationWithUser = async (userId) => {
+  try {
+    const conversation = await getOrCreateConversation(userId)
+    if (!conversation) return
+
+    const existing = conversations.value.find(c => c.id === conversation.id)
+    if (existing) {
+      activeConversation.value = existing
+    } else {
+      if (!conversation.other_user) {
+        conversation.other_user = { id: userId, nombre: 'Usuario', username: '', foto: null, is_online: false }
+      }
+      const newConv = { ...conversation, last_message: null, unread_count: 0, updated_at: 'Ahora' }
+      conversations.value.unshift(newConv)
+      activeConversation.value = newConv
+    }
+    await loadMessages()
+  } catch (error) {
+    console.error('Error al abrir conversación con usuario:', error)
   }
 }
 
@@ -350,21 +440,26 @@ const sendMessage = async () => {
   if ((!newMessage.value.trim() && !mediaFile.value) || sending.value || !activeConversation.value) return
 
   sending.value = true
-  try {
-    const message = await sendMessageApi(activeConversation.value.id, newMessage.value.trim(), mediaFile.value)
-    messages.value.push(message)
-    newMessage.value = ''
-    mediaFile.value = null
-    
-    if (inputRef.value) {
-      inputRef.value.style.height = 'auto'
-    }
+  const messageText = newMessage.value.trim()
+  const messageFile = mediaFile.value
 
+  // Limpiar input inmediatamente para mejor UX
+  newMessage.value = ''
+  mediaFile.value = null
+  if (inputRef.value) {
+    inputRef.value.style.height = 'auto'
+  }
+
+  try {
+    const message = await sendMessageApi(activeConversation.value.id, messageText, messageFile)
+    messages.value.push(message)
     await nextTick()
     scrollToBottom()
-    loadConversations()
+    loadConversationsSilent()
 
   } catch (error) {
+    // Restaurar mensaje si falla el envío
+    newMessage.value = messageText
     if (error.response?.status === 403) {
       alert(error.response.data.message || 'No puedes enviar más de 2 mensajes a usuarios que no sigues mutuamente.')
     } else {
@@ -379,11 +474,11 @@ const sendMessage = async () => {
 const handleAcceptRequest = async () => {
   acceptingRequest.value = true
   try {
-    const requestId = activeConversation.value.id; // Asumiendo que el ID de Request y Conversación se abstraen, o modificar si no.
+    const requestId = activeConversation.value.id
     await acceptRequest(requestId)
     activeConversation.value.is_request = false
     alert('Solicitud aceptada.')
-    loadConversations()
+    loadConversationsSilent()
   } catch (error) {
     console.error('Error al aceptar solicitud:', error)
   } finally {
@@ -398,7 +493,7 @@ const handleRejectRequest = async () => {
     await rejectRequest(activeConversation.value.id)
     activeConversation.value = null
     alert('Solicitud rechazada.')
-    loadConversations()
+    loadConversationsSilent()
   } catch (error) {
     console.error('Error al rechazar solicitud:', error)
   } finally {
@@ -428,34 +523,7 @@ const handleChatOptions = () => {
 
 const handleUserSelected = async (user) => {
   showNewChatModal.value = false
-  
-  try {
-    const conversation = await getOrCreateConversation(user.id)
-    
-    if (!conversation.other_user) {
-      conversation.other_user = user
-    }
-    
-    const existing = conversations.value.find(c => c.id === conversation.id)
-    
-    if (existing) {
-      activeConversation.value = existing
-    } else {
-      const newConv = {
-        ...conversation,
-        last_message: null,
-        unread_count: 0,
-        updated_at: 'Ahora',
-      }
-      conversations.value.unshift(newConv)
-      activeConversation.value = newConv
-    }
-    
-    await loadMessages()
-    
-  } catch (error) {
-    console.error('Error al crear conversación:', error)
-  }
+  await openConversationWithUser(user.id)
 }
 
 const autoResize = (event) => {

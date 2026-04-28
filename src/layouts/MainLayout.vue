@@ -92,11 +92,15 @@
     <div class="main-container">
       
       <!-- Sidebar izquierdo -->
-      <aside class="sidebar-left" :class="{ 'open': isLeftSidebarOpen }">
+      <aside class="sidebar-left" :class="{ 'open': isLeftSidebarOpen, 'collapsed': isLeftSidebarCollapsed }">
         <div class="mobile-sidebar-header" v-if="isMobileView">
           <span>Menú RedUT</span>
           <button @click="toggleLeftSidebar" class="close-sidebar-btn">✕</button>
         </div>
+        <button @click="isLeftSidebarCollapsed = !isLeftSidebarCollapsed" class="collapse-btn" v-if="!isMobileView" title="Expandir/Contraer menú">
+          <svg v-if="!isLeftSidebarCollapsed" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg>
+          <svg v-else viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+        </button>
         <nav class="sidebar-nav">
           <RouterLink to="/dashboard" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon">🏠</span>
@@ -173,6 +177,7 @@ const isLeftSidebarOpen = ref(false)
 const isRightSidebarOpen = ref(false)
 const isMobileView = ref(false)
 const currentTheme = ref(localStorage.getItem('theme') || 'clean')
+const isLeftSidebarCollapsed = ref(false)
 
 const applyTheme = (theme) => {
   document.documentElement.setAttribute('data-theme', theme)
@@ -497,7 +502,7 @@ onUnmounted(() => {
   max-width: 1920px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 280px 1fr 320px;
+  grid-template-columns: auto 1fr 280px; /* Reducido el sidebar derecho un poco */
   gap: 1rem;
   padding: 1rem;
   background-color: var(--bg-container);
@@ -516,6 +521,40 @@ onUnmounted(() => {
   border-radius: 12px;
   padding: 0.5rem;
   margin-bottom: 1rem;
+  transition: width 0.3s ease;
+}
+
+.collapse-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+  margin-left: auto;
+  transition: all 0.2s;
+}
+
+.collapse-btn:hover {
+  background: var(--hover-bg);
+}
+
+.collapse-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sidebar-left.collapsed .sidebar-nav span:not(.sidebar-icon) {
+  display: none;
+}
+
+.sidebar-left.collapsed .collapse-btn {
+  margin: 0 auto 0.5rem auto;
 }
 
 .sidebar-link {

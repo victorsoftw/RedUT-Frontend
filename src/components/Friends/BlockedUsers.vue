@@ -115,10 +115,10 @@ onMounted(() => {
 
 <style scoped>
 .blocked-container {
-  background: white;
+  background: var(--bg-card);
   border-radius: 8px;
   padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px var(--shadow-color);
 }
 
 .blocked-header {
@@ -131,14 +131,14 @@ onMounted(() => {
   gap: 0.5rem;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #050505;
+  color: var(--text-main);
   margin: 0;
 }
 
 .blocked-title svg {
   width: 22px;
   height: 22px;
-  color: #c41e3a;
+  color: var(--danger-color);
 }
 
 .loading-state {
@@ -153,8 +153,8 @@ onMounted(() => {
 .spinner {
   width: 30px;
   height: 30px;
-  border: 3px solid #f0f2f5;
-  border-top-color: #03837b;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--primary-color);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -164,7 +164,7 @@ onMounted(() => {
 }
 
 .loading-state p {
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
@@ -180,12 +180,12 @@ onMounted(() => {
 
 .empty-state h4 {
   font-size: 1.1rem;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 0.5rem 0;
 }
 
 .empty-state p {
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -200,13 +200,13 @@ onMounted(() => {
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  border: 1px solid #e4e6eb;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   transition: all 0.2s;
 }
 
 .blocked-card:hover {
-  background: #f8f9fa;
+  background: var(--hover-bg);
 }
 
 .blocked-avatar {
@@ -214,7 +214,7 @@ onMounted(() => {
   height: 50px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #e4e6eb;
+  border: 2px solid var(--border-color);
   flex-shrink: 0;
   opacity: 0.6;
 }
@@ -227,7 +227,7 @@ onMounted(() => {
 .blocked-name {
   font-size: 0.95rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 0.25rem 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -236,20 +236,20 @@ onMounted(() => {
 
 .blocked-username {
   font-size: 0.8rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0 0 0.25rem 0;
 }
 
 .blocked-career {
   font-size: 0.75rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0;
 }
 
 .btn-unblock {
   padding: 0.5rem 1rem;
-  background: #f0f2f5;
-  color: #050505;
+  background: var(--bg-layout);
+  color: var(--text-main);
   border: none;
   border-radius: 6px;
   font-size: 0.85rem;
@@ -260,7 +260,7 @@ onMounted(() => {
 }
 
 .btn-unblock:hover:not(:disabled) {
-  background: #03837b;
+  background: var(--primary-color);
   color: white;
 }
 

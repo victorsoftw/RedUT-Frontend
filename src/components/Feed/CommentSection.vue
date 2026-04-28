@@ -194,13 +194,13 @@ const handleReplyDeleted = () => {
 <style scoped>
 .comment-section {
   padding: 1rem;
-  background: #f0f2f5;
-  border-top: 1px solid #e4e6eb;
+  background: var(--bg-layout);
+  border-top: 1px solid var(--border-color);
 }
 
 .comment-input-container {
   margin-bottom: 1rem;
-  background: white;
+  background: var(--bg-card);
   padding: 0.75rem;
   border-radius: 8px;
 }
@@ -214,9 +214,10 @@ const handleReplyDeleted = () => {
 .comment-input {
   width: 100%;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #e4e6eb;
+  border: 1px solid var(--border-color);
   border-radius: 18px;
-  background: #f0f2f5;
+  background: var(--bg-layout);
+  color: var(--text-main);
   font-size: 0.9rem;
   font-family: inherit;
   resize: none;
@@ -227,8 +228,8 @@ const handleReplyDeleted = () => {
 
 .comment-input:focus {
   outline: none;
-  background: white;
-  border-color: #03837b;
+  background: var(--bg-card);
+  border-color: var(--primary-color);
 }
 
 .input-actions {
@@ -248,14 +249,14 @@ const handleReplyDeleted = () => {
 }
 
 .emoji-btn:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .send-btn {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #03837b;
+  background: var(--primary-color);
   color: white;
   border: none;
   display: flex;
@@ -266,13 +267,13 @@ const handleReplyDeleted = () => {
 }
 
 .send-btn:hover:not(:disabled) {
-  background: #033d3c;
+  background: var(--hover-bg);
   transform: scale(1.05);
 }
 
 .send-btn:disabled {
-  background: #e4e6eb;
-  color: #bcc0c4;
+  background: var(--border-color);
+  color: var(--text-secondary);
   cursor: not-allowed;
 }
 
@@ -287,12 +288,12 @@ const handleReplyDeleted = () => {
   justify-content: center;
   gap: 0.5rem;
   padding: 2rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .spinner-small {
-  border: 3px solid #f0f2f5;
-  border-top: 3px solid #03837b;
+  border: 3px solid var(--border-color);
+  border-top: 3px solid var(--primary-color);
   border-radius: 50%;
   width: 20px;
   height: 20px;
@@ -312,7 +313,7 @@ const handleReplyDeleted = () => {
 .empty-state {
   text-align: center;
   padding: 2rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .empty-state p {

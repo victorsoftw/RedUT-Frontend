@@ -49,7 +49,7 @@
         <img 
           v-for="(image, index) in post.images" 
           :key="index"
-          :src="image.url" 
+          :src="image.url || image" 
           :alt="`Imagen ${index + 1}`"
           class="post-image"
         />

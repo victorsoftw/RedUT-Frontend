@@ -169,13 +169,13 @@ const handleClose = () => {
 }
 
 .modal-container {
-  background: white;
+  background: var(--bg-card);
   border-radius: 12px;
   width: 100%;
   max-width: 600px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 12px 48px var(--shadow-color);
 }
 
 .modal-header {
@@ -183,21 +183,21 @@ const handleClose = () => {
   align-items: center;
   justify-content: space-between;
   padding: 1rem 1.5rem;
-  border-bottom: 1px solid #e4e6eb;
+  border-bottom: 1px solid var(--border-color);
   position: sticky;
   top: 0;
-  background: white;
+  background: var(--bg-card);
   z-index: 1;
 }
 
 .modal-header h3 {
   margin: 0;
   font-size: 1.25rem;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .close-btn {
-  background: #e4e6eb;
+  background: var(--bg-layout);
   border: none;
   width: 36px;
   height: 36px;
@@ -210,13 +210,13 @@ const handleClose = () => {
 }
 
 .close-btn:hover {
-  background: #d8dadf;
+  background: var(--hover-bg);
 }
 
 .close-btn svg {
   width: 20px;
   height: 20px;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .modal-body {
@@ -235,7 +235,7 @@ const handleClose = () => {
 .section-title {
   font-size: 1rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 1rem 0;
 }
 
@@ -258,20 +258,20 @@ const handleClose = () => {
 }
 
 .hobby-item.selected {
-  background: #e7f3f1;
-  color: #03837b;
-  border: 1px solid #03837b;
+  background: var(--hover-bg);
+  color: var(--primary-color);
+  border: 1px solid var(--primary-color);
 }
 
 .hobby-item.available {
-  background: #f0f2f5;
-  color: #050505;
-  border: 1px solid #e4e6eb;
+  background: var(--bg-layout);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
 }
 
 .hobby-item.available:hover:not(:disabled) {
-  background: #e4e6eb;
-  border-color: #03837b;
+  background: var(--border-color);
+  border-color: var(--primary-color);
   transform: translateY(-2px);
 }
 
@@ -288,13 +288,13 @@ const handleClose = () => {
 .add-icon {
   font-size: 1.2rem;
   font-weight: 700;
-  color: #03837b;
+  color: var(--primary-color);
 }
 
 .remove-btn {
   background: transparent;
   border: none;
-  color: #03837b;
+  color: var(--primary-color);
   font-size: 1.2rem;
   font-weight: 700;
   cursor: pointer;
@@ -324,12 +324,12 @@ const handleClose = () => {
   justify-content: center;
   gap: 0.75rem;
   padding: 2rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .spinner-small {
-  border: 3px solid #f0f2f5;
-  border-top: 3px solid #03837b;
+  border: 3px solid var(--border-color);
+  border-top: 3px solid var(--primary-color);
   border-radius: 50%;
   width: 24px;
   height: 24px;
@@ -342,39 +342,39 @@ const handleClose = () => {
 }
 
 .empty-text {
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.9rem;
   text-align: center;
   padding: 1.5rem;
-  background: #f0f2f5;
+  background: var(--bg-layout);
   border-radius: 8px;
   margin: 0;
 }
 
 .error-msg {
-  color: #c41e3a;
+  color: var(--danger-color);
   font-size: 0.9rem;
   text-align: center;
   margin-top: 1rem;
   padding: 0.75rem;
-  background: #fee;
+  background: var(--hover-bg);
   border-radius: 6px;
-  border: 1px solid #c41e3a;
+  border: 1px solid var(--danger-color);
 }
 
 .modal-footer {
   display: flex;
   justify-content: flex-end;
   padding: 1rem 1.5rem;
-  border-top: 1px solid #e4e6eb;
+  border-top: 1px solid var(--border-color);
   position: sticky;
   bottom: 0;
-  background: white;
+  background: var(--bg-card);
 }
 
 .btn-primary {
   padding: 0.75rem 2rem;
-  background: #03837b;
+  background: var(--primary-color);
   color: white;
   border: none;
   border-radius: 8px;
@@ -385,7 +385,7 @@ const handleClose = () => {
 }
 
 .btn-primary:hover {
-  background: #033d3c;
+  background: var(--hover-bg);
 }
 
 /* Scrollbar */
@@ -394,7 +394,7 @@ const handleClose = () => {
 }
 
 .modal-container::-webkit-scrollbar-track {
-  background: #f0f2f5;
+  background: var(--bg-layout);
 }
 
 .modal-container::-webkit-scrollbar-thumb {

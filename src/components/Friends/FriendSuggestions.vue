@@ -95,9 +95,20 @@ const loadSuggestions = async () => {
   loading.value = true
   try {
     const response = await getFriendSuggestions()
-    suggestions.value = response || []
+    
+    let usersList = []
+    if (response && response.suggestions) {
+      usersList = response.suggestions
+    } else if (response && response.users) {
+      usersList = response.users
+    } else if (Array.isArray(response)) {
+      usersList = response
+    }
+    
+    suggestions.value = usersList
   } catch (error) {
     console.error('Error al cargar sugerencias:', error)
+    suggestions.value = []
   } finally {
     loading.value = false
   }
@@ -110,10 +121,10 @@ onMounted(() => {
 
 <style scoped>
 .suggestions-container {
-  background: white;
+  background: var(--bg-card);
   border-radius: 8px;
   padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px var(--shadow-color);
 }
 
 .suggestions-header {
@@ -126,14 +137,14 @@ onMounted(() => {
   gap: 0.5rem;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #050505;
+  color: var(--text-main);
   margin: 0;
 }
 
 .suggestions-title svg {
   width: 22px;
   height: 22px;
-  color: #03837b;
+  color: var(--primary-color);
 }
 
 .loading-state {
@@ -145,8 +156,8 @@ onMounted(() => {
 .spinner {
   width: 30px;
   height: 30px;
-  border: 3px solid #f0f2f5;
-  border-top-color: #03837b;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--primary-color);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -158,7 +169,7 @@ onMounted(() => {
 .empty-state {
   text-align: center;
   padding: 2rem;
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
@@ -173,14 +184,14 @@ onMounted(() => {
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  border: 1px solid #e4e6eb;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   transition: all 0.2s;
 }
 
 .suggestion-card:hover {
-  background: #f8f9fa;
-  border-color: #03837b;
+  background: var(--hover-bg);
+  border-color: var(--primary-color);
 }
 
 .suggestion-avatar {
@@ -188,7 +199,7 @@ onMounted(() => {
   height: 50px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #e4e6eb;
+  border: 2px solid var(--border-color);
   flex-shrink: 0;
 }
 
@@ -200,7 +211,7 @@ onMounted(() => {
 .suggestion-name {
   font-size: 0.95rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   text-decoration: none;
   display: block;
   margin-bottom: 0.25rem;
@@ -210,26 +221,26 @@ onMounted(() => {
 }
 
 .suggestion-name:hover {
-  color: #03837b;
+  color: var(--primary-color);
 }
 
 .suggestion-username {
   font-size: 0.8rem;
-  color: #03837b;
+  color: var(--primary-color);
   margin: 0 0 0.25rem 0;
 }
 
 .suggestion-reason {
   font-size: 0.75rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0;
   font-style: italic;
 }
 
 .btn-view-profile {
   padding: 0.5rem 1rem;
-  background: #f0f2f5;
-  color: #050505;
+  background: var(--bg-layout);
+  color: var(--text-main);
   border: none;
   border-radius: 6px;
   font-size: 0.85rem;
@@ -240,7 +251,7 @@ onMounted(() => {
 }
 
 .btn-view-profile:hover {
-  background: #03837b;
+  background: var(--primary-color);
   color: white;
 }
 

@@ -166,12 +166,12 @@ const handleSubmit = async () => {
 }
 
 .modal-wrapper {
-  background: white;
+  background: var(--bg-card);
   width: 100%;
   max-width: 500px;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  box-shadow: 0 10px 25px var(--shadow-color);
   display: flex;
   flex-direction: column;
   animation: modalEnter 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -184,7 +184,7 @@ const handleSubmit = async () => {
 
 .modal-header {
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #e4e6eb;
+  border-bottom: 1px solid var(--border-color);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -193,7 +193,7 @@ const handleSubmit = async () => {
 .modal-header h2 {
   margin: 0;
   font-size: 1.25rem;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .close-btn {
@@ -206,13 +206,13 @@ const handleSubmit = async () => {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #65676b;
+  color: var(--text-secondary);
   transition: background 0.2s;
 }
 
 .close-btn:hover {
-  background: #f0f2f5;
-  color: #e41e3f;
+  background: var(--hover-bg);
+  color: var(--danger-color);
 }
 
 .close-btn svg {
@@ -226,7 +226,7 @@ const handleSubmit = async () => {
 
 .help-text {
   font-size: 0.9rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0 0 1.5rem 0;
   line-height: 1.4;
 }
@@ -239,7 +239,7 @@ const handleSubmit = async () => {
   display: block;
   font-weight: 600;
   margin-bottom: 0.75rem;
-  color: #050505;
+  color: var(--text-main);
   font-size: 0.95rem;
 }
 
@@ -254,20 +254,20 @@ const handleSubmit = async () => {
   align-items: center;
   gap: 0.75rem;
   padding: 0.8rem 1rem;
-  border: 1px solid #ccd0d5;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .reason-radio:hover {
-  background: #f8f9fa;
-  border-color: #bec3c9;
+  background: var(--hover-bg);
+  border-color: var(--primary-color);
 }
 
 .reason-radio.selected {
-  border-color: #03837b;
-  background: rgba(0, 180, 157, 0.05);
+  border-color: var(--primary-color);
+  background: var(--hover-bg);
 }
 
 .reason-radio input[type="radio"] {
@@ -279,33 +279,33 @@ const handleSubmit = async () => {
 
 .reason-radio span {
   font-size: 0.95rem;
-  color: #212121;
+  color: var(--text-main);
 }
 
 .form-textarea {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #ccd0d5;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
   border-radius: 8px;
   resize: vertical;
   min-height: 100px;
   font-family: inherit;
   font-size: 0.95rem;
-  color: #050505;
+  color: var(--text-main);
   transition: border-color 0.2s;
 }
 
 .form-textarea:focus {
   outline: none;
-  border-color: #03837b;
-  box-shadow: 0 0 0 2px rgba(0, 180, 157, 0.1);
+  border-color: var(--primary-color);
 }
 
 .char-counter {
   display: block;
   text-align: right;
   font-size: 0.75rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin-top: 0.25rem;
 }
 
@@ -319,7 +319,7 @@ const handleSubmit = async () => {
 .btn-cancel {
   background: transparent;
   border: none;
-  color: #65676b;
+  color: var(--text-secondary);
   font-weight: 600;
   padding: 0.5rem 1rem;
   cursor: pointer;
@@ -327,11 +327,11 @@ const handleSubmit = async () => {
 }
 
 .btn-cancel:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .btn-submit {
-  background: #e41e3f; /* Botón rojo para acciones de reporte/peligro */
+  background: var(--danger-color);
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
@@ -346,7 +346,7 @@ const handleSubmit = async () => {
 }
 
 .btn-submit:hover:not(:disabled) {
-  background: #c41e3a;
+  opacity: 0.9;
 }
 
 .btn-submit:disabled {
@@ -383,11 +383,11 @@ const handleSubmit = async () => {
 .success-state h3 {
   margin: 0 0 1rem 0;
   font-size: 1.5rem;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .success-state p {
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0 0 2rem 0;
   line-height: 1.5;
 }

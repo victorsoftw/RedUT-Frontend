@@ -289,7 +289,7 @@ const insertEmoji = (emoji) => {
 }
 
 .comment-bubble {
-  background: #f0f2f5;
+  background: var(--bg-layout);
   border-radius: 18px;
   padding: 0.5rem 0.75rem;
   display: inline-block;
@@ -299,7 +299,7 @@ const insertEmoji = (emoji) => {
 .comment-username {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   text-decoration: none;
   display: block;
   margin-bottom: 0.2rem;
@@ -312,7 +312,7 @@ const insertEmoji = (emoji) => {
 .comment-text {
   margin: 0;
   font-size: 0.9rem;
-  color: #050505;
+  color: var(--text-main);
   word-wrap: break-word;
   white-space: pre-wrap;
 }
@@ -326,7 +326,7 @@ const insertEmoji = (emoji) => {
 
 .comment-time {
   font-size: 0.75rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .action-btn {
@@ -335,7 +335,7 @@ const insertEmoji = (emoji) => {
   padding: 0;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #65676b;
+  color: var(--text-secondary);
   cursor: pointer;
   transition: color 0.2s;
 }
@@ -345,16 +345,16 @@ const insertEmoji = (emoji) => {
 }
 
 .action-btn.liked {
-  color: #03837b;
+  color: var(--primary-color);
 }
 
 .action-btn.delete {
-  color: #e41e3f;
+  color: var(--danger-color);
 }
 
 .reply-input-container {
   margin-top: 0.5rem;
-  background: #f0f2f5;
+  background: var(--bg-layout);
   border-radius: 18px;
   padding: 0.5rem;
   display: flex;
@@ -363,7 +363,7 @@ const insertEmoji = (emoji) => {
 
 .replying-badge {
   font-size: 0.75rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin-bottom: 0.3rem;
   padding: 0 0.5rem;
   display: flex;
@@ -373,13 +373,13 @@ const insertEmoji = (emoji) => {
 
 .replying-badge span {
   font-weight: 600;
-  color: #03837b;
+  color: var(--primary-color);
 }
 
 .cancel-replying {
   background: transparent;
   border: none;
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 1rem;
   cursor: pointer;
   line-height: 1;
@@ -387,13 +387,14 @@ const insertEmoji = (emoji) => {
 }
 
 .cancel-replying:hover {
-  color: #e41e3f;
+  color: var(--danger-color);
 }
 
 .reply-input {
   width: 100%;
   border: none;
   background: transparent;
+  color: var(--text-main);
   resize: none;
   font-size: 0.9rem;
   font-family: inherit;
@@ -423,7 +424,7 @@ const insertEmoji = (emoji) => {
 }
 
 .send-btn {
-  background: #03837b;
+  background: var(--primary-color);
   border: none;
   border-radius: 50%;
   width: 32px;
@@ -437,7 +438,7 @@ const insertEmoji = (emoji) => {
 }
 
 .send-btn:hover:not(:disabled) {
-  background: #033d3c;
+  background: var(--hover-bg);
 }
 
 .send-btn:disabled {
@@ -456,20 +457,20 @@ const insertEmoji = (emoji) => {
   padding: 0.5rem 0.75rem;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #65676b;
+  color: var(--text-secondary);
   cursor: pointer;
   margin-top: 0.5rem;
   transition: color 0.2s;
 }
 
 .view-replies-btn:hover {
-  color: #050505;
+  color: var(--text-main);
 }
 
 .replies-container {
   margin-top: 0.75rem;
   padding-left: 1rem;
-  border-left: 2px solid #e4e6eb;
+  border-left: 2px solid var(--border-color);
 }
 
 .reply-item {
@@ -492,7 +493,7 @@ const insertEmoji = (emoji) => {
 }
 
 .reply-bubble {
-  background: #f0f2f5;
+  background: var(--bg-layout);
   border-radius: 14px;
   padding: 0.4rem 0.6rem;
   display: inline-block;
@@ -502,7 +503,7 @@ const insertEmoji = (emoji) => {
 .reply-username {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   text-decoration: none;
   display: block;
   margin-bottom: 0.15rem;
@@ -515,7 +516,7 @@ const insertEmoji = (emoji) => {
 .reply-text {
   margin: 0;
   font-size: 0.85rem;
-  color: #050505;
+  color: var(--text-main);
   word-wrap: break-word;
   white-space: pre-wrap;
 }
@@ -529,7 +530,7 @@ const insertEmoji = (emoji) => {
 
 .reply-time {
   font-size: 0.7rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .hide-replies-btn {
@@ -538,14 +539,14 @@ const insertEmoji = (emoji) => {
   padding: 0.5rem 0.75rem;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #65676b;
+  color: var(--text-secondary);
   cursor: pointer;
   margin-top: 0.5rem;
   transition: color 0.2s;
 }
 
 .hide-replies-btn:hover {
-  color: #050505;
+  color: var(--text-main);
 }
 
 .fade-enter-active, .fade-leave-active {

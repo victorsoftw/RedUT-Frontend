@@ -7,7 +7,6 @@
       <div class="spinner"></div>
       <p>Cargando perfil...</p>
     </div>
-
     <!-- Profile not found -->
     <div v-else-if="profileNotFound" class="error-container">
       <div class="error-icon">😕</div>
@@ -15,14 +14,12 @@
       <p>El usuario que buscas no existe o ha sido eliminado.</p>
       <button @click="$router.push('/inicio')" class="btn-primary">Volver al inicio</button>
     </div>
-
     <!-- Profile content -->
     <template v-else>
       <!-- Cover con gradiente fijo -->
       <div class="profile-cover">
         <div class="cover-gradient"></div>
       </div>
-
       <!-- Profile Header - REDISEÑADO -->
       <div class="profile-header">
         <div class="profile-header-content">
@@ -62,7 +59,6 @@
               </div>
             </div>
           </div>
-
           <!-- Info central - TODO EN FONDO BLANCO -->
           <div class="user-info-section">
             <h1 class="user-name">{{ userName }}</h1>
@@ -77,7 +73,6 @@
               <p class="user-universidad">{{ universidadName }}</p>
             </div>
           </div>
-
           <!-- Actions a la derecha -->
           <div class="profile-actions">
             <!-- Vista previa para propietario -->
@@ -134,7 +129,6 @@
                 </svg>
                 {{ followLoading ? 'Cargando...' : 'Siguiendo' }}
               </button>
-
               <!-- Menú 3 puntos  —  RF-028 -->
               <div class="more-options-menu" ref="moreMenuRef">
                 <button class="btn-more-options" @click="showMoreMenu = !showMoreMenu" title="Más opciones">
@@ -157,10 +151,8 @@
               </div>
             </div>
           </div>
-
         </div>
       </div>
-
       <!-- Alerta de modo preview -->
       <div v-if="previewMode" class="preview-alert">
         <div class="preview-alert-content">
@@ -175,12 +167,11 @@
           </button>
         </div>
       </div>
-
       <!-- Profile Content -->
-      <div class="profile-content">
+      <div class="profile-content" :class="{ 'is-editing': isEditing }">
         
        <!-- Sidebar con información -->
-      <aside class="profile-sidebar">
+      <aside class="profile-sidebar" v-if="!isEditing">
         
         <!-- Información personal -->
         <div class="info-card">
@@ -199,7 +190,6 @@
                 <p class="info-value">{{ userName }}</p>
               </div>
             </div>
-
             <!-- Email (con privacidad) -->
             <div class="info-item" v-if="shouldShowField('email') && userProfile?.email">
               <span class="info-icon">📧</span>
@@ -211,7 +201,6 @@
                 <p class="info-value">{{ userProfile.email }}</p>
               </div>
             </div>
-
             <!-- Matrícula (con privacidad NUEVA) -->
             <div class="info-item" v-if="shouldShowField('matricula') && userProfile?.matricula">
               <span class="info-icon">🎓</span>
@@ -223,7 +212,6 @@
                 <p class="info-value">{{ userProfile.matricula }}</p>
               </div>
             </div>
-
             <!-- Teléfono (con privacidad) -->
             <div class="info-item" v-if="profileData?.telefono && shouldShowField('phone')">
               <span class="info-icon">📱</span>
@@ -235,7 +223,6 @@
                 <p class="info-value">{{ profileData.telefono }}</p>
               </div>
             </div>
-
             <!-- Cumpleaños (con privacidad) -->
             <div class="info-item" v-if="profileData?.birthday && shouldShowField('birthday')">
               <span class="info-icon">🎂</span>
@@ -247,7 +234,6 @@
                 <p class="info-value">{{ formatDate(profileData.birthday) }}</p>
               </div>
             </div>
-
             <!-- Género (con privacidad) -->
             <div class="info-item" v-if="profileData?.genero && shouldShowField('genero')">
               <span class="info-icon">👤</span>
@@ -259,7 +245,6 @@
                 <p class="info-value">{{ formatGenero(profileData.genero) }}</p>
               </div>
             </div>
-
             <!-- Ubicación (con privacidad) -->
             <div class="info-item" v-if="profileData?.ubicacion && shouldShowField('ubicacion')">
               <span class="info-icon">📍</span>
@@ -271,7 +256,6 @@
                 <p class="info-value">{{ profileData.ubicacion }}</p>
               </div>
             </div>
-
             <!-- Website (con privacidad) -->
             <div class="info-item" v-if="profileData?.website && shouldShowField('website')">
               <span class="info-icon">🌐</span>
@@ -285,7 +269,6 @@
                 </a>
               </div>
             </div>
-
             <!-- Estado sentimental (con privacidad) -->
             <div class="info-item" v-if="sentimentalStatus && shouldShowField('sentimental')">
               <span class="info-icon">💝</span>
@@ -297,7 +280,6 @@
                 <p class="info-value">{{ sentimentalStatus.status }}</p>
               </div>
             </div>
-
             <!-- Actividad extracurricular (con privacidad) -->
             <div class="info-item" v-if="actividadExtracurricular && shouldShowField('actividad')">
               <span class="info-icon">🎯</span>
@@ -309,9 +291,7 @@
                 <p class="info-value">{{ actividadExtracurricular.nombre }}</p>
               </div>
             </div>
-
           </div>
-
           <!-- Biografía (con privacidad) -->
           <div v-if="profileData?.description && shouldShowField('bio')" class="bio-section">
             <h4>
@@ -321,7 +301,6 @@
             <p class="bio-text">{{ profileData.description }}</p>
           </div>
         </div>
-
         <!-- Hobbies (con privacidad) -->
         <div class="info-card" v-if="shouldShowField('hobbies')">
           <div class="card-header">
@@ -335,7 +314,6 @@
               </svg>
             </button>
           </div>
-
           <div class="hobbies-list">
             <span v-for="hobby in userHobbies" :key="hobby.id" class="hobby-tag">
               {{ hobby.nombre }}
@@ -345,7 +323,6 @@
             </p>
           </div>
         </div>
-
         <!-- Estadísticas CLICKEABLES -->
         <div class="info-card stats-card">
           <h3 class="card-title">Estadísticas</h3>
@@ -373,9 +350,7 @@
             </div>
           </div>
         </div>
-
       </aside>
-
         <!-- Contenido principal -->
         <main class="profile-main">
           
@@ -387,7 +362,6 @@
               @cancel="isEditing = false"
             />
           </div>
-
           <!-- Posts del usuario -->
           <div v-else class="user-posts">
             <h3 class="section-title">Publicaciones</h3>
@@ -397,13 +371,11 @@
               <p><strong>Error al cargar posts:</strong></p>
               <p>{{ postsError }}</p>
             </div>
-
             <!-- Loading posts -->
             <div v-if="postsLoading" class="posts-loading">
               <div class="spinner"></div>
               <p>Cargando publicaciones...</p>
             </div>
-
             <!-- Lista de posts -->
             <div v-else-if="userPosts.length > 0" class="posts-list">
               <PostCard 
@@ -414,7 +386,6 @@
                 @delete="handlePostDelete"
               />
             </div>
-
             <!-- Empty state -->
             <div v-else class="empty-state">
               <div class="empty-icon">📝</div>
@@ -422,12 +393,9 @@
               <p>{{ isOwnProfile ? 'Comparte tu primera publicación en Inicio' : 'Este usuario aún no ha publicado nada' }}</p>
             </div>
           </div>
-
         </main>
-
       </div>
     </template>
-
       <Teleport to="body">
         <PhotoUploadModal
           v-if="showUploadModal"
@@ -435,7 +403,6 @@
           @close="showUploadModal = false"
           @upload="handlePhotoUpload"
         />
-
         <ReportModal
           v-if="showReportModal"
           target-type="user"
@@ -443,14 +410,12 @@
           @close="showReportModal = false"
         />
       </Teleport>
-
     <HobbiesModal
       v-if="showHobbiesModal"
       :userHobbies="userHobbies"
       @close="showHobbiesModal = false"
       @updated="loadProfile"
     />
-
     <FollowersModal
       v-if="showFollowersModal"
       :userId="userProfile?.id"
@@ -458,10 +423,8 @@
       :initialTab="followersModalTab"
       @close="showFollowersModal = false"
     />
-
   </div>
 </template>
-
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -475,8 +438,8 @@ import HobbiesModal from '../components/Profile/HobbiesModal.vue'
 import FollowersModal from '../components/Profile/FollowersModal.vue'
 import ReportModal from '../components/Common/ReportModal.vue'
 import PostCard from '../components/Feed/PostCard.vue'
-
 const route = useRoute()
+const router = useRouter()
 const userProfile = ref(null)
 const profileData = ref(null)
 const userHobbies = ref([])
@@ -488,11 +451,8 @@ const showPhotoMenu = ref(false)
 const activeTab = ref('posts')
 const moreMenuRef = ref(null)
 const showMoreMenu = ref(false)
-
 const showReportModal = ref(false)
 const showUploadModal = ref(false)
-
-
 const showHobbiesModal = ref(false)
 const showFollowersModal = ref(false)
 const followersModalTab = ref('followers')
@@ -508,19 +468,16 @@ const followLoading = ref(false)
 const userPosts = ref([])
 const postsLoading = ref(false)
 const postsError = ref(null) // DEBUG
-
 // Computed
 const isOwnProfile = computed(() => {
   if (!route.params.username) return true
   const currentUser = JSON.parse(localStorage.getItem('user') || '{}')
   return route.params.username === currentUser.username
 })
-
 const isGooglePhoto = computed(() => {
   return userProfile.value?.foto?.includes('googleusercontent.com') || 
          userProfile.value?.foto?.includes('http')
 })
-
 const userName = computed(() => {
   if (!userProfile.value) return ''
   
@@ -542,7 +499,6 @@ const userName = computed(() => {
   const apellidos = userProfile.value.apellidos || ''
   return `${nombre} ${apellidos}`.trim() || userProfile.value.username || 'Usuario'
 })
-
 const userAvatar = computed(() => {
   if (userProfile.value?.foto) {
     if (userProfile.value.foto.startsWith('http')) {
@@ -551,7 +507,6 @@ const userAvatar = computed(() => {
     const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
     return `${apiUrl}/storage/${userProfile.value.foto}`
   }
-
   if (isOwnProfile.value) {
     const user = JSON.parse(localStorage.getItem('user') || '{}')
     if (user.foto) {
@@ -562,7 +517,6 @@ const userAvatar = computed(() => {
       return `${apiUrl}/storage/${user.foto}`
     }
   }
-
   const genero = profileData.value?.genero?.toLowerCase() || 
                  JSON.parse(localStorage.getItem('user') || '{}').genero?.toLowerCase()
   
@@ -570,11 +524,9 @@ const userAvatar = computed(() => {
   if (genero === 'femenino') return '/avatar-female.svg'
   return '/avatar-default.svg'
 })
-
 const carreraName = computed(() => userProfile.value?.carrera || 'Sin carrera')
 const direccionName = computed(() => userProfile.value?.direccion || 'Sin dirección académica')
 const universidadName = computed(() => userProfile.value?.universidad || 'Sin universidad')
-
 // Privacidad computed
 const showEmail = computed(() => profileData.value?.show_email ?? true)
 const showName = computed(() => profileData.value?.show_name ?? true)
@@ -588,7 +540,6 @@ const showWebsite = computed(() => profileData.value?.show_website ?? true)
 const showSentimental = computed(() => profileData.value?.show_sentimental ?? true)
 const showActividad = computed(() => profileData.value?.show_actividad ?? true)
 const showHobbies = computed(() => profileData.value?.show_hobbies ?? true)
-
 const shouldShowField = (field) => {
   // Si es tu propio perfil Y NO estás en preview mode, muestra TODO
   if (isOwnProfile.value && !previewMode.value) {
@@ -613,14 +564,12 @@ const shouldShowField = (field) => {
   
   return privacyMap[field] ?? true
 }
-
 const editFormData = computed(() => {
   return {
     ...userProfile.value,
     ...profileData.value
   }
 })
-
 // Métodos
 const togglePreviewMode = () => {
   previewMode.value = !previewMode.value
@@ -628,16 +577,16 @@ const togglePreviewMode = () => {
     isEditing.value = false
   }
 }
-
 const openFollowersModal = (tab) => {
   followersModalTab.value = tab
   showFollowersModal.value = true
 }
-
 const handleMessage = () => {
   alert('Función de mensajes próximamente')
+  if (userProfile.value?.id) {
+    router.push(`/mensajes/${userProfile.value.id}`)
+  }
 }
-
 const loadProfile = async () => {
   loading.value = true
   profileNotFound.value = false
@@ -689,7 +638,6 @@ const loadProfile = async () => {
     } else {
       actividadExtracurricular.value = null
     }
-
     // Cargar posts del usuario
     await loadUserPosts()
     
@@ -702,9 +650,7 @@ const loadProfile = async () => {
     loading.value = false
   }
 }
-
 // EN ProfileView.vue, REEMPLAZA la función loadUserPosts con esta:
-
 const loadUserPosts = async () => {
   if (!userProfile.value?.id) {
     console.log('⚠️ No hay userProfile.id')
@@ -722,6 +668,7 @@ const loadUserPosts = async () => {
     // ASEGURAR ESTRUCTURA CORRECTA
     userPosts.value = (response.posts || []).map(post => ({
       ...post,
+      images: post.images || post.imagenes || post.multimedia || [],
       // Asegurar que user siempre exista
       author: post.author || post.user || {
         id: userProfile.value.id,
@@ -745,7 +692,6 @@ const loadUserPosts = async () => {
     postsLoading.value = false
   }
 }
-
 const handlePostDelete = async (postId) => {
   if (!confirm('¿Estás seguro de que deseas eliminar esta publicación?')) return
   try {
@@ -756,17 +702,14 @@ const handlePostDelete = async (postId) => {
     alert('Error al eliminar la publicación')
   }
 }
-
 const handleProfileUpdated = async () => {
   await loadProfile()
   isEditing.value = false
 }
-
 const handleChangePhoto = () => {
   showPhotoMenu.value = false
-  showPhotoModal.value = true
+  showUploadModal.value = true
 }
-
 const handleDeletePhoto = async () => {
   if (!confirm('¿Estás seguro de eliminar tu foto de perfil?')) return
   
@@ -789,7 +732,6 @@ const handleDeletePhoto = async () => {
     alert('Error al eliminar la foto')
   }
 }
-
 const handlePhotoUploaded = (photoUrl) => {
   if (userProfile.value) {
     userProfile.value.foto = photoUrl
@@ -801,7 +743,6 @@ const handlePhotoUploaded = (photoUrl) => {
   showPhotoModal.value = false
   loadProfile()
 }
-
 const handleFollow = async () => {
   if (!userProfile.value || followLoading.value) return
   
@@ -817,7 +758,6 @@ const handleFollow = async () => {
     followLoading.value = false
   }
 }
-
 const handleUnfollow = async () => {
   if (!userProfile.value || followLoading.value) return
   
@@ -833,7 +773,6 @@ const handleUnfollow = async () => {
     followLoading.value = false
   }
 }
-
 const formatDate = (date) => {
   if (!date) return ''
   return new Date(date).toLocaleDateString('es-MX', {
@@ -842,7 +781,6 @@ const formatDate = (date) => {
     day: 'numeric'
   })
 }
-
 const formatGenero = (genero) => {
   const generos = {
     'masculino': 'Masculino',
@@ -852,7 +790,6 @@ const formatGenero = (genero) => {
   }
   return generos[genero] || genero
 }
-
 const handleClickOutside = (event) => {
   try {
     const photoMenu = document.querySelector('.photo-menu')
@@ -861,7 +798,6 @@ const handleClickOutside = (event) => {
     if (photoMenu && editBtn && !photoMenu.contains(event.target) && !editBtn.contains(event.target)) {
       if (typeof showPhotoMenu !== 'undefined' && showPhotoMenu) showPhotoMenu.value = false
     }
-
     if (typeof moreMenuRef !== 'undefined' && moreMenuRef?.value && !moreMenuRef.value.contains(event.target)) {
       if (typeof showMoreMenu !== 'undefined' && showMoreMenu) showMoreMenu.value = false
     }
@@ -869,12 +805,10 @@ const handleClickOutside = (event) => {
     console.warn('Error in handleClickOutside:', e)
   }
 }
-
 const handleReportUser = () => {
   showMoreMenu.value = false
   showReportModal.value = true
 }
-
 const handleBlockUser = async () => {
   showMoreMenu.value = false
   if (!confirm(`¿Bloquear a @${userProfile.value?.username}? No podrán interactuar entre ustedes.`)) return
@@ -890,7 +824,6 @@ const handleBlockUser = async () => {
     loading.value = false
   }
 }
-
 // Watch para cambios de ruta
 watch(() => route.params.username, () => {
   if (route.name === 'UserProfile' || route.name === 'Profile') {
@@ -899,23 +832,19 @@ watch(() => route.params.username, () => {
     loadProfile()
   }
 }, { immediate: false })
-
 onMounted(() => {
   loadProfile()
   document.addEventListener('click', handleClickOutside)
 })
-
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
 })
 </script>
-
 <style scoped>
 .profile-view {
   background: var(--hover-bg);
   min-height: 100vh;
 }
-
 /* Loading & Error States */
 .loading-container,
 .error-container {
@@ -926,7 +855,6 @@ onUnmounted(() => {
   min-height: 50vh;
   padding: 2rem;
 }
-
 .spinner {
   width: 50px;
   height: 50px;
@@ -935,39 +863,32 @@ onUnmounted(() => {
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
-
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-
 .loading-container p {
   margin-top: 1rem;
   color: var(--text-secondary);
   font-size: 1rem;
 }
-
 .error-icon {
   font-size: 4rem;
   margin-bottom: 1rem;
 }
-
 .error-container h2 {
   color: var(--text-main);
   margin-bottom: 0.5rem;
 }
-
 .error-container p {
   color: var(--text-secondary);
   margin-bottom: 1.5rem;
 }
-
 /* Cover */
 .profile-cover {
   height: 280px;
   background: linear-gradient(135deg, #03837b 0%, #006a55 100%);
   position: relative;
 }
-
 .cover-gradient {
   position: absolute;
   bottom: 0;
@@ -976,14 +897,12 @@ onUnmounted(() => {
   height: 80px;
   background: linear-gradient(to top, rgba(0, 0, 0, 0.2), transparent);
 }
-
 /* Header - COMPLETAMENTE REDISEÑADO */
 .profile-header {
   background: var(--bg-card);
   border-bottom: 1px solid var(--border-color);
   box-shadow: 0 1px 3px var(--shadow-color);
 }
-
 .profile-header-content {
   max-width: 1100px;
   margin: 0 auto;
@@ -993,17 +912,14 @@ onUnmounted(() => {
   gap: 1.5rem;
   align-items: center;
 }
-
 /* Avatar a la izquierda - SIN margin-top negativo */
 .avatar-wrapper {
   display: flex;
   align-items: center;
 }
-
 .avatar-container {
   position: relative;
 }
-
 .profile-avatar {
   width: 140px;
   height: 140px;
@@ -1013,7 +929,6 @@ onUnmounted(() => {
   box-shadow: 0 4px 12px var(--shadow-color);
   background: var(--bg-card);
 }
-
 .edit-avatar-btn {
   position: absolute;
   bottom: 8px;
@@ -1021,8 +936,8 @@ onUnmounted(() => {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--hover-bg);
-  border: none;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1030,29 +945,26 @@ onUnmounted(() => {
   transition: all 0.2s;
   z-index: 20;
 }
-
 .edit-avatar-btn:hover {
   background: var(--border-color);
 }
-
 .edit-avatar-btn svg {
   width: 20px;
   height: 20px;
   color: var(--text-main);
 }
-
 .photo-menu {
   position: absolute;
   bottom: -5px;
   right: 50px;
   background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   box-shadow: 0 4px 12px var(--shadow-color);
   padding: 0.5rem 0;
   z-index: 30;
   min-width: 180px;
 }
-
 .menu-item {
   width: 100%;
   display: flex;
@@ -1067,20 +979,16 @@ onUnmounted(() => {
   color: var(--text-main);
   text-align: left;
 }
-
 .menu-item:hover {
   background: var(--hover-bg);
 }
-
 .menu-item.delete {
   color: #c41e3a;
 }
-
 .menu-item svg {
   width: 20px;
   height: 20px;
 }
-
 /* Info central - TODO VISIBLE */
 .user-info-section {
   display: flex;
@@ -1088,7 +996,6 @@ onUnmounted(() => {
   justify-content: center;
   min-width: 0;
 }
-
 /* Usuario nombre - CON TRUNCADO */
 .user-name {
   font-size: 1.75rem; /* Más compacto */
@@ -1105,19 +1012,16 @@ onUnmounted(() => {
   line-clamp: 2; /* Máximo 2 líneas */
   -webkit-box-orient: vertical;
 }
-
 /* Username más compacto */
 .user-username {
   white-space: nowrap;
 }
-
 /* Info académica más compacta */
 .user-academic-info {
   display: flex;
   flex-direction: column;
   gap: 0.1rem; /* Reducir espacio entre líneas */
 }
-
 .user-career {
   font-size: 0.9rem;
   color: #03837b;
@@ -1125,7 +1029,6 @@ onUnmounted(() => {
   margin: 0;
   line-height: 1.3;
 }
-
 .user-direccion,
 .user-universidad {
   font-size: 0.85rem;
@@ -1133,19 +1036,16 @@ onUnmounted(() => {
   margin: 0;
   line-height: 1.3;
 }
-
 /* Actions a la derecha */
 .profile-actions {
   display: flex;
   align-items: center;
 }
-
 .action-buttons {
   display: flex;
   gap: 0.75rem;
   flex-wrap: wrap;
 }
-
 .btn-primary, .btn-secondary {
   padding: 0.6rem 1.5rem;
   border: none;
@@ -1159,27 +1059,22 @@ onUnmounted(() => {
   font-size: 0.9rem;
   white-space: nowrap;
 }
-
 .btn-primary {
   background: var(--primary-color);
   color: white;
 }
-
 .btn-primary:hover:not(:disabled) {
   background: #033d3c;
 }
-
 .btn-primary:active {
   transform: scale(0.98);
 }
-
 /* More options menu (3 dots) */
 .more-options-menu {
   position: relative;
   display: flex;
   align-items: center;
 }
-
 .btn-more-options {
   background: transparent;
   border: 1px solid var(--border-color);
@@ -1193,12 +1088,10 @@ onUnmounted(() => {
   cursor: pointer;
   transition: all 0.2s;
 }
-
 .btn-more-options:hover {
   background: var(--hover-bg);
   border-color: #bec3c9;
 }
-
 .more-dropdown {
   position: absolute;
   top: 100%;
@@ -1212,7 +1105,6 @@ onUnmounted(() => {
   overflow: hidden;
   z-index: 10;
 }
-
 .more-dropdown-item {
   display: block;
   width: 100%;
@@ -1224,51 +1116,41 @@ onUnmounted(() => {
   transition: background 0.2s;
   font-size: 0.9rem;
 }
-
 .more-dropdown-item:hover {
   background: var(--hover-bg);
 }
-
 .more-dropdown-item.report {
   color: #e41e3f;
 }
-
 .more-dropdown-item.block {
   color: #e41e3f;
 }
-
 .btn-primary:disabled {
   background: #ccd0d5;
   cursor: not-allowed;
 }
-
 .btn-secondary {
   background: var(--hover-bg);
   color: var(--text-main);
 }
-
 .btn-secondary:hover {
   background: var(--border-color);
 }
-
 .btn-secondary.active {
   background: var(--primary-color);
   color: white;
 }
-
 .btn-primary svg,
 .btn-secondary svg {
   width: 18px;
   height: 18px;
 }
-
 /* Preview Alert */
 .preview-alert {
   background: #fff3cd;
   border-bottom: 2px solid #ffc107;
   padding: 1rem 0;
 }
-
 .preview-alert-content {
   max-width: 1100px;
   margin: 0 auto;
@@ -1278,18 +1160,15 @@ onUnmounted(() => {
   gap: 1rem;
   color: #856404;
 }
-
 .preview-alert-content svg {
   width: 24px;
   height: 24px;
   flex-shrink: 0;
 }
-
 .preview-alert-content span {
   flex: 1;
   font-size: 0.9rem;
 }
-
 .close-preview {
   background: none;
   border: none;
@@ -1302,16 +1181,13 @@ onUnmounted(() => {
   border-radius: 4px;
   transition: background 0.2s;
 }
-
 .close-preview:hover {
   background: rgba(0, 0, 0, 0.1);
 }
-
 .close-preview svg {
   width: 20px;
   height: 20px;
 }
-
 /* Content */
 .profile-content {
   max-width: 1100px;
@@ -1320,14 +1196,17 @@ onUnmounted(() => {
   display: grid;
   grid-template-columns: 360px 1fr;
   gap: 1rem;
+  align-items: start;
 }
-
+.profile-content.is-editing {
+  grid-template-columns: 1fr;
+  max-width: 800px;
+}
 .profile-sidebar {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
-
 .info-card {
   background: var(--bg-card);
   border-radius: 8px;
@@ -1335,21 +1214,18 @@ onUnmounted(() => {
   box-shadow: 0 1px 2px var(--shadow-color);
   border: 1px solid var(--border-color);
 }
-
 .card-title {
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-main);
   margin: 0 0 1rem 0;
 }
-
 .card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1rem;
 }
-
 .btn-icon {
   width: 32px;
   height: 32px;
@@ -1362,36 +1238,29 @@ onUnmounted(() => {
   cursor: pointer;
   transition: background 0.2s;
 }
-
 .btn-icon:hover {
   background: var(--border-color);
 }
-
 .btn-icon svg {
   width: 20px;
   height: 20px;
   color: var(--text-main);
 }
-
 .info-items {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
-
 .info-item {
   display: flex;
   gap: 0.75rem;
 }
-
 .info-icon {
   font-size: 1.25rem;
 }
-
 .info-content {
   flex: 1;
 }
-
 .info-label {
   font-size: 0.8rem;
   color: var(--text-secondary);
@@ -1400,35 +1269,29 @@ onUnmounted(() => {
   align-items: center;
   gap: 0.5rem;
 }
-
 .privacy-indicator {
   font-size: 0.75rem;
   color: #03837b;
 }
-
 .info-value {
   font-size: 0.95rem;
   color: var(--text-main);
   font-weight: 500;
   margin: 0;
 }
-
 .info-link {
   font-size: 0.95rem;
   color: #03837b;
   text-decoration: none;
 }
-
 .info-link:hover {
   text-decoration: underline;
 }
-
 .bio-section {
   margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border-color);
 }
-
 .bio-section h4 {
   font-size: 1rem;
   margin: 0 0 0.5rem 0;
@@ -1437,20 +1300,17 @@ onUnmounted(() => {
   align-items: center;
   gap: 0.5rem;
 }
-
 .bio-text {
   font-size: 0.95rem;
   color: var(--text-main);
   line-height: 1.5;
   margin: 0;
 }
-
 .hobbies-list {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-
 .hobby-tag {
   padding: 0.4rem 0.8rem;
   background: var(--hover-bg);
@@ -1459,28 +1319,23 @@ onUnmounted(() => {
   font-size: 0.85rem;
   font-weight: 600;
 }
-
 .empty-text {
   color: var(--text-secondary);
   font-size: 0.9rem;
   margin: 0;
 }
-
 .stats-card {
   background: var(--primary-color);
   color: white;
 }
-
 .stats-card .card-title {
   color: white;
 }
-
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.75rem;
 }
-
 .stat-item {
   text-align: center;
   padding: 0.75rem 0.5rem;
@@ -1488,58 +1343,48 @@ onUnmounted(() => {
   border-radius: 8px;
   transition: background 0.2s;
 }
-
 .stat-item.clickeable {
   cursor: pointer;
 }
-
 .stat-item.clickeable:hover {
   background: rgba(255, 255, 255, 0.25);
 }
-
 .stat-icon {
   font-size: 1.5rem;
   display: block;
   margin-bottom: 0.5rem;
 }
-
 .stat-content {
   display: flex;
   flex-direction: column;
 }
-
 .stat-value {
   font-size: 1.5rem;
   font-weight: 700;
   color: white;
   margin: 0 0 0.25rem 0;
 }
-
 .stat-label {
   font-size: 0.75rem;
   color: rgba(255, 255, 255, 0.9);
   margin: 0;
 }
-
 .profile-main {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
-
 .section-title {
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-main);
   margin: 0 0 1rem 0;
 }
-
 .user-posts {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
-
 /* DEBUG */
 .error-debug {
   background: rgba(228, 30, 63, 0.1);
@@ -1549,11 +1394,9 @@ onUnmounted(() => {
   color: #c41e3a;
   font-size: 0.85rem;
 }
-
 .error-debug p {
   margin: 0.25rem 0;
 }
-
 .posts-loading {
   background: var(--bg-card);
   border-radius: 8px;
@@ -1562,18 +1405,15 @@ onUnmounted(() => {
   box-shadow: 0 1px 2px var(--shadow-color);
   border: 1px solid var(--border-color);
 }
-
 .posts-loading p {
   margin-top: 1rem;
   color: var(--text-secondary);
 }
-
 .posts-list {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
-
 .empty-state {
   background: var(--bg-card);
   border-radius: 8px;
@@ -1582,41 +1422,33 @@ onUnmounted(() => {
   box-shadow: 0 1px 2px var(--shadow-color);
   border: 1px solid var(--border-color);
 }
-
 .empty-icon {
   font-size: 3rem;
   margin-bottom: 1rem;
 }
-
 .empty-state h4 {
   color: var(--text-main);
   margin-bottom: 0.5rem;
 }
-
 .empty-state p {
   color: var(--text-secondary);
 }
-
 /* Responsive */
 @media (max-width: 1024px) {
   .profile-content {
     grid-template-columns: 1fr;
   }
-
   .profile-header-content {
     grid-template-columns: 1fr;
     gap: 1rem;
     text-align: center;
   }
-
   .avatar-wrapper {
     justify-content: center;
   }
-
   .user-info-section {
     text-align: center;
   }
-
   .user-academic-info {
     align-items: center;
   }
@@ -1625,17 +1457,14 @@ onUnmounted(() => {
     justify-content: center;
   }
 }
-
 @media (max-width: 640px) {
   .profile-cover {
     height: 200px;
   }
-
   .profile-avatar {
     width: 120px;
     height: 120px;
   }
-
   .user-name {
     font-size: 1.5rem;
   }
@@ -1653,7 +1482,6 @@ onUnmounted(() => {
     flex-direction: column;
     text-align: center;
   }
-
   .action-buttons {
     width: 100%;
     flex-direction: column;

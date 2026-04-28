@@ -425,23 +425,23 @@ const handleSubmit = async () => {
 }
 
 .form-card {
-  background: white;
+  background: var(--bg-card);
   border-radius: 8px;
   padding: 1.5rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 2px var(--shadow-color);
 }
 
 .form-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 1.5rem 0;
 }
 
 .form-section {
   margin-bottom: 2rem;
   padding-bottom: 2rem;
-  border-bottom: 1px solid #e4e6eb;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .form-section:last-of-type {
@@ -452,13 +452,13 @@ const handleSubmit = async () => {
 .section-title {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 0.5rem 0;
 }
 
 .section-description {
   font-size: 0.9rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0 0 1rem 0;
 }
 
@@ -477,17 +477,19 @@ const handleSubmit = async () => {
 label {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
 }
 
 input,
 select,
 textarea {
   padding: 0.75rem;
-  border: 1px solid #ccd0d5;
+  border: 1px solid var(--border-color);
   border-radius: 6px;
   font-size: 0.95rem;
   font-family: inherit;
+  background: var(--bg-card);
+  color: var(--text-main);
   transition: border-color 0.2s;
 }
 
@@ -495,12 +497,12 @@ input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: #03837b;
+  border-color: var(--primary-color);
 }
 
 input:disabled {
-  background: #f0f2f5;
-  color: #65676b;
+  background: var(--bg-layout);
+  color: var(--text-secondary);
   cursor: not-allowed;
 }
 
@@ -511,14 +513,14 @@ textarea {
 
 .field-hint {
   font-size: 0.8rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin-top: -0.25rem;
 }
 
 .char-counter {
   text-align: right;
   font-size: 0.8rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin-top: -0.25rem;
 }
 
@@ -534,14 +536,14 @@ textarea {
   gap: 0.75rem;
   cursor: pointer;
   font-size: 0.95rem;
-  color: #050505;
+  color: var(--text-main);
   padding: 0.5rem;
   border-radius: 6px;
   transition: background 0.2s;
 }
 
 .checkbox-label:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .checkbox-label input[type="checkbox"] {
@@ -553,11 +555,11 @@ textarea {
 .privacy-note {
   margin-top: 1rem;
   padding: 0.75rem;
-  background: #e7f3f1;
-  border-left: 3px solid #03837b;
+  background: var(--hover-bg);
+  border-left: 3px solid var(--primary-color);
   border-radius: 4px;
   font-size: 0.85rem;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .error-msg,
@@ -569,15 +571,15 @@ textarea {
 }
 
 .error-msg {
-  background: #fee;
-  color: #c41e3a;
-  border: 1px solid #c41e3a;
+  background: var(--hover-bg);
+  color: var(--danger-color);
+  border: 1px solid var(--danger-color);
 }
 
 .success-msg {
-  background: #e7f3f1;
-  color: #03837b;
-  border: 1px solid #03837b;
+  background: var(--hover-bg);
+  color: var(--primary-color);
+  border: 1px solid var(--primary-color);
 }
 
 .form-actions {
@@ -598,26 +600,26 @@ textarea {
 }
 
 .btn-primary {
-  background: #03837b;
+  background: var(--primary-color);
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #033d3c;
+  background: var(--hover-bg);
 }
 
 .btn-primary:disabled {
-  background: #ccd0d5;
+  background: var(--border-color);
   cursor: not-allowed;
 }
 
 .btn-secondary {
-  background: #e4e6eb;
-  color: #050505;
+  background: var(--bg-layout);
+  color: var(--text-main);
 }
 
 .btn-secondary:hover {
-  background: #d8dadf;
+  background: var(--hover-bg);
 }
 
 @media (max-width: 768px) {
@@ -637,28 +639,31 @@ textarea {
 .username-input-group {
   display: flex;
   align-items: center;
-  border: 1px solid #ccd0d5;
+  border: 1px solid var(--border-color);
   border-radius: 6px;
   overflow: hidden;
   transition: border-color 0.2s;
+  background: var(--bg-card);
 }
 
 .username-input-group:focus-within {
-  border-color: #03837b;
+  border-color: var(--primary-color);
 }
 
 .username-prefix {
   padding: 0.75rem 0 0.75rem 0.75rem;
-  background: #f0f2f5;
-  color: #65676b;
+  background: var(--bg-layout);
+  color: var(--text-secondary);
   font-size: 0.95rem;
   font-weight: 600;
-  border-right: 1px solid #ccd0d5;
+  border-right: 1px solid var(--border-color);
 }
 
 .username-input-group input {
   flex: 1;
   border: none;
+  background: transparent;
+  color: var(--text-main);
   padding: 0.75rem;
   font-size: 0.95rem;
   font-family: inherit;

@@ -246,15 +246,15 @@ const handleSubmit = async () => {
 }
 
 .error-msg {
-  background: #fee;
-  color: #c41e3a;
-  border: 1px solid #c41e3a;
+  background: var(--hover-bg);
+  color: var(--danger-color);
+  border: 1px solid var(--danger-color);
 }
 
 .success-msg {
-  background: #e7f3f1;
-  color: #03837b;
-  border: 1px solid #03837b;
+  background: var(--hover-bg);
+  color: var(--primary-color);
+  border: 1px solid var(--primary-color);
 }
 
 /* Actions */
