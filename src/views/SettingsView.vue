@@ -105,7 +105,7 @@ const handleSettingsUpdated = (updatedSettings) => {
 
 <style scoped>
 .settings-view {
-  background: #f0f2f5;
+  background: var(--bg-layout);
   min-height: calc(100vh - 60px);
   padding: 2rem 0;
 }
@@ -124,13 +124,13 @@ const handleSettingsUpdated = (updatedSettings) => {
 .settings-header h1 {
   font-size: 2rem;
   font-weight: 700;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 0.5rem 0;
 }
 
 .header-subtitle {
   font-size: 1rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -138,10 +138,10 @@ const handleSettingsUpdated = (updatedSettings) => {
 .tabs-nav {
   display: flex;
   gap: 0.5rem;
-  background: white;
+  background: var(--bg-card);
   padding: 0.5rem;
   border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 2px var(--shadow-color);
   margin-bottom: 1.5rem;
   overflow-x: auto;
 }
@@ -157,19 +157,19 @@ const handleSettingsUpdated = (updatedSettings) => {
   cursor: pointer;
   transition: all 0.2s;
   white-space: nowrap;
-  color: #65676b;
+  color: var(--text-secondary);
   font-weight: 600;
   font-size: 0.95rem;
 }
 
 .tab-btn:hover {
-  background: #f0f2f5;
-  color: #050505;
+  background: var(--hover-bg);
+  color: var(--text-main);
 }
 
 .tab-btn.active {
-  background: #e7f3f1;
-  color: #03837b;
+  background: var(--hover-bg);
+  color: var(--primary-color);
 }
 
 .tab-icon {
@@ -182,9 +182,9 @@ const handleSettingsUpdated = (updatedSettings) => {
 
 /* Tab Content */
 .tab-content {
-  background: white;
+  background: var(--bg-card);
   border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 2px var(--shadow-color);
 }
 
 .tab-panel {
@@ -197,11 +197,11 @@ const handleSettingsUpdated = (updatedSettings) => {
 }
 
 .tabs-nav::-webkit-scrollbar-track {
-  background: #f0f2f5;
+  background: var(--bg-layout);
 }
 
 .tabs-nav::-webkit-scrollbar-thumb {
-  background: #ccd0d5;
+  background: var(--border-color);
   border-radius: 2px;
 }
 

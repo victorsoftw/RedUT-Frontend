@@ -411,7 +411,7 @@
                 :key="post.id" 
                 :post="post"
                 @updated="loadUserPosts"
-                @deleted="loadUserPosts"
+                @delete="handlePostDelete"
               />
             </div>
 
@@ -468,7 +468,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { getMyProfile, getUserProfile, deleteProfilePhoto } from '../services/profile'
 import { followUser, unfollowUser } from '../services/users'
 import { blockUser } from '../services/friends'
-import { getUserPosts } from '../services/posts'
+import { getUserPosts, deletePost } from '../services/posts'
 import EditProfileForm from '../components/Profile/EditProfileForm.vue'
 import PhotoUploadModal from '../components/Profile/PhotoUploadModal.vue'
 import HobbiesModal from '../components/Profile/HobbiesModal.vue'
@@ -723,13 +723,14 @@ const loadUserPosts = async () => {
     userPosts.value = (response.posts || []).map(post => ({
       ...post,
       // Asegurar que user siempre exista
-      user: post.user || {
+      author: post.author || post.user || {
         id: userProfile.value.id,
         nombre: userProfile.value.nombre,
         username: userProfile.value.username,
         foto: userProfile.value.foto,
         carrera: userProfile.value.carrera
-      }
+      },
+      can_delete: isOwnProfile.value
     }))
     
     postsCount.value = response.total || userPosts.value.length
@@ -742,6 +743,17 @@ const loadUserPosts = async () => {
     userPosts.value = []
   } finally {
     postsLoading.value = false
+  }
+}
+
+const handlePostDelete = async (postId) => {
+  if (!confirm('¿Estás seguro de que deseas eliminar esta publicación?')) return
+  try {
+    await deletePost(postId)
+    await loadUserPosts()
+  } catch (error) {
+    console.error('Error al eliminar publicación:', error)
+    alert('Error al eliminar la publicación')
   }
 }
 
@@ -900,7 +912,7 @@ onUnmounted(() => {
 
 <style scoped>
 .profile-view {
-  background: #f0f2f5;
+  background: var(--hover-bg);
   min-height: 100vh;
 }
 
@@ -918,8 +930,8 @@ onUnmounted(() => {
 .spinner {
   width: 50px;
   height: 50px;
-  border: 4px solid #f0f2f5;
-  border-top-color: #03837b;
+  border: 4px solid var(--hover-bg);
+  border-top-color: var(--primary-color);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -930,7 +942,7 @@ onUnmounted(() => {
 
 .loading-container p {
   margin-top: 1rem;
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 1rem;
 }
 
@@ -940,12 +952,12 @@ onUnmounted(() => {
 }
 
 .error-container h2 {
-  color: #050505;
+  color: var(--text-main);
   margin-bottom: 0.5rem;
 }
 
 .error-container p {
-  color: #65676b;
+  color: var(--text-secondary);
   margin-bottom: 1.5rem;
 }
 
@@ -967,9 +979,9 @@ onUnmounted(() => {
 
 /* Header - COMPLETAMENTE REDISEÑADO */
 .profile-header {
-  background: white;
-  border-bottom: 1px solid #e4e6eb;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px var(--shadow-color);
 }
 
 .profile-header-content {
@@ -996,10 +1008,10 @@ onUnmounted(() => {
   width: 140px;
   height: 140px;
   border-radius: 50%;
-  border: 4px solid white;
+  border: 4px solid var(--bg-card);
   object-fit: cover;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  background: white;
+  box-shadow: 0 4px 12px var(--shadow-color);
+  background: var(--bg-card);
 }
 
 .edit-avatar-btn {
@@ -1009,7 +1021,7 @@ onUnmounted(() => {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #e4e6eb;
+  background: var(--hover-bg);
   border: none;
   cursor: pointer;
   display: flex;
@@ -1020,22 +1032,22 @@ onUnmounted(() => {
 }
 
 .edit-avatar-btn:hover {
-  background: #d8dadf;
+  background: var(--border-color);
 }
 
 .edit-avatar-btn svg {
   width: 20px;
   height: 20px;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .photo-menu {
   position: absolute;
   bottom: -5px;
   right: 50px;
-  background: white;
+  background: var(--bg-card);
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px var(--shadow-color);
   padding: 0.5rem 0;
   z-index: 30;
   min-width: 180px;
@@ -1052,12 +1064,12 @@ onUnmounted(() => {
   cursor: pointer;
   transition: background 0.2s;
   font-size: 0.9rem;
-  color: #050505;
+  color: var(--text-main);
   text-align: left;
 }
 
 .menu-item:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .menu-item.delete {
@@ -1081,7 +1093,7 @@ onUnmounted(() => {
 .user-name {
   font-size: 1.75rem; /* Más compacto */
   font-weight: 700; /* Negrita */
-  color: #050505; /* Color oscuro */
+  color: var(--text-main); /* Color principal */
   margin: 0 0 0.25rem 0; /* Menor margen inferior */
   word-wrap: break-word; /* Permitir quiebre de palabra */
   line-height: 1.2; /* Mejorar legibilidad */
@@ -1117,7 +1129,7 @@ onUnmounted(() => {
 .user-direccion,
 .user-universidad {
   font-size: 0.85rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0;
   line-height: 1.3;
 }
@@ -1149,7 +1161,7 @@ onUnmounted(() => {
 }
 
 .btn-primary {
-  background: #03837b;
+  background: var(--primary-color);
   color: white;
 }
 
@@ -1170,8 +1182,8 @@ onUnmounted(() => {
 
 .btn-more-options {
   background: transparent;
-  border: 1px solid #ccd0d5;
-  color: #050505;
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
   border-radius: 8px;
   width: 38px;
   height: 38px;
@@ -1183,7 +1195,7 @@ onUnmounted(() => {
 }
 
 .btn-more-options:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
   border-color: #bec3c9;
 }
 
@@ -1192,10 +1204,10 @@ onUnmounted(() => {
   top: 100%;
   right: 0;
   margin-top: 0.5rem;
-  background: white;
-  border: 1px solid #e4e6eb;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px var(--shadow-color);
   min-width: 200px;
   overflow: hidden;
   z-index: 10;
@@ -1205,7 +1217,7 @@ onUnmounted(() => {
   display: block;
   width: 100%;
   padding: 0.75rem 1rem;
-  background: white;
+  background: var(--bg-card);
   border: none;
   text-align: left;
   cursor: pointer;
@@ -1214,7 +1226,7 @@ onUnmounted(() => {
 }
 
 .more-dropdown-item:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .more-dropdown-item.report {
@@ -1231,16 +1243,16 @@ onUnmounted(() => {
 }
 
 .btn-secondary {
-  background: #e4e6eb;
-  color: #050505;
+  background: var(--hover-bg);
+  color: var(--text-main);
 }
 
 .btn-secondary:hover {
-  background: #d8dadf;
+  background: var(--border-color);
 }
 
 .btn-secondary.active {
-  background: #03837b;
+  background: var(--primary-color);
   color: white;
 }
 
@@ -1317,16 +1329,17 @@ onUnmounted(() => {
 }
 
 .info-card {
-  background: white;
+  background: var(--bg-card);
   border-radius: 8px;
   padding: 1rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 2px var(--shadow-color);
+  border: 1px solid var(--border-color);
 }
 
 .card-title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 1rem 0;
 }
 
@@ -1341,7 +1354,7 @@ onUnmounted(() => {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #f0f2f5;
+  background: var(--hover-bg);
   border: none;
   display: flex;
   align-items: center;
@@ -1351,13 +1364,13 @@ onUnmounted(() => {
 }
 
 .btn-icon:hover {
-  background: #e4e6eb;
+  background: var(--border-color);
 }
 
 .btn-icon svg {
   width: 20px;
   height: 20px;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .info-items {
@@ -1381,7 +1394,7 @@ onUnmounted(() => {
 
 .info-label {
   font-size: 0.8rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0 0 0.25rem 0;
   display: flex;
   align-items: center;
@@ -1395,7 +1408,7 @@ onUnmounted(() => {
 
 .info-value {
   font-size: 0.95rem;
-  color: #050505;
+  color: var(--text-main);
   font-weight: 500;
   margin: 0;
 }
@@ -1413,13 +1426,13 @@ onUnmounted(() => {
 .bio-section {
   margin-top: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid #e4e6eb;
+  border-top: 1px solid var(--border-color);
 }
 
 .bio-section h4 {
   font-size: 1rem;
   margin: 0 0 0.5rem 0;
-  color: #050505;
+  color: var(--text-main);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -1427,7 +1440,7 @@ onUnmounted(() => {
 
 .bio-text {
   font-size: 0.95rem;
-  color: #050505;
+  color: var(--text-main);
   line-height: 1.5;
   margin: 0;
 }
@@ -1440,21 +1453,21 @@ onUnmounted(() => {
 
 .hobby-tag {
   padding: 0.4rem 0.8rem;
-  background: #e7f3f1;
-  color: #03837b;
+  background: var(--hover-bg);
+  color: var(--primary-color);
   border-radius: 16px;
   font-size: 0.85rem;
   font-weight: 600;
 }
 
 .empty-text {
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.9rem;
   margin: 0;
 }
 
 .stats-card {
-  background: #03837b;
+  background: var(--primary-color);
   color: white;
 }
 
@@ -1517,7 +1530,7 @@ onUnmounted(() => {
 .section-title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 1rem 0;
 }
 
@@ -1529,7 +1542,7 @@ onUnmounted(() => {
 
 /* DEBUG */
 .error-debug {
-  background: #fee;
+  background: rgba(228, 30, 63, 0.1);
   border: 1px solid #c41e3a;
   border-radius: 8px;
   padding: 1rem;
@@ -1542,16 +1555,17 @@ onUnmounted(() => {
 }
 
 .posts-loading {
-  background: white;
+  background: var(--bg-card);
   border-radius: 8px;
   padding: 3rem;
   text-align: center;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 2px var(--shadow-color);
+  border: 1px solid var(--border-color);
 }
 
 .posts-loading p {
   margin-top: 1rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .posts-list {
@@ -1561,11 +1575,12 @@ onUnmounted(() => {
 }
 
 .empty-state {
-  background: white;
+  background: var(--bg-card);
   border-radius: 8px;
   padding: 3rem;
   text-align: center;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 2px var(--shadow-color);
+  border: 1px solid var(--border-color);
 }
 
 .empty-icon {
@@ -1574,12 +1589,12 @@ onUnmounted(() => {
 }
 
 .empty-state h4 {
-  color: #050505;
+  color: var(--text-main);
   margin-bottom: 0.5rem;
 }
 
 .empty-state p {
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 /* Responsive */

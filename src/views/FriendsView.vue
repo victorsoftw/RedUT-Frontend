@@ -93,13 +93,13 @@ const activeTab = ref('friends')
 .page-title {
   font-size: 2rem;
   font-weight: 700;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 0.5rem 0;
 }
 
 .page-description {
   font-size: 0.95rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0;
   max-width: 600px;
 }
@@ -108,10 +108,11 @@ const activeTab = ref('friends')
   display: flex;
   gap: 0.5rem;
   margin-bottom: 1.5rem;
-  background: white;
+  background: var(--bg-card);
   padding: 0.5rem;
   border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px var(--shadow-color);
+  border: 1px solid var(--border-color);
   overflow-x: auto;
 }
 
@@ -124,7 +125,7 @@ const activeTab = ref('friends')
   padding: 0.75rem 1.5rem;
   border: none;
   background: transparent;
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -139,8 +140,8 @@ const activeTab = ref('friends')
 }
 
 .tab:hover {
-  background: #f0f2f5;
-  color: #050505;
+  background: var(--hover-bg);
+  color: var(--text-main);
 }
 
 .tab.active {

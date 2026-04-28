@@ -153,12 +153,13 @@ onMounted(() => {
 
 <style scoped>
 .notifications-page {
-  background: white;
+  background: var(--bg-card);
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px var(--shadow-color);
   padding: 1.5rem;
   max-width: 800px;
   margin: 0 auto;
+  border: 1px solid var(--border-color);
 }
 
 .header-section {
@@ -170,13 +171,13 @@ onMounted(() => {
 
 .header-section h2 {
   margin: 0;
-  color: #050505;
+  color: var(--text-main);
   font-size: 1.5rem;
 }
 
 .btn-secondary {
-  background: #f0f2f5;
-  color: #050505;
+  background: var(--hover-bg);
+  color: var(--text-main);
   border: none;
   font-weight: 600;
   padding: 0.5rem 1rem;
@@ -186,14 +187,14 @@ onMounted(() => {
 }
 
 .btn-secondary:hover {
-  background: #e4e6eb;
+  background: var(--border-color);
 }
 
 .filter-tabs {
   display: flex;
   gap: 1rem;
   margin-bottom: 1.5rem;
-  border-bottom: 1px solid #e4e6eb;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .filter-btn {
@@ -202,7 +203,7 @@ onMounted(() => {
   border-bottom: 3px solid transparent;
   padding: 0.75rem 0.5rem;
   font-weight: 600;
-  color: #65676b;
+  color: var(--text-secondary);
   cursor: pointer;
   font-size: 1rem;
   transition: all 0.2s;
@@ -226,8 +227,8 @@ onMounted(() => {
 .spinner {
   width: 36px;
   height: 36px;
-  border: 4px solid rgba(0, 180, 157, 0.2);
-  border-top-color: #03837b;
+  border: 4px solid var(--border-color);
+  border-top-color: var(--primary-color);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -248,28 +249,28 @@ onMounted(() => {
   gap: 1rem;
   padding: 1rem;
   border-radius: 8px;
-  border: 1px solid #f0f2f5;
+  border: 1px solid var(--border-color);
   transition: background 0.2s;
 }
 
 .notification-card:hover {
-  background: #fafafa;
+  background: var(--hover-bg);
 }
 
 .notification-card.unread {
-  background: rgba(0, 180, 157, 0.05);
-  border-color: rgba(0, 180, 157, 0.2);
+  background: var(--hover-bg);
+  border-color: var(--primary-color);
 }
 
 .notification-card.unread:hover {
-  background: rgba(0, 180, 157, 0.1);
+  background: var(--border-color);
 }
 
 .notif-icon-circle {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: #e4e6eb;
+  background: var(--hover-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -290,7 +291,7 @@ onMounted(() => {
 
 .notif-message {
   margin: 0 0 0.25rem 0;
-  color: #050505;
+  color: var(--text-main);
   font-size: 1rem;
   line-height: 1.4;
 }
@@ -336,12 +337,12 @@ onMounted(() => {
 }
 
 .delete-btn {
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .delete-btn:hover {
   color: #e41e3f;
-  background: #ffebee;
+  background: var(--hover-bg);
 }
 
 /* Empty State */
@@ -363,7 +364,7 @@ onMounted(() => {
 
 .empty-state h3 {
   margin: 0 0 0.5rem 0;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .empty-state p {

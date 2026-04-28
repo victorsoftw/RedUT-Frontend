@@ -35,9 +35,9 @@
     </div>
     
     <div v-else class="empty-state glass-panel" style="text-align: center; padding: 3rem;">
-      <i class="fas fa-bullhorn" style="font-size: 3rem; color: #4B5563; margin-bottom: 1rem;"></i>
+      <i class="fas fa-bullhorn" style="font-size: 3rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
       <h3>No hay anuncios ni noticias</h3>
-      <p style="color: #9CA3AF;">Aún no has publicado nada. Crea tu primera publicación ahora.</p>
+      <p style="color: var(--text-secondary);">Aún no has publicado nada. Crea tu primera publicación ahora.</p>
     </div>
 
     <!-- Modal Crear Noticia -->
@@ -200,7 +200,7 @@ export default {
 
 .btn-primary { background-color: #3B82F6; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s ease; }
 .btn-primary:hover { background-color: #2563EB; transform: translateY(-1px); }
-.btn-secondary { background: #f0f2f5; color: #050505; border: 1px solid #e4e6eb; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.btn-secondary { background: var(--bg-layout); color: var(--text-main); border: 1px solid var(--border-color); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
 
 .glass-panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
 
@@ -211,8 +211,8 @@ export default {
 
 .news-meta { display: flex; gap: 0.75rem; align-items: center; }
 .badge { padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: 600; text-transform: uppercase; font-size: 0.7rem; }
-.badge.noticia { background: rgba(16, 185, 129, 0.2); color: #34D399; }
-.badge.anuncio { background: rgba(245, 158, 11, 0.2); color: #FBBF24; }
+.badge.noticia { background: var(--badge-sports-bg); color: var(--badge-sports-text); }
+.badge.anuncio { background: var(--badge-social-bg); color: var(--badge-social-text); }
 .badge-urgent { background: #EF4444; color: white; padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: bold; font-size: 0.7rem; display: flex; align-items: center; gap: 0.3rem; }
 
 .news-title { font-size: 1.25rem; color: var(--text-main); margin: 0; }
@@ -220,16 +220,16 @@ export default {
 
 .news-footer { display: flex; justify-content: flex-end; border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 0.5rem; }
 .actions { display: flex; gap: 0.5rem; }
-.btn-icon { background: #f0f2f5; border: none; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.btn-icon { background: var(--bg-layout); border: none; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
 .text-blue { color: #60A5FA; } .text-red { color: #F87171; }
-.btn-icon:hover { background: rgba(255,255,255,0.1); }
+.btn-icon:hover { background: var(--hover-bg); }
 
 /* Modal Styles */
 .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 100; }
 .modal-content { width: 100%; max-width: 600px; padding: 0; display: flex; flex-direction: column; }
-.modal-header { padding: 1.5rem; border-bottom: 1px solid #e4e6eb; display: flex; justify-content: space-between; align-items: center; }
-.modal-header h2 { margin: 0; color: #050505; font-size: 1.25rem; }
-.btn-close { background: none; border: none; color: #65676b; font-size: 1.25rem; cursor: pointer; }
+.modal-header { padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+.modal-header h2 { margin: 0; color: var(--text-main); font-size: 1.25rem; }
+.btn-close { background: none; border: none; color: var(--text-secondary); font-size: 1.25rem; cursor: pointer; }
 .modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
 .form-row { display: flex; gap: 1rem; align-items: flex-end; }
 .form-group label { display: block; margin-bottom: 0.4rem; color: var(--text-main); font-size: 0.85rem; font-weight: 500; }
@@ -242,7 +242,7 @@ export default {
 .file-btn { background: rgba(59, 130, 246, 0.1); color: #60A5FA; padding: 0.6rem 1rem; border-radius: 6px; border: 1px dashed rgba(59, 130, 246, 0.4); cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s; }
 .pdf-btn { background: rgba(239, 68, 68, 0.1); color: #F87171; border-color: rgba(239, 68, 68, 0.4); }
 
-.modal-footer { padding: 1.5rem; border-top: 1px solid #e4e6eb; display: flex; justify-content: flex-end; gap: 1rem; }
+.modal-footer { padding: 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 1rem; }
 
 /* Switch Toggle */
 .toggle-container { display: flex; flex-direction: column; align-items: center; }

@@ -217,7 +217,7 @@ onUnmounted(() => {
   padding: 0.15rem 0.35rem;
   border-radius: 10px;
   line-height: 1;
-  border: 2px solid #03837b; /* Match the header color */
+  border: 2px solid var(--navbar-bg); /* Match the header color */
 }
 
 /* Panel Menu */
@@ -226,12 +226,12 @@ onUnmounted(() => {
   top: calc(100% + 5px);
   right: -10px;
   width: 350px;
-  background: white;
+  background: var(--bg-card);
   border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 20px var(--shadow-color);
   z-index: 1000;
   overflow: hidden;
-  border: 1px solid #e4e6eb;
+  border: 1px solid var(--border-color);
 }
 
 .dropdown-enter-active,
@@ -248,18 +248,18 @@ onUnmounted(() => {
 
 .panel-header {
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #e4e6eb;
+  border-bottom: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  background: white;
+  background: var(--bg-card);
 }
 
 .panel-header h3 {
   margin: 0;
   font-size: 1.1rem;
   font-weight: bold;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .header-actions {
@@ -271,7 +271,7 @@ onUnmounted(() => {
 .mark-read-btn, .view-all-btn {
   background: transparent;
   border: none;
-  color: #03837b;
+  color: var(--primary-color);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -319,7 +319,7 @@ onUnmounted(() => {
   padding: 1rem 1.25rem;
   cursor: pointer;
   transition: background 0.2s;
-  border-bottom: 1px solid #f0f2f5;
+  border-bottom: 1px solid var(--border-color);
   text-decoration: none;
   color: inherit;
 }
@@ -329,7 +329,7 @@ onUnmounted(() => {
 }
 
 .notification-item:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .notification-item.unread {
@@ -348,7 +348,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   font-size: 1.2rem;
-  background: #e4e6eb;
+  background: var(--bg-layout);
   flex-shrink: 0;
 }
 
@@ -365,7 +365,7 @@ onUnmounted(() => {
 .notif-text {
   margin: 0 0 0.25rem 0;
   font-size: 0.9rem;
-  color: #050505;
+  color: var(--text-main);
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -376,14 +376,14 @@ onUnmounted(() => {
 
 .notif-time {
   font-size: 0.75rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .notif-status {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #03837b;
+  background: var(--primary-color);
   margin-top: 5px;
   flex-shrink: 0;
 }
@@ -395,7 +395,7 @@ onUnmounted(() => {
   justify-content: center;
   padding: 3rem 1rem;
   text-align: center;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .empty-icon {

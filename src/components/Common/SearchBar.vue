@@ -212,7 +212,7 @@ onUnmounted(() => {
   position: relative;
   display: flex;
   align-items: center;
-  background: #f0f2f5;
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 20px;
   padding: 0.4rem 1rem;
   transition: all 0.2s;
@@ -220,15 +220,15 @@ onUnmounted(() => {
 }
 
 .search-input-wrapper.is-focused {
-  background: white;
-  border-color: #03837b;
-  box-shadow: 0 0 0 3px rgba(0, 180, 157, 0.1);
+  background: var(--bg-card);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px var(--shadow-color);
 }
 
 .search-icon {
   width: 18px;
   height: 18px;
-  color: #65676b;
+  color: rgba(255, 255, 255, 0.7);
   flex-shrink: 0;
 }
 
@@ -238,16 +238,20 @@ onUnmounted(() => {
   background: transparent;
   padding: 0.2rem 0.5rem;
   font-size: 0.95rem;
-  color: #050505;
+  color: white;
   font-family: inherit;
   outline: none;
+}
+
+.search-input::placeholder {
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .clear-btn {
   background: transparent;
   border: none;
   cursor: pointer;
-  color: #65676b;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -258,7 +262,7 @@ onUnmounted(() => {
 }
 
 .clear-btn:hover {
-  background: #e4e6eb;
+  background: var(--hover-bg);
 }
 
 .clear-btn svg {
@@ -272,10 +276,10 @@ onUnmounted(() => {
   top: calc(100% + 5px);
   left: 0;
   width: 100%;
-  background: white;
+  background: var(--bg-card);
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  border: 1px solid #e4e6eb;
+  box-shadow: 0 4px 12px var(--shadow-color);
+  border: 1px solid var(--border-color);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -297,7 +301,7 @@ onUnmounted(() => {
   margin: 0;
   padding: 0.5rem 1rem;
   font-size: 0.85rem;
-  color: #65676b;
+  color: var(--text-secondary);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -308,14 +312,14 @@ onUnmounted(() => {
   align-items: center;
   gap: 0.75rem;
   padding: 1rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .spinner {
   width: 20px;
   height: 20px;
-  border: 2px solid #e4e6eb;
-  border-top-color: #03837b;
+  border: 2px solid var(--border-color);
+  border-top-color: var(--primary-color);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -355,18 +359,18 @@ onUnmounted(() => {
   gap: 0.75rem;
   cursor: pointer;
   font-size: 0.95rem;
-  color: #050505;
+  color: var(--text-main);
   transition: background 0.2s;
 }
 
 .history-item:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .history-icon {
   width: 20px;
   height: 20px;
-  color: #b0b3b8;
+  color: var(--text-secondary);
 }
 
 /* Resultados rápidos */
@@ -385,7 +389,7 @@ onUnmounted(() => {
 }
 
 .result-item:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .result-avatar-wrapper {
@@ -397,7 +401,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .result-avatar {
@@ -418,7 +422,7 @@ onUnmounted(() => {
 
 .result-name {
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   font-size: 0.95rem;
   white-space: nowrap;
   overflow: hidden;
@@ -427,7 +431,7 @@ onUnmounted(() => {
 
 .result-sub {
   font-size: 0.8rem;
-  color: #65676b;
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -436,23 +440,23 @@ onUnmounted(() => {
 .view-all-btn {
   width: 100%;
   padding: 0.75rem;
-  background: #f0f2f5;
+  background: var(--hover-bg);
   border: none;
-  color: #03837b;
+  color: var(--primary-color);
   font-weight: 600;
   cursor: pointer;
-  border-top: 1px solid #e4e6eb;
+  border-top: 1px solid var(--border-color);
   transition: background 0.2s;
 }
 
 .view-all-btn:hover {
-  background: #e4e6eb;
+  background: var(--border-color);
 }
 
 .empty-state {
   padding: 1rem;
   text-align: center;
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.95rem;
 }
 </style>

@@ -270,9 +270,10 @@ onUnmounted(() => {
 .search-input {
   width: 100%;
   padding: 0.6rem 1rem;
-  border: 1px solid #e4e6eb;
+  border: 1px solid var(--border-color);
   border-radius: 20px;
-  background: #f0f2f5;
+  background: var(--bg-card);
+  color: var(--text-main);
   font-size: 0.95rem;
 }
 
@@ -320,7 +321,7 @@ onUnmounted(() => {
 .dropdown-icon {
   width: 16px;
   height: 16px;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .dropdown-menu {
@@ -478,8 +479,8 @@ onUnmounted(() => {
   padding: 1rem;
   font-weight: bold;
   font-size: 1.1rem;
-  border-bottom: 1px solid #e4e6eb;
-  color: #033d3c;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-main);
   margin-bottom: 1rem;
 }
 
@@ -488,7 +489,7 @@ onUnmounted(() => {
   border: none;
   font-size: 1.5rem;
   cursor: pointer;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 /* === RESPONSIVE MODERNO === */
@@ -511,7 +512,7 @@ onUnmounted(() => {
     position: fixed;
     top: 0;
     height: 100vh;
-    background: white;
+    background: var(--bg-card);
     z-index: 1020;
     transition: transform 0.3s ease;
     padding: 0 1rem;

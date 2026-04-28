@@ -122,7 +122,7 @@ export default {
 }
 
 .page-subtitle {
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.95rem;
   margin: 0;
 }
@@ -230,7 +230,7 @@ export default {
   justify-content: space-between;
   height: 200px;
   padding-top: 1rem;
-  border-bottom: 1px solid #e4e6eb;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .bar-container {

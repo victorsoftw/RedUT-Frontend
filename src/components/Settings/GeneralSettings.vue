@@ -124,13 +124,13 @@ const handleSubmit = async () => {
 .section-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 0.5rem 0;
 }
 
 .section-description {
   font-size: 0.95rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0 0 2rem 0;
 }
 
@@ -146,7 +146,7 @@ const handleSubmit = async () => {
   justify-content: space-between;
   align-items: center;
   padding: 1.5rem;
-  background: #f8f9fa;
+  background: var(--bg-layout);
   border-radius: 8px;
   gap: 2rem;
 }
@@ -158,13 +158,13 @@ const handleSubmit = async () => {
 .setting-label {
   font-size: 1rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 0.25rem 0;
 }
 
 .setting-description {
   font-size: 0.85rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0;
   line-height: 1.4;
 }
@@ -177,17 +177,18 @@ const handleSubmit = async () => {
 /* Select */
 .select-input {
   padding: 0.5rem 1rem;
-  border: 1px solid #ccd0d5;
+  border: 1px solid var(--border-color);
   border-radius: 6px;
   font-size: 0.95rem;
-  background: white;
+  background: var(--bg-card);
+  color: var(--text-main);
   cursor: pointer;
   min-width: 150px;
 }
 
 .select-input:focus {
   outline: none;
-  border-color: #03837b;
+  border-color: var(--primary-color);
 }
 
 /* Toggle Switch */
@@ -211,7 +212,7 @@ const handleSubmit = async () => {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: #ccd0d5;
+  background-color: var(--border-color);
   transition: 0.3s;
   border-radius: 28px;
 }
@@ -223,13 +224,13 @@ const handleSubmit = async () => {
   width: 20px;
   left: 4px;
   bottom: 4px;
-  background-color: white;
+  background-color: var(--bg-card);
   transition: 0.3s;
   border-radius: 50%;
 }
 
 .toggle-switch input:checked + .toggle-slider {
-  background-color: #03837b;
+  background-color: var(--primary-color);
 }
 
 .toggle-switch input:checked + .toggle-slider:before {
@@ -261,12 +262,12 @@ const handleSubmit = async () => {
   display: flex;
   justify-content: flex-end;
   padding-top: 1rem;
-  border-top: 1px solid #e4e6eb;
+  border-top: 1px solid var(--border-color);
 }
 
 .btn-primary {
   padding: 0.75rem 2rem;
-  background: #03837b;
+  background: var(--primary-color);
   color: white;
   border: none;
   border-radius: 8px;
@@ -277,11 +278,11 @@ const handleSubmit = async () => {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #033d3c;
+  background: var(--hover-bg);
 }
 
 .btn-primary:disabled {
-  background: #ccd0d5;
+  background: var(--border-color);
   cursor: not-allowed;
 }
 

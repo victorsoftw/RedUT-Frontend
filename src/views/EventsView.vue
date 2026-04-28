@@ -107,33 +107,34 @@ onMounted(() => {
 }
 
 .events-header {
-  background: white;
+  background: var(--bg-card);
   padding: 2rem;
   border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 2px var(--shadow-color);
   margin-bottom: 1.5rem;
   text-align: center;
+  border: 1px solid var(--border-color);
 }
 
 .events-header h2 {
   margin: 0 0 0.5rem 0;
   font-size: 1.8rem;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .events-header p {
   margin: 0;
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 1rem;
 }
 
 .tabs-container {
-  display: flex;
-  background: white;
+  background: var(--bg-card);
   padding: 0.5rem;
   border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 2px var(--shadow-color);
   margin-bottom: 1.5rem;
+  border: 1px solid var(--border-color);
 }
 
 .tab-btn {
@@ -143,14 +144,14 @@ onMounted(() => {
   padding: 0.75rem;
   font-weight: 600;
   font-size: 0.95rem;
-  color: #65676b;
+  color: var(--text-secondary);
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.2s;
 }
 
 .tab-btn:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .tab-btn.active {
@@ -164,14 +165,14 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: 4rem 0;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .spinner {
   width: 40px;
   height: 40px;
-  border: 4px solid #e4e6eb;
-  border-top-color: #03837b;
+  border: 4px solid var(--border-color);
+  border-top-color: var(--primary-color);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 1rem;
@@ -182,12 +183,13 @@ onMounted(() => {
 }
 
 .empty-state {
-  background: white;
+  background: var(--bg-card);
   border-radius: 12px;
   padding: 4rem 2rem;
   text-align: center;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-  color: #65676b;
+  box-shadow: 0 1px 2px var(--shadow-color);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
 }
 
 .empty-icon {
@@ -198,7 +200,7 @@ onMounted(() => {
 
 .empty-state h3 {
   margin: 0 0 0.5rem 0;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .items-list {

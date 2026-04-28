@@ -125,10 +125,11 @@ onMounted(() => {
 
 <style scoped>
 .friends-list-container {
-  background: white;
+  background: var(--bg-card);
   border-radius: 8px;
   padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px var(--shadow-color);
+  border: 1px solid var(--border-color);
 }
 
 .list-header {
@@ -146,14 +147,14 @@ onMounted(() => {
   gap: 0.5rem;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #050505;
+  color: var(--text-main);
   margin: 0;
 }
 
 .list-title svg {
   width: 24px;
   height: 24px;
-  color: #03837b;
+  color: var(--primary-color);
 }
 
 .search-box {
@@ -169,13 +170,15 @@ onMounted(() => {
   transform: translateY(-50%);
   width: 20px;
   height: 20px;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .search-input {
   width: 100%;
   padding: 0.75rem 1rem 0.75rem 2.5rem;
-  border: 1px solid #e4e6eb;
+  border: 1px solid var(--border-color);
+  background: var(--bg-layout);
+  color: var(--text-main);
   border-radius: 20px;
   font-size: 0.9rem;
   transition: all 0.2s;
@@ -183,8 +186,8 @@ onMounted(() => {
 
 .search-input:focus {
   outline: none;
-  border-color: #03837b;
-  box-shadow: 0 0 0 3px rgba(0, 180, 157, 0.1);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px var(--shadow-color);
 }
 
 .loading-state {
@@ -199,8 +202,8 @@ onMounted(() => {
 .spinner {
   width: 40px;
   height: 40px;
-  border: 4px solid #f0f2f5;
-  border-top-color: #03837b;
+  border: 4px solid var(--hover-bg);
+  border-top-color: var(--primary-color);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -210,7 +213,7 @@ onMounted(() => {
 }
 
 .loading-state p {
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
@@ -226,19 +229,19 @@ onMounted(() => {
 
 .empty-state h4 {
   font-size: 1.25rem;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 0.5rem 0;
 }
 
 .empty-state p {
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0 0 1.5rem 0;
 }
 
 .btn-primary {
   display: inline-block;
   padding: 0.75rem 1.5rem;
-  background: #03837b;
+  background: var(--primary-color);
   color: white;
   border-radius: 8px;
   text-decoration: none;
@@ -247,7 +250,7 @@ onMounted(() => {
 }
 
 .btn-primary:hover {
-  background: #033d3c;
+  background: var(--hover-bg);
   transform: translateY(-2px);
 }
 

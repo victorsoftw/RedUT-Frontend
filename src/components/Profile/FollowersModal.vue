@@ -187,14 +187,14 @@ onMounted(() => {
 }
 
 .modal-container {
-  background: white;
+  background: var(--bg-card);
   border-radius: 12px;
   width: 100%;
   max-width: 500px;
   max-height: 80vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 20px var(--shadow-color);
 }
 
 .modal-header {
@@ -202,13 +202,13 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #e4e6eb;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .modal-header h2 {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #050505;
+  color: var(--text-main);
   margin: 0;
 }
 
@@ -216,7 +216,7 @@ onMounted(() => {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #f0f2f5;
+  background: var(--hover-bg);
   border: none;
   display: flex;
   align-items: center;
@@ -226,18 +226,18 @@ onMounted(() => {
 }
 
 .close-btn:hover {
-  background: #e4e6eb;
+  background: var(--border-color);
 }
 
 .close-btn svg {
   width: 20px;
   height: 20px;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .tabs {
   display: flex;
-  border-bottom: 1px solid #e4e6eb;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .tab {
@@ -247,18 +247,18 @@ onMounted(() => {
   border: none;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #65676b;
+  color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.2s;
   position: relative;
 }
 
 .tab:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .tab.active {
-  color: #03837b;
+  color: var(--primary-color);
 }
 
 .tab.active::after {
@@ -268,7 +268,7 @@ onMounted(() => {
   left: 0;
   right: 0;
   height: 3px;
-  background: #03837b;
+  background: var(--primary-color);
 }
 
 .loading-state {
@@ -282,8 +282,8 @@ onMounted(() => {
 .spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid #f0f2f5;
-  border-top-color: #03837b;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--primary-color);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -294,7 +294,7 @@ onMounted(() => {
 
 .loading-state p {
   margin-top: 1rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .modal-content {
@@ -306,7 +306,7 @@ onMounted(() => {
 .empty-state {
   padding: 3rem 1rem;
   text-align: center;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .users-list {
@@ -326,7 +326,7 @@ onMounted(() => {
 }
 
 .user-item:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .user-avatar {
@@ -334,7 +334,7 @@ onMounted(() => {
   height: 50px;
   border-radius: 50%;
   object-fit: cover;
-  background: #e4e6eb;
+  background: var(--bg-layout);
 }
 
 .user-info {
@@ -344,13 +344,13 @@ onMounted(() => {
 .user-info h4 {
   font-size: 0.95rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 0.25rem 0;
 }
 
 .user-info p {
   font-size: 0.85rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -360,16 +360,16 @@ onMounted(() => {
 }
 
 .modal-content::-webkit-scrollbar-track {
-  background: #f0f2f5;
+  background: var(--bg-layout);
 }
 
 .modal-content::-webkit-scrollbar-thumb {
-  background: #ccd0d5;
+  background: var(--border-color);
   border-radius: 4px;
 }
 
 .modal-content::-webkit-scrollbar-thumb:hover {
-  background: #b8bec3;
+  background: var(--text-secondary);
 }
 
 @media (max-width: 640px) {

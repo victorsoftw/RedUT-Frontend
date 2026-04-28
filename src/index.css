@@ -22,6 +22,16 @@
   --primary-color: #03837b;
   --hover-bg: #f0f2f5;
   --shadow-color: rgba(0, 180, 157, 0.3);
+  
+  /* Badges */
+  --badge-academic-bg: rgba(59, 130, 246, 0.15);
+  --badge-academic-text: #3b82f6;
+  --badge-cultural-bg: rgba(167, 139, 250, 0.15);
+  --badge-cultural-text: #8b5cf6;
+  --badge-sports-bg: rgba(16, 185, 129, 0.15);
+  --badge-sports-text: #10b981;
+  --badge-social-bg: rgba(245, 158, 11, 0.15);
+  --badge-social-text: #f59e0b;
 }
 
 [data-theme="redut"] {
@@ -36,6 +46,16 @@
   --primary-color: #033d3c;
   --hover-bg: #e8f5f2;
   --shadow-color: rgba(0, 61, 60, 0.3);
+
+  /* Badges */
+  --badge-academic-bg: rgba(59, 130, 246, 0.2);
+  --badge-academic-text: #2563eb;
+  --badge-cultural-bg: rgba(167, 139, 250, 0.2);
+  --badge-cultural-text: #7c3aed;
+  --badge-sports-bg: rgba(16, 185, 129, 0.2);
+  --badge-sports-text: #059669;
+  --badge-social-bg: rgba(245, 158, 11, 0.2);
+  --badge-social-text: #d97706;
 }
 
 [data-theme="dark"] {
@@ -50,6 +70,16 @@
   --primary-color: #03837b;
   --hover-bg: rgba(255, 255, 255, 0.05);
   --shadow-color: rgba(0, 0, 0, 0.5);
+
+  /* Badges */
+  --badge-academic-bg: rgba(96, 165, 250, 0.2);
+  --badge-academic-text: #60a5fa;
+  --badge-cultural-bg: rgba(167, 139, 250, 0.2);
+  --badge-cultural-text: #a78bfa;
+  --badge-sports-bg: rgba(52, 211, 153, 0.2);
+  --badge-sports-text: #34d399;
+  --badge-social-bg: rgba(251, 191, 36, 0.2);
+  --badge-social-text: #fbbf24;
 }
 
 /* ============================================

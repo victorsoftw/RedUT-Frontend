@@ -79,12 +79,12 @@ const formatDate = (dateString) => {
 
 h2 {
   font-size: 1.5rem;
-  color: #050505;
+  color: var(--text-main);
   margin-bottom: 0.5rem;
 }
 
 .section-desc {
-  color: #65676b;
+  color: var(--text-secondary);
   margin-bottom: 2rem;
 }
 
@@ -94,17 +94,17 @@ h2 {
   align-items: center;
   justify-content: center;
   padding: 4rem 2rem;
-  background: white;
-  border: 1px solid #e4e6eb;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .spinner {
   width: 30px;
   height: 30px;
-  border: 3px solid #f0f2f5;
-  border-top-color: #03837b;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--primary-color);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 1rem;
@@ -127,11 +127,11 @@ h2 {
 }
 
 .report-card {
-  border: 1px solid #e4e6eb;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 1.25rem;
-  background: white;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  background: var(--bg-card);
+  box-shadow: 0 1px 3px var(--shadow-color);
 }
 
 .report-header {
@@ -139,13 +139,13 @@ h2 {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
-  border-bottom: 1px solid #f0f2f5;
+  border-bottom: 1px solid var(--border-color);
   padding-bottom: 0.75rem;
 }
 
 .report-id {
   font-weight: 700;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .status-badge {
@@ -166,15 +166,15 @@ h2 {
 
 .report-reason, .report-target {
   margin: 0 0 0.5rem 0;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .report-desc {
-  background: #f8f9fa;
+  background: var(--bg-layout);
   padding: 0.75rem;
   border-radius: 6px;
-  border-left: 3px solid #03837b;
-  color: #65676b;
+  border-left: 3px solid var(--primary-color);
+  color: var(--text-secondary);
   font-style: italic;
   font-size: 0.95rem;
   margin: 1rem 0 0 0;
@@ -185,11 +185,11 @@ h2 {
   justify-content: space-between;
   align-items: center;
   font-size: 0.85rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .resolution-date {
-  color: #03837b;
+  color: var(--primary-color);
   font-weight: 600;
 }
 </style>

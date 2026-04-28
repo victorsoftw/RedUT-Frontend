@@ -455,10 +455,10 @@ onUnmounted(() => {
   top: 100%;
   right: 0;
   margin-top: 0.5rem;
-  background: white;
-  border: 1px solid #e4e6eb;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px var(--shadow-color);
   min-width: 250px;
   overflow: hidden;
 }
@@ -466,9 +466,9 @@ onUnmounted(() => {
 .dropdown-item {
   display: block;
   padding: 0.75rem 1rem;
-  color: #050505;
+  color: var(--text-main);
   text-decoration: none;
-  background: white;
+  background: var(--bg-card);
   border: none;
   width: 100%;
   text-align: left;
@@ -478,12 +478,12 @@ onUnmounted(() => {
 }
 
 .dropdown-item:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .dropdown-divider {
   height: 1px;
-  background: #e4e6eb;
+  background: var(--border-color);
   margin: 0.5rem 0;
 }
 
@@ -665,8 +665,8 @@ onUnmounted(() => {
   padding: 1rem;
   font-weight: bold;
   font-size: 1.1rem;
-  border-bottom: 1px solid #e4e6eb;
-  color: #033d3c;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-main);
   margin-bottom: 1rem;
 }
 
@@ -675,7 +675,7 @@ onUnmounted(() => {
   border: none;
   font-size: 1.5rem;
   cursor: pointer;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 /* === RESPONSIVE MODERNO === */
@@ -698,7 +698,7 @@ onUnmounted(() => {
     position: fixed;
     top: 0;
     height: 100vh;
-    background: white;
+    background: var(--bg-card);
     z-index: 1020;
     transition: transform 0.3s ease;
     padding: 0 1rem;

@@ -182,25 +182,25 @@ const handleSubmit = async () => {
 }
 
 .modal-wrapper {
-  background: white;
+  background: var(--bg-card);
   width: 100%;
   max-width: 550px;
   max-height: 95vh; /* Evitar que supere la pantalla */
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  box-shadow: 0 10px 25px var(--shadow-color);
   display: flex; flex-direction: column;
 }
 
 .modal-header {
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #e4e6eb;
+  border-bottom: 1px solid var(--border-color);
   display: flex; justify-content: space-between; align-items: center;
 }
 
-.modal-header h2 { margin: 0; font-size: 1.25rem; color: #050505; }
-.close-btn { background: transparent; border: none; cursor: pointer; color: #65676b; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;}
-.close-btn:hover { background: #f0f2f5; color: #e41e3f; }
+.modal-header h2 { margin: 0; font-size: 1.25rem; color: var(--text-main); }
+.close-btn { background: transparent; border: none; cursor: pointer; color: var(--text-secondary); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;}
+.close-btn:hover { background: var(--hover-bg); color: #e41e3f; }
 .close-btn svg { width: 20px; height: 20px; }
 
 .modal-content { padding: 1.5rem; overflow-y: auto; flex: 1; }
@@ -209,15 +209,15 @@ const handleSubmit = async () => {
 .form-row { display: flex; gap: 1rem; }
 .form-row .form-group { flex: 1; }
 
-label { display: block; font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem; color: #050505; }
+label { display: block; font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-main); }
 input[type="text"], input[type="number"], select, textarea {
-  width: 100%; padding: 0.75rem; border: 1px solid #ccd0d5; border-radius: 8px; font-family: inherit; font-size: 0.95rem; background: white;
+  width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 0.95rem; background: var(--bg-layout); color: var(--text-main);
 }
-input:focus, select:focus, textarea:focus { outline: none; border-color: #03837b; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-color); }
 
 .file-input { display: none; }
 .upload-btn {
-  display: inline-block; padding: 0.75rem 1rem; background: #e8f5e9; color: #03837b; border-radius: 8px; cursor: pointer; font-weight: 600; text-align: center; border: 1px dashed #03837b; width: 100%;
+  display: inline-block; padding: 0.75rem 1rem; background: var(--hover-bg); color: var(--primary-color); border-radius: 8px; cursor: pointer; font-weight: 600; text-align: center; border: 1px dashed var(--primary-color); width: 100%;
 }
 .upload-btn.disabled { opacity: 0.5; pointer-events: none; }
 
@@ -225,7 +225,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #03837b
   display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap;
 }
 .preview-item {
-  width: 80px; height: 80px; position: relative; border-radius: 8px; overflow: hidden; border: 1px solid #e4e6eb;
+  width: 80px; height: 80px; position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color);
 }
 .preview-item img { width: 100%; height: 100%; object-fit: cover; }
 .remove-photo {
@@ -234,14 +234,14 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #03837b
 .remove-photo:hover { background: #e41e3f; }
 
 .modal-footer {
-  display: flex; justify-content: flex-end; gap: 1rem; padding: 1.25rem 1.5rem; border-top: 1px solid #e4e6eb; background: white;
+  display: flex; justify-content: flex-end; gap: 1rem; padding: 1.25rem 1.5rem; border-top: 1px solid var(--border-color); background: var(--bg-card); border-radius: 0 0 12px 12px;
 }
-.btn-cancel { background: transparent; border: none; font-weight: 600; color: #65676b; cursor: pointer; padding: 0.5rem 1rem; border-radius: 6px; }
-.btn-cancel:hover { background: #f0f2f5; }
+.btn-cancel { background: transparent; border: none; font-weight: 600; color: var(--text-secondary); cursor: pointer; padding: 0.5rem 1rem; border-radius: 6px; }
+.btn-cancel:hover { background: var(--hover-bg); }
 
-.btn-submit { background: #03837b; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: 600; cursor: pointer; min-width: 120px; display: flex; justify-content: center; }
-.btn-submit:hover:not(:disabled) { background: #033d3c; }
-.btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-submit { background: var(--primary-color); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: 600; cursor: pointer; min-width: 120px; display: flex; justify-content: center; }
+.btn-submit:hover:not(:disabled) { background: var(--hover-bg); }
+.btn-submit:disabled { background: var(--bg-layout); color: var(--text-secondary); cursor: not-allowed; border: 1px solid var(--border-color); }
 
 .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
 </style>

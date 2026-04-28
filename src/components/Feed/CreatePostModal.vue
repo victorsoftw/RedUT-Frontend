@@ -223,13 +223,13 @@ const handlePublish = async () => {
 }
 
 .modal-container {
-  background: white;
+  background: var(--bg-card);
   border-radius: 12px;
   width: 100%;
   max-width: 500px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 12px 48px var(--shadow-color);
 }
 
 .modal-header {
@@ -237,17 +237,17 @@ const handlePublish = async () => {
   align-items: center;
   justify-content: space-between;
   padding: 1rem;
-  border-bottom: 1px solid #e4e6eb;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .modal-header h3 {
   margin: 0;
   font-size: 1.25rem;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .close-btn {
-  background: #e4e6eb;
+  background: var(--hover-bg);
   border: none;
   width: 36px;
   height: 36px;
@@ -260,13 +260,13 @@ const handlePublish = async () => {
 }
 
 .close-btn:hover {
-  background: #d8dadf;
+  background: var(--border-color);
 }
 
 .close-btn svg {
   width: 20px;
   height: 20px;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .user-info {
@@ -286,13 +286,13 @@ const handlePublish = async () => {
 .user-info h4 {
   margin: 0;
   font-size: 0.95rem;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .user-career {
   margin: 0.2rem 0 0 0;
   font-size: 0.8rem;
-  color: #03837b;
+  color: var(--primary-color);
   font-weight: 600;
 }
 
@@ -307,7 +307,8 @@ const handlePublish = async () => {
   border: none;
   resize: none;
   font-size: 1.5rem;
-  color: #050505;
+  color: var(--text-main);
+  background: transparent;
   font-family: inherit;
   padding: 0.5rem 0;
 }
@@ -317,13 +318,13 @@ const handlePublish = async () => {
 }
 
 .post-textarea::placeholder {
-  color: #b0b3b8;
+  color: var(--text-secondary);
 }
 
 .char-counter {
   text-align: right;
   font-size: 0.8rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin-top: 0.5rem;
   transition: color 0.2s;
 }
@@ -386,7 +387,7 @@ const handlePublish = async () => {
 
 .add-options {
   padding: 0.75rem 1rem;
-  border: 1px solid #e4e6eb;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   margin: 0 1rem 1rem;
 }
@@ -394,7 +395,7 @@ const handlePublish = async () => {
 .options-label {
   margin: 0 0 0.75rem 0;
   font-size: 0.9rem;
-  color: #050505;
+  color: var(--text-main);
   font-weight: 600;
 }
 
@@ -416,11 +417,11 @@ const handlePublish = async () => {
   cursor: pointer;
   transition: background 0.2s;
   font-size: 0.85rem;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .option-btn:not(:disabled):hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .option-btn:disabled {
@@ -436,7 +437,7 @@ const handlePublish = async () => {
   width: calc(100% - 2rem);
   margin: 0 1rem 1rem;
   padding: 0.75rem;
-  background: #03837b;
+  background: var(--primary-color);
   color: white;
   border: none;
   border-radius: 8px;
@@ -447,12 +448,12 @@ const handlePublish = async () => {
 }
 
 .publish-btn:not(:disabled):hover {
-  background: #033d3c;
+  background: var(--hover-bg);
 }
 
 .publish-btn:disabled {
-  background: #e4e6eb;
-  color: #bcc0c4;
+  background: var(--bg-layout);
+  color: var(--text-secondary);
   cursor: not-allowed;
 }
 

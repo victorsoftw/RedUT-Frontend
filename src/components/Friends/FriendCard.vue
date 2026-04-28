@@ -156,9 +156,10 @@ const handleBlock = async () => {
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  background: white;
+  background: var(--bg-card);
   border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px var(--shadow-color);
+  border: 1px solid var(--border-color);
   transition: all 0.2s;
 }
 
@@ -176,7 +177,7 @@ const handleBlock = async () => {
   height: 60px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #e4e6eb;
+  border: 2px solid var(--border-color);
 }
 
 .friend-info {
@@ -187,7 +188,7 @@ const handleBlock = async () => {
 .friend-name {
   font-size: 1rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   text-decoration: none;
   display: block;
   margin-bottom: 0.25rem;
@@ -197,12 +198,12 @@ const handleBlock = async () => {
 }
 
 .friend-name:hover {
-  color: #03837b;
+  color: var(--primary-color);
 }
 
 .friend-username {
   font-size: 0.85rem;
-  color: #03837b;
+  color: var(--primary-color);
   margin: 0 0 0.25rem 0;
   display: flex;
   align-items: center;
@@ -211,7 +212,7 @@ const handleBlock = async () => {
 
 .badge-mutual {
   background: rgba(0, 180, 157, 0.15);
-  color: #03837b;
+  color: var(--primary-color);
   font-size: 0.7rem;
   font-weight: 700;
   padding: 0.15rem 0.4rem;
@@ -220,7 +221,7 @@ const handleBlock = async () => {
 
 .friend-career {
   font-size: 0.8rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -239,7 +240,7 @@ const handleBlock = async () => {
   height: 40px;
   border-radius: 50%;
   border: none;
-  background: #f0f2f5;
+  background: var(--bg-layout);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -251,11 +252,11 @@ const handleBlock = async () => {
 .btn-menu svg {
   width: 20px;
   height: 20px;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .btn-message {
-  background: #03837b;
+  background: var(--primary-color);
 }
 
 .btn-message svg {
@@ -263,21 +264,22 @@ const handleBlock = async () => {
 }
 
 .btn-message:hover {
-  background: #033d3c;
+  background: var(--hover-bg);
   transform: scale(1.05);
 }
 
 .btn-menu:hover {
-  background: #e4e6eb;
+  background: var(--border-color);
 }
 
 .dropdown-menu {
   position: absolute;
   top: 45px;
   right: 0;
-  background: white;
+  background: var(--bg-card);
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px var(--shadow-color);
+  border: 1px solid var(--border-color);
   padding: 0.5rem 0;
   z-index: 10;
   min-width: 200px;
@@ -294,12 +296,12 @@ const handleBlock = async () => {
   cursor: pointer;
   transition: background 0.2s;
   font-size: 0.9rem;
-  color: #050505;
+  color: var(--text-main);
   text-align: left;
 }
 
 .dropdown-item:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .dropdown-item.danger {

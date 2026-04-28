@@ -228,10 +228,11 @@ onMounted(() => {
 /* Sidebar */
 .sidebar-categories {
   width: 280px;
-  background: white;
+  background: var(--bg-card);
   border-radius: 12px;
   padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px var(--shadow-color);
+  border: 1px solid var(--border-color);
   position: sticky;
   top: 90px;
   flex-shrink: 0;
@@ -244,20 +245,20 @@ onMounted(() => {
 .sidebar-categories h3 {
   margin: 0 0 1rem 0;
   font-size: 1.2rem;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .market-search {
   display: flex;
   align-items: center;
-  background: #f0f2f5;
+  background: var(--hover-bg);
   border-radius: 20px;
   padding: 0.5rem 1rem;
 }
 
 .market-search .search-icon {
   margin-right: 0.5rem;
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
@@ -266,7 +267,7 @@ onMounted(() => {
   background: transparent;
   width: 100%;
   font-size: 0.95rem;
-  color: #050505;
+  color: var(--text-main);
   outline: none;
 }
 
@@ -284,13 +285,13 @@ onMounted(() => {
   cursor: pointer;
   border-radius: 8px;
   transition: background 0.2s;
-  color: #212121;
+  color: var(--text-main);
   font-weight: 500;
   margin-bottom: 0.25rem;
 }
 
 .category-list li:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .category-list li.active {
@@ -314,13 +315,13 @@ onMounted(() => {
 }
 
 .product-card {
-  background: white;
+  background: var(--bg-card);
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px var(--shadow-color);
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
-  border: 1px solid #f0f2f5;
+  border: 1px solid var(--border-color);
 }
 
 .product-card:hover {
@@ -332,7 +333,7 @@ onMounted(() => {
   width: 100%;
   height: 200px;
   position: relative;
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .product-image {
@@ -361,7 +362,7 @@ onMounted(() => {
   display: block;
   font-size: 1.25rem;
   font-weight: bold;
-  color: #050505;
+  color: var(--text-main);
   margin-bottom: 0.25rem;
 }
 
@@ -369,7 +370,7 @@ onMounted(() => {
   margin: 0 0 0.5rem 0;
   font-size: 1rem;
   font-weight: 500;
-  color: #212121;
+  color: var(--text-main);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -378,7 +379,7 @@ onMounted(() => {
 .product-location {
   margin: 0;
   font-size: 0.8rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 /* Loading & Empty state */
@@ -388,12 +389,12 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: 4rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
-.spinner { width: 40px; height: 40px; border: 4px solid #e4e6eb; border-top-color: #03837b; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1rem;}
+.spinner { width: 40px; height: 40px;  border: 4px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1rem;}
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.empty-state { text-align: center; padding: 4rem; color: #65676b; }
+.empty-state { text-align: center; padding: 4rem; color: var(--text-secondary); }
 .empty-icon { font-size: 4rem; margin-bottom: 1rem; opacity: 0.6; }
 .empty-state h3 { margin: 0 0 0.5rem 0; }
 

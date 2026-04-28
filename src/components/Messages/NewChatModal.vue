@@ -115,14 +115,14 @@ const selectUser = (user) => {
 }
 
 .modal-content {
-  background: white;
+  background: var(--bg-card);
   border-radius: 12px;
   width: 100%;
   max-width: 500px;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 32px var(--shadow-color);
 }
 
 .modal-header {
@@ -130,14 +130,14 @@ const selectUser = (user) => {
   align-items: center;
   justify-content: space-between;
   padding: 1rem 1.5rem;
-  border-bottom: 1px solid #e4e6eb;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .modal-header h3 {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .close-btn {
@@ -146,12 +146,12 @@ const selectUser = (user) => {
   padding: 0.5rem;
   border-radius: 50%;
   cursor: pointer;
-  color: #65676b;
+  color: var(--text-secondary);
   transition: background 0.2s;
 }
 
 .close-btn:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .close-btn svg {
@@ -177,23 +177,24 @@ const selectUser = (user) => {
   transform: translateY(-50%);
   width: 20px;
   height: 20px;
-  color: #65676b;
+  color: var(--text-secondary);
   pointer-events: none;
 }
 
 .search-input {
   width: 100%;
   padding: 0.75rem 1rem 0.75rem 3rem;
-  border: 1px solid #e4e6eb;
+  border: 1px solid var(--border-color);
   border-radius: 24px;
   font-size: 0.95rem;
-  background: #f0f2f5;
+  background: var(--bg-layout);
+  color: var(--text-main);
 }
 
 .search-input:focus {
   outline: none;
-  background: white;
-  border-color: #03837b;
+  background: var(--bg-card);
+  border-color: var(--primary-color);
 }
 
 .loading-users {
@@ -204,8 +205,8 @@ const selectUser = (user) => {
 }
 
 .spinner {
-  border: 3px solid #f0f2f5;
-  border-top: 3px solid #03837b;
+  border: 3px solid var(--border-color);
+  border-top: 3px solid var(--primary-color);
   border-radius: 50%;
   width: 40px;
   height: 40px;
@@ -235,7 +236,7 @@ const selectUser = (user) => {
 }
 
 .user-item:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .user-avatar {
@@ -255,7 +256,7 @@ const selectUser = (user) => {
   display: block;
   font-weight: 600;
   font-size: 0.95rem;
-  color: #050505;
+  color: var(--text-main);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -264,7 +265,7 @@ const selectUser = (user) => {
 .user-username {
   display: block;
   font-size: 0.85rem;
-  color: #65676b;
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -278,7 +279,7 @@ const selectUser = (user) => {
   justify-content: center;
   padding: 3rem 2rem;
   text-align: center;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .no-results p,

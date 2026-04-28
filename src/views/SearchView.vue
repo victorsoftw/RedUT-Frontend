@@ -136,18 +136,19 @@ onMounted(() => {
 /* Sidebar Filtros */
 .search-sidebar {
   width: 300px;
-  background: white;
+  background: var(--bg-card);
   border-radius: 12px;
   padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px var(--shadow-color);
   position: sticky;
   top: 90px;
+  border: 1px solid var(--border-color);
 }
 
 .sidebar-title {
   margin: 0 0 1.5rem 0;
   font-size: 1.25rem;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .filter-group {
@@ -157,7 +158,7 @@ onMounted(() => {
 .filter-group h4 {
   margin: 0 0 0.75rem 0;
   font-size: 1rem;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .filter-radio {
@@ -167,7 +168,7 @@ onMounted(() => {
   margin-bottom: 0.5rem;
   cursor: pointer;
   font-size: 0.95rem;
-  color: #212121;
+  color: var(--text-main);
 }
 
 .filter-radio input[type="radio"] {
@@ -180,9 +181,10 @@ onMounted(() => {
 .filter-select {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #ccd0d5;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  background: white;
+  background: var(--bg-card);
+  color: var(--text-main);
   font-family: inherit;
   font-size: 0.95rem;
   cursor: pointer;
@@ -196,18 +198,19 @@ onMounted(() => {
 /* Resultados */
 .search-results-area {
   flex: 1;
-  background: white;
+  background: var(--bg-card);
   border-radius: 12px;
   padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px var(--shadow-color);
   min-height: 500px;
+  border: 1px solid var(--border-color);
 }
 
 .results-header {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  border-bottom: 1px solid #e4e6eb;
+  border-bottom: 1px solid var(--border-color);
   padding-bottom: 1rem;
   margin-bottom: 1.5rem;
 }
@@ -219,7 +222,7 @@ onMounted(() => {
 }
 
 .results-count {
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
@@ -232,8 +235,8 @@ onMounted(() => {
 .spinner {
   width: 40px;
   height: 40px;
-  border: 4px solid #e4e6eb;
-  border-top-color: #03837b;
+  border: 4px solid var(--border-color);
+  border-top-color: var(--primary-color);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -245,7 +248,7 @@ onMounted(() => {
 .empty-state {
   text-align: center;
   padding: 4rem 1rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .empty-icon {
@@ -261,7 +264,7 @@ onMounted(() => {
 .results-section h3 {
   margin: 0 0 1rem 0;
   font-size: 1.2rem;
-  color: #050505;
+  color: var(--text-main);
 }
 
 /* Users Grid */
@@ -272,18 +275,19 @@ onMounted(() => {
 }
 
 .user-card {
-  border: 1px solid #e4e6eb;
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 1rem;
   text-align: center;
   cursor: pointer;
+  background: var(--bg-card);
   transition: all 0.2s;
 }
 
 .user-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  border-color: #03837b;
+  box-shadow: 0 4px 12px var(--shadow-color);
+  border-color: var(--primary-color);
 }
 
 .user-avatar {
@@ -292,7 +296,7 @@ onMounted(() => {
   border-radius: 50%;
   object-fit: cover;
   margin-bottom: 0.75rem;
-  border: 2px solid #f0f2f5;
+  border: 2px solid var(--border-color);
 }
 
 .user-info h4 {
@@ -300,13 +304,13 @@ onMounted(() => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .user-info p {
   margin: 0 0 0.75rem 0;
   font-size: 0.85rem;
-  color: #65676b;
+  color: var(--text-secondary);
 }
 
 .user-badge {

@@ -494,19 +494,19 @@ const truncate = (text, length) => {
   display: grid;
   grid-template-columns: 350px 1fr;
   height: calc(100vh - 90px);
-  background: white;
+  background: var(--bg-card);
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-  border: 1px solid #e4e6eb;
+  box-shadow: 0 4px 15px var(--shadow-color);
+  border: 1px solid var(--border-color);
 }
 
 /* PANEL IZQUIERDO */
 .conversations-panel {
-  border-right: 1px solid #e0e0e0;
+  border-right: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
-  background: #f5f5f5;
+  background: var(--bg-layout);
 }
 
 .panel-header {
@@ -514,15 +514,15 @@ const truncate = (text, length) => {
   align-items: center;
   justify-content: space-between;
   padding: 1.5rem;
-  background: white;
-  border-bottom: 1px solid #f0f2f5;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .panel-header h2 {
   margin: 0;
   font-size: 1.4rem;
   font-weight: 700;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .new-chat-btn {
@@ -558,8 +558,8 @@ const truncate = (text, length) => {
 }
 
 .spinner {
-  border: 3px solid #e0e0e0;
-  border-top: 3px solid #03837b;
+  border: 3px solid var(--border-color);
+  border-top: 3px solid var(--primary-color);
   border-radius: 50%;
   width: 36px;
   height: 36px;
@@ -572,8 +572,8 @@ const truncate = (text, length) => {
 
 .search-panel {
   padding: 0.75rem 1rem;
-  background: white;
-  border-bottom: 1px solid #e0e0e0;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .search-box {
@@ -587,29 +587,30 @@ const truncate = (text, length) => {
   left: 10px;
   width: 18px;
   height: 18px;
-  color: #757575;
+  color: var(--text-secondary);
 }
 
 .search-input {
   width: 100%;
   padding: 0.5rem 1rem 0.5rem 2.2rem;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--border-color);
   border-radius: 20px;
-  background: #f5f5f5;
+  background: var(--hover-bg);
   font-size: 0.9rem;
+  color: var(--text-main);
   transition: all 0.2s;
 }
 
 .search-input:focus {
   outline: none;
-  background: white;
-  border-color: #03837b;
+  background: var(--bg-card);
+  border-color: var(--primary-color);
 }
 
 .msg-tabs {
   display: flex;
-  background: white;
-  border-bottom: 1px solid #f0f2f5;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
   padding: 0 1rem;
 }
 
@@ -621,7 +622,7 @@ const truncate = (text, length) => {
   border-bottom: 3px solid transparent;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #65676b;
+  color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
@@ -658,16 +659,16 @@ const truncate = (text, length) => {
   display: flex;
   gap: 1rem;
   padding: 1.25rem 1rem;
-  background: white;
+  background: var(--bg-card);
   border: none;
-  border-bottom: 1px solid #f0f2f5;
+  border-bottom: 1px solid var(--border-color);
   cursor: pointer;
   text-align: left;
   transition: all 0.2s;
 }
 
 .conversation-item:hover {
-  background: #f8f9fa;
+  background: var(--hover-bg);
   padding-left: 1.5rem;
 }
 
@@ -714,7 +715,7 @@ const truncate = (text, length) => {
 .conv-name {
   font-weight: 600;
   font-size: 0.95rem;
-  color: #212121;
+  color: var(--text-main);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -722,7 +723,7 @@ const truncate = (text, length) => {
 
 .conv-time {
   font-size: 0.75rem;
-  color: #757575;
+  color: var(--text-secondary);
   flex-shrink: 0;
 }
 
@@ -734,7 +735,7 @@ const truncate = (text, length) => {
 
 .conv-preview {
   font-size: 0.85rem;
-  color: #757575;
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -759,8 +760,8 @@ const truncate = (text, length) => {
   justify-content: center;
   padding: 2rem;
   text-align: center;
-  color: #757575;
-  background: white;
+  color: var(--text-secondary);
+  background: var(--bg-card);
 }
 
 .empty-conversations svg {
@@ -793,13 +794,13 @@ const truncate = (text, length) => {
 .chat-panel {
   display: flex;
   flex-direction: column;
-  background: white;
+  background: var(--bg-layout);
 }
 
 .chat-header {
   padding: 1.25rem 2rem;
-  border-bottom: 1px solid #f0f2f5;
-  background: white;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-card);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -831,7 +832,7 @@ const truncate = (text, length) => {
 .chat-name {
   font-weight: 700;
   font-size: 1.1rem;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .chat-status {
@@ -844,7 +845,7 @@ const truncate = (text, length) => {
   background: transparent;
   border: none;
   cursor: pointer;
-  color: #65676b;
+  color: var(--text-secondary);
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -857,7 +858,7 @@ const truncate = (text, length) => {
 
 .chat-header-btn:hover {
   background: #f0f2f5;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .chat-empty {
@@ -866,8 +867,8 @@ const truncate = (text, length) => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #65676b;
-  background: #f8f9fa;
+  color: var(--text-secondary);
+  background: var(--hover-bg);
 }
 
 .chat-empty svg {
@@ -886,7 +887,7 @@ const truncate = (text, length) => {
   flex: 1;
   overflow-y: auto;
   padding: 2rem;
-  background: #f0f2f5;
+  background: var(--bg-layout);
   display: flex;
   flex-direction: column;
 }
@@ -930,13 +931,13 @@ const truncate = (text, length) => {
 }
 
 .bubble-content {
-  background: white;
+  background: var(--bg-card);
   padding: 1rem 1.25rem;
   border-radius: 18px;
   border-bottom-left-radius: 4px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 2px var(--shadow-color);
   position: relative;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .message-bubble.mine .bubble-content {
@@ -961,13 +962,13 @@ const truncate = (text, length) => {
 }
 
 .msg-action-btn {
-  background: white;
-  border: 1px solid #e0e0e0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 4px;
   cursor: pointer;
   padding: 0.1rem 0.25rem;
   font-size: 0.7rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px var(--shadow-color);
 }
 
 .msg-action-btn:hover {
@@ -1066,7 +1067,7 @@ const truncate = (text, length) => {
 
 .request-text {
   font-size: 0.9rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin-bottom: 1rem;
 }
 
@@ -1097,7 +1098,7 @@ const truncate = (text, length) => {
 
 .btn-reject {
   background: #f0f2f5;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .btn-reject:hover:not(:disabled) {
@@ -1111,8 +1112,8 @@ const truncate = (text, length) => {
 
 .message-input-area {
   padding: 1.25rem 2rem;
-  background: white;
-  border-top: 1px solid #f0f2f5;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-color);
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -1139,24 +1140,24 @@ const truncate = (text, length) => {
 
 textarea {
   flex: 1;
-  border: 1px solid #e4e6eb;
-  background: #fafafa;
+  border: 1px solid var(--border-color);
+  background: var(--hover-bg);
   border-radius: 24px;
   padding: 0.75rem 1.5rem;
   font-family: inherit;
   font-size: 1rem;
-  color: #050505;
+  color: var(--text-main);
   resize: none;
   max-height: 120px;
   outline: none;
   transition: all 0.2s;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 2px var(--shadow-color);
 }
 
 textarea:focus {
-  background: white;
-  border-color: #03837b;
-  box-shadow: 0 0 0 3px rgba(0, 180, 157, 0.1);
+  background: var(--bg-card);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px var(--shadow-color);
 }
 
 .send-btn {

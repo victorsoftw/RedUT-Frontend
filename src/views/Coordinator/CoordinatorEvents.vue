@@ -360,12 +360,12 @@ export default {
 
 .event-image-placeholder {
   height: 140px;
-  background: #f0f2f5;
+  background: var(--hover-bg);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 2.5rem;
-  color: #bcc0c4;
+  color: var(--text-secondary);
 }
 
 .event-content { padding: 1.25rem; display: flex; flex-direction: column; flex: 1; }
@@ -386,12 +386,12 @@ export default {
   font-size: 0.7rem;
 }
 
-.badge.académico { background: rgba(59, 130, 246, 0.2); color: #60A5FA; }
-.badge.cultural { background: rgba(167, 139, 250, 0.2); color: #A78BFA; }
-.badge.deportivo { background: rgba(16, 185, 129, 0.2); color: #34D399; }
-.badge.social { background: rgba(245, 158, 11, 0.2); color: #FBBF24; }
+.badge.académico { background: var(--badge-academic-bg); color: var(--badge-academic-text); }
+.badge.cultural { background: var(--badge-cultural-bg); color: var(--badge-cultural-text); }
+.badge.deportivo { background: var(--badge-sports-bg); color: var(--badge-sports-text); }
+.badge.social { background: var(--badge-social-bg); color: var(--badge-social-text); }
 
-.date { color: #9CA3AF; }
+.date { color: var(--text-secondary); }
 
 .event-title {
   font-size: 1.1rem;
@@ -419,11 +419,11 @@ export default {
   padding-top: 1rem;
 }
 
-.location { font-size: 0.8rem; color: #6B7280; }
+.location { font-size: 0.8rem; color: var(--text-secondary); }
 
 .actions { display: flex; gap: 0.5rem; }
 .btn-icon {
-  background: #f0f2f5;
+  background: var(--bg-layout);
   border: none;
   width: 32px;
   height: 32px;
@@ -453,16 +453,16 @@ export default {
 }
 
 .modal-header {
-  padding: 1.5rem; border-bottom: 1px solid #e4e6eb;
+  padding: 1.5rem; border-bottom: 1px solid var(--border-color);
   display: flex; justify-content: space-between; align-items: center;
 }
 
-.modal-header h2 { margin: 0; color: #050505; font-size: 1.25rem; }
-.btn-close { background: none; border: none; color: #65676b; font-size: 1.25rem; cursor: pointer; }
+.modal-header h2 { margin: 0; color: var(--text-main); font-size: 1.25rem; }
+.btn-close { background: none; border: none; color: var(--text-secondary); font-size: 1.25rem; cursor: pointer; }
 
 .modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
 .form-row { display: flex; gap: 1rem; justify-content: space-between; }
-.form-group label { display: block; margin-bottom: 0.4rem; color: #050505; font-size: 0.85rem; font-weight: 500; }
+.form-group label { display: block; margin-bottom: 0.4rem; color: var(--text-main); font-size: 0.85rem; font-weight: 500; }
 
 .file-upload-zone { display: flex; gap: 1rem; margin-top: 0.5rem; }
 .file-btn {
@@ -475,12 +475,12 @@ export default {
 .pdf-btn { background: rgba(239, 68, 68, 0.1); color: #F87171; border-color: rgba(239, 68, 68, 0.4); }
 .pdf-btn:hover { background: rgba(239, 68, 68, 0.2); }
 
-.files-preview { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem; background: #f0f2f5; border-radius: 6px; }
-.file-tag { background: #e4e6eb; color: #050505; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.75rem; display: flex; align-items: center; gap: 0.4rem; }
+.files-preview { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem; background: var(--bg-layout); border-radius: 6px; }
+.file-tag { background: var(--hover-bg); color: var(--text-main); padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.75rem; display: flex; align-items: center; gap: 0.4rem; }
 .pdf-tag { background: rgba(239, 68, 68, 0.1); color: #EF4444; }
 
 .modal-footer {
-  padding: 1.5rem; border-top: 1px solid #e4e6eb;
+  padding: 1.5rem; border-top: 1px solid var(--border-color);
   display: flex; justify-content: flex-end; gap: 1rem;
 }
 </style>

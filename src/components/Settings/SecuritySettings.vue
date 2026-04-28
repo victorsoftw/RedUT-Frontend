@@ -208,20 +208,20 @@ const toggleTwoFactor = async () => {
 .section-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 0.5rem 0;
 }
 
 .section-description {
   font-size: 0.95rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0 0 2rem 0;
 }
 
 /* Security Sections */
 .security-section {
   padding: 1.5rem;
-  background: #f8f9fa;
+  background: var(--bg-layout);
   border-radius: 8px;
   margin-bottom: 1.5rem;
 }
@@ -233,13 +233,13 @@ const toggleTwoFactor = async () => {
 .subsection-title {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 0.5rem 0;
 }
 
 .subsection-description {
   font-size: 0.85rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0 0 1.5rem 0;
 }
 
@@ -259,20 +259,21 @@ const toggleTwoFactor = async () => {
 .form-group label {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
 }
 
 .form-group input {
   padding: 0.75rem;
-  border: 1px solid #ccd0d5;
+  border: 1px solid var(--border-color);
   border-radius: 6px;
   font-size: 0.95rem;
-  background: white;
+  background: var(--bg-card);
+  color: var(--text-main);
 }
 
 .form-group input:focus {
   outline: none;
-  border-color: #03837b;
+  border-color: var(--primary-color);
 }
 
 /* Two Factor Status */
@@ -294,8 +295,8 @@ const toggleTwoFactor = async () => {
 }
 
 .status-badge.active {
-  background: #e7f3f1;
-  border-color: #03837b;
+  background: var(--hover-bg);
+  border-color: var(--primary-color);
 }
 
 .status-icon {
@@ -305,7 +306,7 @@ const toggleTwoFactor = async () => {
 .status-text {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
 }
 
 /* Devices */
@@ -320,9 +321,9 @@ const toggleTwoFactor = async () => {
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  background: white;
+  background: var(--bg-card);
   border-radius: 8px;
-  border: 1px solid #e4e6eb;
+  border: 1px solid var(--border-color);
 }
 
 .device-icon {
@@ -336,13 +337,13 @@ const toggleTwoFactor = async () => {
 .device-info h4 {
   font-size: 0.95rem;
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main);
   margin: 0 0 0.25rem 0;
 }
 
 .device-info p {
   font-size: 0.85rem;
-  color: #65676b;
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -356,7 +357,7 @@ const toggleTwoFactor = async () => {
 }
 
 .info-text {
-  color: #65676b;
+  color: var(--text-secondary);
   font-size: 0.85rem;
   text-align: center;
   margin: 0;
@@ -395,28 +396,28 @@ const toggleTwoFactor = async () => {
 }
 
 .btn-primary {
-  background: #03837b;
+  background: var(--primary-color);
   color: white;
   width: 100%;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #033d3c;
+  background: var(--hover-bg);
 }
 
 .btn-primary:disabled {
-  background: #ccd0d5;
+  background: var(--border-color);
   cursor: not-allowed;
 }
 
 .btn-secondary {
-  background: white;
-  color: #050505;
-  border: 1px solid #ccd0d5;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .btn-secondary:disabled {
