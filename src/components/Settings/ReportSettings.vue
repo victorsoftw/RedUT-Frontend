@@ -18,12 +18,12 @@
       <div v-for="report in reports" :key="report.id" class="report-card">
         <div class="report-header">
           <span class="report-id">Reporte #{{ report.id }}</span>
-          <span :class="['status-badge', report.status]">{{ formatStatus(report.status) }}</span>
+          <span :class="['status-badge', getStatusClass(report.estado)]">{{ formatStatus(report.estado) }}</span>
         </div>
         
         <div class="report-body">
-          <p class="report-reason"><strong>Razón:</strong> {{ report.reason }}</p>
-          <p class="report-target"><strong>Reportaste:</strong> {{ report.target_type }} (ID: {{ report.target_id }})</p>
+          <p class="report-reason"><strong>Razón:</strong> {{ report.razon }}</p>
+          <p class="report-target"><strong>Tipo:</strong> {{ report.tipo_reporte }} (ID: {{ getTargetId(report) }})</p>
           <p v-if="report.description" class="report-desc">"{{ report.description }}"</p>
         </div>
 
@@ -46,7 +46,7 @@ const reports = ref([])
 onMounted(async () => {
   try {
     const response = await api.get('/reports/my') // Usando endpoint proporcionado en rutas.md
-    reports.value = response.data || []
+    reports.value = response.data.reports || []
   } catch (error) {
     console.error('Error al traer reportes', error)
   } finally {
@@ -56,12 +56,32 @@ onMounted(async () => {
 
 const formatStatus = (status) => {
   const map = {
-    'pending': '⏳ Pendiente',
-    'investigating': '🔍 En revisión',
-    'resolved': '✅ Resuelto',
-    'rejected': '❌ Desestimado'
+    'pendiente': '⏳ Pendiente',
+    'revisado': '🔍 En revisión',
+    'resuelto': '✅ Resuelto',
+    'desestimado': '❌ Desestimado'
   }
   return map[status] || status
+}
+
+const getStatusClass = (status) => {
+  const map = {
+    'pendiente': 'pending',
+    'revisado': 'investigating',
+    'resuelto': 'resolved',
+    'desestimado': 'rejected'
+  }
+  return map[status] || 'pending'
+}
+
+const getTargetId = (report) => {
+  if (report.tipo_reporte === 'usuario') return report.reported_user_id;
+  if (report.tipo_reporte === 'post') return report.post_id;
+  if (report.tipo_reporte === 'comentario') return report.comment_id;
+  if (report.tipo_reporte === 'mensaje') return report.message_id;
+  if (report.tipo_reporte === 'global_message') return report.global_message_id;
+  if (report.tipo_reporte === 'marketplace_product') return report.marketplace_product_id;
+  return 'N/A';
 }
 
 const formatDate = (dateString) => {

@@ -252,7 +252,7 @@ const loadUsers = async () => {
   loading.value = true
   error.value = null
   try {
-    const params = { page: currentPage.value }
+    const params = { page: currentPage.value, rol_id: 4 }  // Solo estudiantes (rol_id = 4)
     if (search.value) params.search = search.value
     if (filterStatus.value) params.estado = filterStatus.value
 

@@ -239,6 +239,17 @@ const routes = [
         }
     },
     {
+        path: '/post/:id',
+        name: 'post',
+        component: () => import('@/views/SinglePostView.vue'),
+        meta: {
+            requiresAuth: true,
+            layout: 'main',
+            roles: [4],
+            blockAdmin: true
+        }
+    },
+      {
         path: '/mercado',
         name: 'Marketplace',
         component: () => import('@/views/MarketplaceView.vue'),
@@ -367,6 +378,45 @@ const routes = [
                 name: 'AdminProfile',
                 component: () => import('@/views/admin/AdminProfile.vue'),
                 meta: { requiresAuth: true, roles: [1, 2], blockStudent: true }
+            },
+            // ==========================================
+            // RUTAS SUPERADMIN (SOLO rol_id = 1)
+            // ==========================================
+            {
+                path: 'coordinators',
+                name: 'AdminCoordinators',
+                component: () => import('@/views/admin/AdminCoordinators.vue'),
+                meta: { requiresAuth: true, roles: [1], blockStudent: true }
+            },
+            {
+                path: 'admins',
+                name: 'AdminAdmins',
+                component: () => import('@/views/admin/AdminAdmins.vue'),
+                meta: { requiresAuth: true, roles: [1], blockStudent: true }
+            },
+            {
+                path: 'maintenance',
+                name: 'AdminMaintenance',
+                component: () => import('@/views/admin/AdminMaintenance.vue'),
+                meta: { requiresAuth: true, roles: [1], blockStudent: true }
+            },
+            {
+                path: 'security',
+                name: 'AdminSecurity',
+                component: () => import('@/views/admin/AdminSecurity.vue'),
+                meta: { requiresAuth: true, roles: [1], blockStudent: true }
+            },
+            {
+                path: 'stats',
+                name: 'AdminStats',
+                component: () => import('@/views/admin/AdminStats.vue'),
+                meta: { requiresAuth: true, roles: [1], blockStudent: true }
+            },
+            {
+                path: 'notifications',
+                name: 'AdminNotifications',
+                component: () => import('@/views/admin/AdminNotifications.vue'),
+                meta: { requiresAuth: true, roles: [1], blockStudent: true }
             }
         ]
     },

@@ -30,13 +30,13 @@
 
         <!-- Detalles e Info -->
         <div class="product-details">
-          <span class="category-tag">{{ product.category }}</span>
-          <h2 class="title">{{ product.title }}</h2>
-          <div class="price">${{ formatPrice(product.price) }} MXN</div>
+          <span class="category-tag">{{ product.category || product.categoria }}</span>
+          <h2 class="title">{{ product.title || product.titulo }}</h2>
+          <div class="price">${{ formatPrice(product.price || product.precio) }} MXN</div>
 
           <!-- Informacion del vendedor -->
           <div class="seller-card" @click="goToSellerProfile">
-            <img :src="product.seller?.foto || '/default-avatar.png'" class="seller-avatar" />
+            <img :src="product.seller?.foto || '/avatar-default.svg'" class="seller-avatar" />
             <div class="seller-info">
               <span class="seller-name">{{ product.seller?.nombre || product.seller?.username }}</span>
               <span class="seller-rating">
@@ -48,7 +48,7 @@
 
           <div class="description-box">
             <h3>Descripción</h3>
-            <p>{{ product.description }}</p>
+            <p>{{ product.description || product.descripcion || 'Sin descripción' }}</p>
           </div>
 
           <!-- Botones de Acción -->
@@ -74,32 +74,7 @@
             </button>
           </div>
 
-          <!-- Q&A (Preguntas Públicas) -->
-          <div class="qa-section">
-            <hr class="qa-divider" />
-            <h3>Preguntas Públicas</h3>
-            
-            <div class="qa-list">
-              <div v-if="!product.questions || product.questions.length === 0" class="empty-qa">
-                Nadie ha preguntado aún. Sé el primero.
-              </div>
-              <div class="qa-item" v-for="q in product.questions" :key="q.id">
-                <div class="qa-user"><strong>{{ q.user?.username || 'Usuario' }}</strong>: {{ q.question }}</div>
-                <div class="qa-answer" v-if="q.answer">
-                  <strong>Vendedor:</strong> {{ q.answer }}
-                </div>
-                <div class="qa-reply" v-else-if="isOwnProduct">
-                  <input type="text" v-model="answers[q.id]" placeholder="Responder a esta pregunta..." class="qa-input"/>
-                  <button class="btn-small" @click="submitAnswer(q.id)">Responder</button>
-                </div>
-              </div>
-            </div>
 
-            <div class="qa-box" v-if="!isOwnProduct">
-              <input type="text" v-model="newQuestion" placeholder="Escribe una pregunta para el vendedor..." class="qa-input" maxlength="200" />
-              <button class="btn-primary btn-auto" :disabled="!newQuestion.trim()" @click="submitQuestion">Preguntar</button>
-            </div>
-          </div>
 
         </div>
       </div>
@@ -120,7 +95,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { toggleFavorite as toggleFavApi, deleteProduct, updateProduct, askQuestion, replyQuestion } from '@/services/marketplace'
+import { toggleFavorite as toggleFavApi, deleteProduct, updateProduct } from '@/services/marketplace'
 import ReportModal from '@/components/Common/ReportModal.vue'
 
 const props = defineProps({
@@ -136,9 +111,6 @@ const router = useRouter()
 const currentImageIndex = ref(0)
 const isFavorite = ref(props.product.is_favorite || false)
 const showReportModal = ref(false)
-
-const newQuestion = ref('')
-const answers = ref({})
 
 const currentImage = computed(() => {
   if (!props.product.images || props.product.images.length === 0) return null
@@ -203,27 +175,6 @@ const deleteItem = async () => {
   }
 }
 
-const submitQuestion = async () => {
-  if(!newQuestion.value.trim()) return
-  try {
-    await askQuestion(props.product.id, newQuestion.value)
-    newQuestion.value = ''
-    emit('updated')
-  } catch (error) {
-    console.error('Error al preguntar', error)
-  }
-}
-
-const submitAnswer = async (questionId) => {
-  if(!answers.value[questionId]?.trim()) return
-  try {
-    await replyQuestion(questionId, answers.value[questionId])
-    answers.value[questionId] = ''
-    emit('updated')
-  } catch(error) {
-    console.error('Error al responder', error)
-  }
-}
 </script>
 
 <style scoped>
@@ -235,23 +186,24 @@ const submitAnswer = async (questionId) => {
 }
 
 .modal-wrapper {
-  background: white;
+  background: var(--bg-card);
   width: 100%; max-width: 900px;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  box-shadow: 0 10px 25px var(--shadow-color);
   position: relative;
   max-height: 90vh;
+  border: 1px solid var(--border-color);
 }
 
 .close-btn {
   position: absolute; top: 15px; right: 15px;
-  background: rgba(255,255,255,0.9); border: none; border-radius: 50%;
+  background: var(--bg-layout); border: 1px solid var(--border-color); border-radius: 50%;
   width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
-  cursor: pointer; z-index: 10; color: #050505;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: background 0.2s;
+  cursor: pointer; z-index: 10; color: var(--text-main);
+  box-shadow: 0 2px 5px var(--shadow-color); transition: all 0.2s;
 }
-.close-btn:hover { background: white; color: #e41e3f; }
+.close-btn:hover { background: var(--hover-bg); color: #e41e3f; }
 .close-btn svg { width: 20px; height: 20px; }
 
 .modal-content {
@@ -264,13 +216,14 @@ const submitAnswer = async (questionId) => {
 /* Columna Izquierda: Galería */
 .product-gallery {
   flex: 1.2;
-  background: #f8f9fa;
+  background: var(--bg-layout);
   padding: 1.5rem;
   display: flex; flex-direction: column; gap: 1rem;
+  border-right: 1px solid var(--border-color);
 }
 
 .main-image-container {
-  width: 100%; height: 400px; position: relative; border-radius: 8px; overflow: hidden; background: #e4e6eb;
+  width: 100%; height: 400px; position: relative; border-radius: 8px; overflow: hidden; background: var(--hover-bg);
 }
 .main-image { width: 100%; height: 100%; object-fit: contain; }
 
@@ -294,22 +247,22 @@ const submitAnswer = async (questionId) => {
   font-size: 0.85rem; font-weight: 600; color: #03837b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; display: block;
 }
 
-.title { margin: 0 0 0.5rem 0; font-size: 1.8rem; color: #050505; line-height: 1.2; }
-.price { font-size: 2rem; font-weight: bold; color: #050505; margin-bottom: 1.5rem; }
+.title { margin: 0 0 0.5rem 0; font-size: 1.8rem; color: var(--text-main); line-height: 1.2; }
+.price { font-size: 2rem; font-weight: bold; color: var(--text-main); margin-bottom: 1.5rem; }
 
 .seller-card {
-  display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #f0f2f5; border-radius: 12px; cursor: pointer; transition: background 0.2s; margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--hover-bg); border-radius: 12px; cursor: pointer; transition: background 0.2s; margin-bottom: 1.5rem; border: 1px solid var(--border-color);
 }
-.seller-card:hover { background: #e4e6eb; }
+.seller-card:hover { background: var(--border-color); }
 .seller-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
 .seller-info { flex: 1; }
-.seller-name { display: block; font-weight: 600; color: #050505; }
-.seller-rating { font-size: 0.85rem; color: #65676b; }
-.icon-right { color: #bcc0c4; font-weight: bold; }
+.seller-name { display: block; font-weight: 600; color: var(--text-main); }
+.seller-rating { font-size: 0.85rem; color: var(--text-secondary); }
+.icon-right { color: var(--text-secondary); font-weight: bold; }
 
 .description-box { margin-bottom: 2rem; flex: 1;}
-.description-box h3 { margin: 0 0 0.5rem 0; font-size: 1.1rem; color: #050505; }
-.description-box p { color: #65676b; line-height: 1.6; white-space: pre-wrap; margin: 0;}
+.description-box h3 { margin: 0 0 0.5rem 0; font-size: 1.1rem; color: var(--text-main); }
+.description-box p { color: var(--text-secondary); line-height: 1.6; white-space: pre-wrap; margin: 0;}
 
 .action-buttons { display: flex; gap: 1rem; margin-top: auto; }
 .user-actions { flex-direction: column; gap: 0.75rem; }
@@ -321,39 +274,21 @@ const submitAnswer = async (questionId) => {
 .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .btn-secondary {
-  flex: 1; background: #f0f2f5; color: #050505; border: none; padding: 0.8rem; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: background 0.2s;
+  flex: 1; background: var(--hover-bg); color: var(--text-main); border: 1px solid var(--border-color); padding: 0.8rem; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: background 0.2s;
 }
-.btn-secondary:hover { background: #e4e6eb; }
+.btn-secondary:hover { background: var(--border-color); }
 
 .btn-danger {
   width: 100%; background: transparent; color: #e41e3f; border: 1px solid #e41e3f; padding: 0.8rem; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: background 0.2s;
 }
-.btn-danger:hover { background: #ffebee; }
+.btn-danger:hover { background: rgba(228, 30, 63, 0.1); }
 
 .btn-icon {
-  background: #f0f2f5; border: none; border-radius: 8px; padding: 0 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; transition: background 0.2s;
+  background: var(--hover-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 0 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; transition: background 0.2s;
 }
-.btn-icon:hover { background: #e4e6eb; }
+.btn-icon:hover { background: var(--border-color); }
 
-/* Q&A Section */
-.qa-section { margin-top: 2rem; }
-.qa-divider { border: 0; border-top: 1px solid #e4e6eb; margin-bottom: 1.5rem; }
-.qa-section h3 { margin: 0 0 1rem 0; font-size: 1.1rem; color: #050505; }
-.empty-qa { color: #65676b; font-size: 0.9rem; margin-bottom: 1rem; }
 
-.qa-list { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; }
-.qa-item { background: #f8f9fa; border-radius: 8px; padding: 1rem; font-size: 0.95rem; color: #050505;}
-.qa-user { margin-bottom: 0.5rem; }
-.qa-answer { margin-top: 0.5rem; border-left: 2px solid #03837b; padding-left: 0.8rem; color: #65676b;}
-
-.qa-box { display: flex; gap: 0.5rem; }
-.qa-reply { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
-.qa-input { flex: 1; padding: 0.75rem; border: 1px solid #ccd0d5; border-radius: 8px; font-family: inherit; font-size: 0.95rem; }
-.qa-input:focus { outline: none; border-color: #03837b; }
-
-.btn-auto { flex: none; width: auto; padding: 0.75rem 1.25rem; }
-.btn-small { background: #03837b; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-weight: bold; cursor: pointer; }
-.btn-small:hover { background: #033d3c; }
 
 @media (max-width: 768px) {
   .modal-content { flex-direction: column; }

@@ -6,7 +6,19 @@ import api from './api'
  */
 export const getNotifications = async () => {
   const response = await api.get('/notifications')
-  return response.data.notifications || []
+  const list = response.data.data || response.data || []
+  
+  // Eliminar notificaciones duplicadas que envía el backend
+  const unique = new Map()
+  list.forEach(notif => {
+    // Clave única basada en el contenido y origen
+    const key = `${notif.tipo}-${notif.mensaje}-${notif.related_id || ''}`
+    if (!unique.has(key)) {
+      unique.set(key, notif)
+    }
+  })
+  
+  return Array.from(unique.values())
 }
 
 /**
@@ -14,7 +26,7 @@ export const getNotifications = async () => {
  */
 export const getUnreadCount = async () => {
   const response = await api.get('/notifications/unread-count')
-  return response.data.count || 0
+  return response.data.unread_count || 0
 }
 
 /**

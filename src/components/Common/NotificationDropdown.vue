@@ -29,25 +29,25 @@
             <div class="spinner"></div>
           </div>
 
-          <div v-else-if="notifications.length > 0" class="notifications-list">
-            <div 
-              v-for="notification in visibleNotifications" 
-              :key="notification.id"
+          <div v-else-if="visibleNotifications.length > 0" class="notifications-list">
+            <div
+              v-for="notif in visibleNotifications"
+              :key="notif.id"
               class="notification-item"
-              :class="{ 'unread': !notification.read_at }"
-              @click="handleNotificationClick(notification)"
+              :class="{ 'unread': !notif.leida }"
+              @click="handleNotificationClick(notif)"
             >
-              <!-- Icono dinámico según el tipo (type) -->
-              <div class="notif-icon" :class="'icon-' + getIconType(notification)">
-                 {{ getIconEmoji(notification) }}
-              </div>
-              
-              <div class="notif-content">
-                <p class="notif-text">{{ notification.data?.message || 'Tienes una nueva notificación' }}</p>
-                <span class="notif-time">{{ formatDate(notification.created_at) }}</span>
+              <!-- Icono dinámico según el tipo -->
+              <div class="notif-icon" :class="'icon-' + getRealType(notif)">
+                {{ getIconEmoji(notif) }}
               </div>
 
-              <div class="notif-status" v-if="!notification.read_at"></div>
+              <div class="notif-content">
+                <p class="notif-text">{{ notif.mensaje || notif.data?.message || 'Nueva notificación' }}</p>
+                <span class="notif-time">{{ formatDate(notif.created_at) }}</span>
+              </div>
+
+              <div class="notif-dot" v-if="!notif.leida"></div>
             </div>
           </div>
 
@@ -73,41 +73,50 @@ const dropdownRef = ref(null)
 const notifications = ref([])
 const unreadCount = ref(0)
 const loading = ref(false)
+let pollingInterval = null
 
-const visibleNotifications = computed(() => {
-  return notifications.value.slice(0, 5) // Solo mostrar las 5 más recientes en el dropdown
-})
+const visibleNotifications = computed(() => notifications.value.slice(0, 6))
 
-// Tipos de iconos
-const getIconType = (notif) => notif.data?.type || 'default'
+// Mapeo de tipo → emoji (todos los eventos del sistema)
+const getRealType = (notif) => notif.tipo || notif.data?.type || 'system'
 const getIconEmoji = (notif) => {
-  const types = {
-    'follow': '👤',
-    'reaction': '❤️',
-    'comment': '💬',
-    'mention': '📣',
-    'message': '📩',
-    'event': '📅',
-    'friendship': '🤝',
-    'report': '🚩'
+  const tipo = getRealType(notif)
+  const icons = {
+    'security_alert':       '🔒',
+    'message_request':      '✉️',
+    'new_message':          '📩',
+    'post_mention':         '📣',
+    'post_like':            '❤️',
+    'post_reaction':        notif.data?.emoji || '❤️',
+    'new_comment':          '💬',
+    'comment_like':         '👍',
+    'new_reply':            '↩️',
+    'marketplace_question': '❓',
+    'marketplace_answer':   '🛍️',
+    'marketplace_review':   '⭐',
+    'new_follower':         '👤',
+    'friendship_unlocked':  '🤝',
+    'report_status':        '🚩',
+    'system':               '🔔'
   }
-  return types[getIconType(notif)] || '🔔'
+  return icons[tipo] || '🔔'
 }
 
-const loadData = async () => {
-  if (!isOpen.value && !unreadCount.value) {
-    // Si acaba de cargar la app, podemos solo traer el conteo para ser más ligeros
-    try {
-       unreadCount.value = await getUnreadCount()
-    } catch(e) {}
-    return
+// Carga silenciosa (solo conteo) o completa (al abrir)
+const loadUnreadCount = async () => {
+  try {
+    unreadCount.value = await getUnreadCount()
+  } catch (e) {
+    // silencioso - no romper la UI
   }
+}
 
+const loadNotifications = async () => {
   loading.value = true
   try {
     const list = await getNotifications()
     notifications.value = list
-    unreadCount.value = list.filter(n => !n.read_at).length
+    unreadCount.value = list.filter(n => !n.leida).length
   } catch (error) {
     console.error('Error loading notifications', error)
   } finally {
@@ -118,14 +127,25 @@ const loadData = async () => {
 const toggleDropdown = async () => {
   isOpen.value = !isOpen.value
   if (isOpen.value) {
-    await loadData()
+    await loadNotifications()
+    
+    // Al abrir el menú (como Facebook), marcamos todas como leídas automáticamente
+    if (unreadCount.value > 0) {
+      unreadCount.value = 0
+      try {
+        await markAllAsRead()
+        notifications.value.forEach(n => n.leida = true)
+      } catch (e) {
+        console.error('Error auto-marking read', e)
+      }
+    }
   }
 }
 
 const handleMarkAllRead = async () => {
   try {
     await markAllAsRead()
-    notifications.value.forEach(n => n.read_at = new Date().toISOString())
+    notifications.value.forEach(n => n.leida = true)
     unreadCount.value = 0
   } catch (error) {
     console.error('Error marking all as read', error)
@@ -135,9 +155,8 @@ const handleMarkAllRead = async () => {
 const handleNotificationClick = async (notif) => {
   isOpen.value = false
 
-  // Marcar como leída silenciosamente
-  if (!notif.read_at) {
-    notif.read_at = new Date().toISOString()
+  if (!notif.leida) {
+    notif.leida = true
     unreadCount.value = Math.max(0, unreadCount.value - 1)
     try {
       await markAsRead(notif.id)
@@ -146,10 +165,26 @@ const handleNotificationClick = async (notif) => {
     }
   }
 
-  // Redirigir si tiene URL
+  let route = null
+  const tipo = getRealType(notif)
+
   if (notif.data?.url) {
-    router.push(notif.data.url)
+    route = notif.data.url
+  } else if (tipo === 'new_message' || tipo === 'message_request') {
+    route = notif.data?.sender_id ? `/mensajes/${notif.data.sender_id}` : '/mensajes'
+  } else if (tipo === 'new_follower' || tipo === 'friendship_unlocked') {
+    route = notif.data?.username ? `/perfil/${notif.data.username}` : (notif.data?.sender_id ? `/perfil/${notif.data.sender_id}` : '/amigos')
+  } else if (tipo === 'report_status' || tipo === 'security_alert') {
+    route = '/settings'
+  } else if (tipo.startsWith('marketplace')) {
+    route = '/mercado'
+  } else if (['post_like', 'post_reaction', 'post_mention', 'new_comment', 'new_reply', 'comment_like'].includes(tipo)) {
+    route = '/dashboard' // Fallback para notificaciones viejas sin data.url
+  } else {
+    route = '/notificaciones'
   }
+
+  if (route) router.push(route)
 }
 
 const handleClickOutside = (event) => {
@@ -161,18 +196,30 @@ const handleClickOutside = (event) => {
 const formatDate = (dateString) => {
   if (!dateString) return ''
   const date = new Date(dateString)
-  return new Intl.DateTimeFormat('es-MX', {
-    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-  }).format(date)
+  const now = new Date()
+  const diff = now - date
+  const mins = Math.floor(diff / 60000)
+  const hours = Math.floor(diff / 3600000)
+  const days = Math.floor(diff / 86400000)
+
+  if (mins < 1) return 'Ahora mismo'
+  if (mins < 60) return `Hace ${mins} min`
+  if (hours < 24) return `Hace ${hours}h`
+  if (days === 1) return 'Ayer'
+  return new Intl.DateTimeFormat('es-MX', { month: 'short', day: 'numeric' }).format(date)
 }
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
-  loadData() // Fetch initial unread count
+  // Carga inicial solo el conteo (rápido)
+  loadUnreadCount()
+  // Polling cada 30 segundos como Facebook/WhatsApp
+  pollingInterval = setInterval(loadUnreadCount, 30000)
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
+  if (pollingInterval) clearInterval(pollingInterval)
 })
 </script>
 
@@ -208,27 +255,35 @@ onUnmounted(() => {
 
 .badge {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 2px;
+  right: 2px;
   background-color: #e41e3f;
   color: white;
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   font-weight: bold;
   padding: 0.15rem 0.35rem;
   border-radius: 10px;
   line-height: 1;
-  border: 2px solid var(--navbar-bg); /* Match the header color */
+  border: 2px solid var(--navbar-bg);
+  min-width: 18px;
+  text-align: center;
+  animation: pulse-badge 2s infinite;
+}
+
+@keyframes pulse-badge {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
 }
 
 /* Panel Menu */
 .dropdown-panel {
   position: absolute;
-  top: calc(100% + 5px);
+  top: calc(100% + 8px);
   right: -10px;
-  width: 350px;
+  width: 360px;
   background: var(--bg-card);
-  border-radius: 12px;
-  box-shadow: 0 4px 20px var(--shadow-color);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.08);
   z-index: 1000;
   overflow: hidden;
   border: 1px solid var(--border-color);
@@ -243,22 +298,19 @@ onUnmounted(() => {
 .dropdown-enter-from,
 .dropdown-leave-to {
   opacity: 0;
-  transform: scale(0.95);
+  transform: scale(0.95) translateY(-4px);
 }
 
 .panel-header {
-  padding: 1rem 1.25rem;
+  padding: 1rem 1.25rem 0.75rem;
   border-bottom: 1px solid var(--border-color);
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
   background: var(--bg-card);
 }
 
 .panel-header h3 {
-  margin: 0;
+  margin: 0 0 0.5rem 0;
   font-size: 1.1rem;
-  font-weight: bold;
+  font-weight: 700;
   color: var(--text-main);
 }
 
@@ -272,21 +324,25 @@ onUnmounted(() => {
   background: transparent;
   border: none;
   color: var(--primary-color);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   padding: 0;
   text-decoration: none;
+  transition: opacity 0.2s;
 }
 
 .mark-read-btn:hover, .view-all-btn:hover {
-  text-decoration: underline;
+  opacity: 0.75;
 }
 
 .panel-content {
-  max-height: 400px;
+  max-height: 420px;
   overflow-y: auto;
 }
+
+.panel-content::-webkit-scrollbar { width: 4px; }
+.panel-content::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 2px; }
 
 .loading-state {
   display: flex;
@@ -298,14 +354,12 @@ onUnmounted(() => {
   width: 24px;
   height: 24px;
   border: 2px solid rgba(0, 180, 157, 0.2);
-  border-top-color: #03837b;
+  border-top-color: var(--primary-color);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+@keyframes spin { to { transform: rotate(360deg); } }
 
 .notifications-list {
   display: flex;
@@ -315,58 +369,48 @@ onUnmounted(() => {
 .notification-item {
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
-  padding: 1rem 1.25rem;
+  gap: 0.875rem;
+  padding: 0.875rem 1.25rem;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.15s;
   border-bottom: 1px solid var(--border-color);
-  text-decoration: none;
-  color: inherit;
+  position: relative;
 }
 
-.notification-item:last-child {
-  border-bottom: none;
-}
+.notification-item:last-child { border-bottom: none; }
 
-.notification-item:hover {
-  background: var(--hover-bg);
-}
+.notification-item:hover { background: var(--hover-bg); }
 
-.notification-item.unread {
-  background: rgba(0, 180, 157, 0.05);
-}
-
-.notification-item.unread:hover {
-  background: rgba(0, 180, 157, 0.1);
-}
+.notification-item.unread { background: rgba(0, 180, 157, 0.06); }
+.notification-item.unread:hover { background: rgba(0, 180, 157, 0.12); }
 
 .notif-icon {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   background: var(--bg-layout);
   flex-shrink: 0;
 }
 
-.icon-follow { background: #e8f5e9; }
-.icon-reaction { background: #fce4ec; }
-.icon-comment { background: #e3f2fd; }
-.icon-mention { background: #fff3e0; }
-.icon-report { background: #ffebee; }
+/* Colores por tipo */
+.icon-new_follower, .icon-friendship_unlocked, .icon-message_request { background: #e8f5e9; }
+.icon-post_like, .icon-post_reaction, .icon-comment_like { background: #fce4ec; }
+.icon-new_comment, .icon-new_reply, .icon-post_mention { background: #e3f2fd; }
+.icon-new_message { background: #f3e5f5; }
+.icon-marketplace_question, .icon-marketplace_answer, .icon-marketplace_review { background: #fff8e1; }
+.icon-report_status, .icon-security_alert { background: #ffebee; }
 
-.notif-content {
-  flex: 1;
-}
+.notif-content { flex: 1; min-width: 0; }
 
 .notif-text {
-  margin: 0 0 0.25rem 0;
-  font-size: 0.9rem;
+  margin: 0 0 0.2rem 0;
+  font-size: 0.88rem;
   color: var(--text-main);
-  line-height: 1.3;
+  line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -374,17 +418,20 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
+.unread .notif-text { font-weight: 600; }
+
 .notif-time {
   font-size: 0.75rem;
-  color: var(--text-secondary);
+  color: var(--primary-color);
+  font-weight: 500;
 }
 
-.notif-status {
+.notif-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--primary-color);
-  margin-top: 5px;
+  margin-top: 6px;
   flex-shrink: 0;
 }
 
@@ -400,12 +447,12 @@ onUnmounted(() => {
 
 .empty-icon {
   font-size: 3rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
   opacity: 0.5;
 }
 
 .empty-state p {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
 </style>

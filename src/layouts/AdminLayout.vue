@@ -113,6 +113,40 @@
             <span class="sidebar-icon">📋</span>
             <span>Logs del Sistema</span>
           </RouterLink>
+
+          <!-- Menú exclusivo de Superadmin -->
+          <template v-if="user && user.rol_id == 1">
+            <div class="sidebar-divider"></div>
+            <p class="sidebar-section-title">SUPERADMIN</p>
+            <RouterLink to="/admin/coordinators" class="sidebar-link" @click="closeAllSidebars">
+              <span class="sidebar-icon">🎓</span>
+              <span>Coordinadores</span>
+            </RouterLink>
+            <RouterLink to="/admin/admins" class="sidebar-link" @click="closeAllSidebars">
+              <span class="sidebar-icon">⚙️</span>
+              <span>Administradores</span>
+            </RouterLink>
+            <RouterLink to="/admin/maintenance" class="sidebar-link" @click="closeAllSidebars">
+              <span class="sidebar-icon">🛠️</span>
+              <span>Mantenimiento</span>
+            </RouterLink>
+            <RouterLink to="/admin/security" class="sidebar-link" @click="closeAllSidebars">
+              <span class="sidebar-icon">🔒</span>
+              <span>Logs y Seguridad</span>
+            </RouterLink>
+            <RouterLink to="/admin/stats" class="sidebar-link" @click="closeAllSidebars">
+              <span class="sidebar-icon">📈</span>
+              <span>Estadísticas Avanzadas</span>
+            </RouterLink>
+            <RouterLink to="/admin/notifications" class="sidebar-link" @click="closeAllSidebars">
+              <span class="sidebar-icon">📣</span>
+              <span>Avisos Masivos</span>
+            </RouterLink>
+            <RouterLink to="/admin/profile" class="sidebar-link" @click="closeAllSidebars">
+              <span class="sidebar-icon">👤</span>
+              <span>Mi Perfil</span>
+            </RouterLink>
+          </template>
         </nav>
       </aside>
 
@@ -429,6 +463,22 @@ const closeMenuOnClickOutside = (e) => {
 
 .sidebar-icon {
   font-size: 1.5rem;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 1rem 0 0.5rem;
+}
+
+.sidebar-section-title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0 0.75rem;
+  margin: 0.5rem 0;
 }
 
 /* === MAIN CONTENT === */

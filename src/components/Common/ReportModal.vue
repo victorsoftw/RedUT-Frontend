@@ -11,7 +11,14 @@
         </button>
       </div>
 
-      <div class="modal-content" v-if="!submitted">
+      <div class="modal-content" v-if="alreadyReported">
+        <div class="success-icon">⚠️</div>
+        <h3>Ya reportado</h3>
+        <p>Ya has enviado un reporte sobre este contenido. Puedes revisar el estado en tu Configuración > Mis Reportes.</p>
+        <button class="btn-submit" @click="$emit('close')">Cerrar</button>
+      </div>
+
+      <div class="modal-content" v-else-if="!submitted">
         <p class="help-text">
           Selecciona el motivo que mejor describa por qué estás reportando esto. Tu reporte es anónimo y será revisado por los administradores.
         </p>
@@ -70,8 +77,9 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { submitReport } from '@/services/reports'
+import api from '@/services/api'
 
 const props = defineProps({
   targetType: {
@@ -91,13 +99,53 @@ const selectedReason = ref(null)
 const description = ref('')
 const loading = ref(false)
 const submitted = ref(false)
+const alreadyReported = ref(false)
+
+onMounted(async () => {
+  try {
+    const response = await api.get('/reports/my')
+    const reports = response.data.reports || []
+    
+    // Map the frontend targetType to backend tipo_reporte to check duplicates
+    const typeMap = {
+      'user': 'usuario',
+      'post': 'post',
+      'comment': 'comentario',
+      'message': 'mensaje',
+      'global_message': 'global_message',
+      'marketplace_product': 'marketplace_product'
+    }
+    const backendType = typeMap[props.targetType] || props.targetType
+
+    const hasReported = reports.some(r => {
+      if (r.tipo_reporte !== backendType) return false;
+      
+      // Check ID based on type
+      if (r.tipo_reporte === 'usuario' && r.reported_user_id == props.targetId) return true;
+      if (r.tipo_reporte === 'post' && r.post_id == props.targetId) return true;
+      if (r.tipo_reporte === 'comentario' && r.comment_id == props.targetId) return true;
+      if (r.tipo_reporte === 'mensaje' && r.message_id == props.targetId) return true;
+      if (r.tipo_reporte === 'global_message' && r.global_message_id == props.targetId) return true;
+      if (r.tipo_reporte === 'marketplace_product' && r.marketplace_product_id == props.targetId) return true;
+      return false;
+    })
+
+    if (hasReported) {
+      alreadyReported.value = true
+    }
+  } catch (error) {
+    console.error('Error verificando reportes previos', error)
+  }
+})
 
 const getTargetTypeName = () => {
   const types = {
     'user': 'Usuario',
     'post': 'Publicación',
     'comment': 'Comentario',
-    'message': 'Mensaje'
+    'message': 'Mensaje',
+    'global_message': 'Chat Global',
+    'marketplace_product': 'Producto'
   }
   return types[props.targetType] || 'Contenido'
 }

@@ -54,7 +54,7 @@
             @click="selectConversation(conv)"
           >
             <div class="conv-avatar-wrapper">
-              <img :src="conv.other_user.foto || '/default-avatar.png'" alt="Avatar" class="conv-avatar" />
+              <img :src="conv.other_user.foto || '/avatar-default.svg'" alt="Avatar" class="conv-avatar" />
               <span v-if="conv.other_user.is_online" class="online-dot"></span>
             </div>
             
@@ -98,7 +98,7 @@
           </button>
           <router-link :to="`/perfil/${activeConversation.other_user.username}`" class="chat-user">
             <div class="chat-avatar-wrapper">
-              <img :src="activeConversation.other_user.foto || '/default-avatar.png'" alt="Avatar" class="chat-avatar" />
+              <img :src="activeConversation.other_user.foto || '/avatar-default.svg'" alt="Avatar" class="chat-avatar" />
               <span v-if="activeConversation.other_user.is_online" class="online-dot"></span>
             </div>
             <div class="chat-user-info">
@@ -108,13 +108,18 @@
           </router-link>
           
           <div class="chat-options">
-             <button class="chat-header-btn" title="Opciones de chat" @click="handleChatOptions">
+             <button class="chat-header-btn" title="Opciones de chat" @click="showChatOptions = !showChatOptions">
                <svg viewBox="0 0 24 24" fill="currentColor">
                  <circle cx="12" cy="5" r="2"/>
                  <circle cx="12" cy="12" r="2"/>
                  <circle cx="12" cy="19" r="2"/>
                </svg>
              </button>
+             <div v-if="showChatOptions" class="chat-options-dropdown">
+               <button class="chat-option-item report" @click="handleReportChat">Reportar</button>
+               <button class="chat-option-item block" @click="handleBlockUser">Bloquear</button>
+               <button class="chat-option-item delete" @click="handleDeleteChat">Eliminar chat</button>
+             </div>
           </div>
         </div>
 
@@ -141,16 +146,27 @@
               >
                 <div class="bubble-content" :class="{ 'has-media': message.media_url }">
                   <div class="message-actions">
-                    <button v-if="message.is_mine" class="msg-action-btn" @click="handleEditMsg(message)" title="Editar">✏️</button>
-                    <button v-if="message.is_mine" class="msg-action-btn delete" @click="handleDeleteMsg(message)" title="Eliminar">🗑️</button>
-                    <button v-if="!message.is_mine" class="msg-action-btn report" @click="handleReportMsg(message)" title="Reportar">🚩</button>
+                    <button class="msg-action-btn dots-btn" @click.stop="toggleMessageOptions(message.id)">
+                      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                    </button>
+                    <div v-if="activeMessageOptions === message.id" class="message-options-menu">
+                      <button class="msg-menu-item" @click="handleReplyMsg(message)">Responder</button>
+                      <button class="msg-menu-item" @click="handleCopyMsg(message)">Copiar</button>
+                      <button v-if="message.is_mine" class="msg-menu-item" @click="handleEditMsg(message)">Editar</button>
+                      <button v-if="message.is_mine" class="msg-menu-item delete" @click="handleDeleteMsg(message)">Eliminar</button>
+                    </div>
+                  </div>
+                  
+                  <div v-if="message.reply_to" class="replied-box">
+                    <div class="replied-sender">{{ message.reply_to.sender_name }}</div>
+                    <div class="replied-text">{{ truncate(message.reply_to.contenido, 50) }}</div>
                   </div>
                   
                   <img v-if="message.media_url && message.media_type === 'image'" :src="message.media_url" class="message-media" />
                   <video v-else-if="message.media_url && message.media_type === 'video'" :src="message.media_url" controls class="message-media"></video>
 
                   <p v-if="message.contenido">{{ message.contenido }}</p>
-                  <p v-if="message.is_edited" class="edited-label">(editado)</p>
+                  <p v-if="message.editado" class="edited-label">(editado)</p>
                   
                   <div class="bubble-footer">
                     <span class="bubble-time">{{ message.created_at }}</span>
@@ -167,7 +183,7 @@
             
             <div v-if="activeConversation.other_user.is_typing" class="typing-indicator-container">
                <span class="typing-avatar">
-                 <img :src="activeConversation.other_user.foto || '/default-avatar.png'" alt="Avatar" />
+                 <img :src="activeConversation.other_user.foto || '/avatar-default.svg'" alt="Avatar" />
                </span>
                <div class="typing-bubble">
                  <div class="typing-dot"></div>
@@ -199,8 +215,17 @@
           </div>
 
           <!-- Input (Solo si no es una solicitud pendiente recibida) -->
-          <div v-else class="message-input-area">
-            <input type="file" ref="fileInputRef" @change="handleFileSelect" accept="image/*,video/mp4" style="display: none;" />
+          <div v-else class="message-input-container">
+            <div v-if="replyingToMessage" class="replying-preview">
+              <div class="replying-content">
+                <div class="replied-sender">{{ replyingToMessage.is_mine ? 'Tú' : activeConversation.other_user.nombre }}</div>
+                <div class="replied-text">{{ truncate(replyingToMessage.contenido, 50) }}</div>
+              </div>
+              <button class="cancel-reply-btn" @click="replyingToMessage = null">✕</button>
+            </div>
+            
+            <div class="message-input-area">
+              <input type="file" ref="fileInputRef" @change="handleFileSelect" accept="image/*,video/mp4" style="display: none;" />
             <button class="attach-btn" @click="$refs.fileInputRef.click()">📎</button>
             <button class="emoji-btn" @click="showEmojiPicker = true">😊</button>
             <textarea
@@ -216,13 +241,39 @@
                 <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
               </svg>
             </button>
+            </div>
           </div>
         </template>
       </div>
     </div>
 
-    <!-- Modales -->
+    <!-- Modales nativos o custom -->
     <Teleport to="body">
+      <!-- Modal Eliminar Mensaje -->
+      <div v-if="messageToDelete" class="modal-overlay" @click="messageToDelete = null">
+        <div class="delete-modal" @click.stop>
+          <h3>Eliminar mensaje</h3>
+          <p>¿Deseas eliminar este mensaje para ti o para todos?</p>
+          <div class="delete-actions">
+            <button class="btn-cancel" @click="messageToDelete = null">Cancelar</button>
+            <button class="btn-delete" @click="confirmDelete('for_me')">Para mí</button>
+            <button class="btn-delete-all" @click="confirmDelete('for_all')">Para todos</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Editar Mensaje -->
+      <div v-if="messageToEdit" class="modal-overlay" @click="messageToEdit = null">
+        <div class="edit-modal" @click.stop>
+          <h3>Editar mensaje</h3>
+          <textarea v-model="editContent" rows="3" class="edit-textarea"></textarea>
+          <div class="edit-actions">
+            <button class="btn-cancel" @click="messageToEdit = null">Cancelar</button>
+            <button class="btn-save" @click="confirmEdit">Guardar</button>
+          </div>
+        </div>
+      </div>
+
       <NewChatModal
         v-if="showNewChatModal"
         @close="showNewChatModal = false"
@@ -230,10 +281,10 @@
       />
       
       <ReportModal
-        v-if="reportingMessage"
-        target-type="message"
-        :target-id="reportingMessage.id"
-        @close="reportingMessage = null"
+        v-if="reportTarget"
+        :target-type="reportTarget.type"
+        :target-id="reportTarget.id"
+        @close="reportTarget = null"
       />
       
       <EmojiPicker
@@ -252,7 +303,7 @@ import { useRoute } from 'vue-router'
 import NewChatModal from '@/components/Messages/NewChatModal.vue'
 import EmojiPicker from '@/components/Common/EmojiPicker.vue'
 import ReportModal from '@/components/Common/ReportModal.vue'
-import { getConversations, getOrCreateConversation, getMessages, sendMessage as sendMessageApi, acceptRequest, rejectRequest } from '@/services/messages'
+import { getConversations, getOrCreateConversation, getMessages, sendMessage as sendMessageApi, acceptRequest, rejectRequest, editMessage as editMessageApi, deleteMessage as deleteMessageApi, deleteConversation as deleteConversationApi, blockUser as blockUserApi } from '@/services/messages'
 
 const route = useRoute()
 
@@ -267,11 +318,18 @@ const sending = ref(false)
 const acceptingRequest = ref(false)
 const showNewChatModal = ref(false)
 const showEmojiPicker = ref(false)
-const reportingMessage = ref(null)
+const reportTarget = ref(null)
 const searchQuery = ref('')
 const activeTab = ref('active')
 const messagesArea = ref(null)
 const inputRef = ref(null)
+const showChatOptions = ref(false)
+const activeMessageOptions = ref(null)
+const replyingToMessage = ref(null)
+
+const messageToDelete = ref(null)
+const messageToEdit = ref(null)
+const editContent = ref('')
 
 let convInterval = null
 let msgInterval = null
@@ -451,8 +509,10 @@ const sendMessage = async () => {
   }
 
   try {
-    const message = await sendMessageApi(activeConversation.value.id, messageText, messageFile)
+    const replyId = replyingToMessage.value ? replyingToMessage.value.id : null
+    const message = await sendMessageApi(activeConversation.value.id, messageText, messageFile, replyId)
     messages.value.push(message)
+    replyingToMessage.value = null
     await nextTick()
     scrollToBottom()
     loadConversationsSilent()
@@ -501,24 +561,100 @@ const handleRejectRequest = async () => {
   }
 }
 
-const handleEditMsg = (message) => {
-  alert('Función de edición de mensajes estará disponible pronto.')
-}
-
-const handleDeleteMsg = (message) => {
-  if (confirm('¿Eliminar mensaje? (Pronto se reflejará en el backend)')) {
-    messages.value = messages.value.filter(m => m.id !== message.id)
-    // TODO: Llamar a api.delete(`/messages/${message.id}`)
+const toggleMessageOptions = (id) => {
+  if (activeMessageOptions.value === id) {
+    activeMessageOptions.value = null
+  } else {
+    activeMessageOptions.value = id
   }
 }
 
-const handleReportMsg = (message) => {
-  reportingMessage.value = message
+const handleCopyMsg = (message) => {
+  navigator.clipboard.writeText(message.contenido)
+  activeMessageOptions.value = null
 }
 
-const handleChatOptions = () => {
-  // Aquí se podrían agregar opciones como "Eliminar conversación" o "Silenciar"
-  alert('Opciones de conversación.')
+const handleReplyMsg = (message) => {
+  replyingToMessage.value = message
+  activeMessageOptions.value = null
+  if (inputRef.value) {
+    inputRef.value.focus()
+  }
+}
+
+const handleEditMsg = (message) => {
+  activeMessageOptions.value = null
+  messageToEdit.value = message
+  editContent.value = message.contenido
+}
+
+const confirmEdit = async () => {
+  if (!editContent.value.trim() || !messageToEdit.value) return
+  
+  try {
+    const updated = await editMessageApi(messageToEdit.value.id, editContent.value)
+    // Update local state
+    const index = messages.value.findIndex(m => m.id === messageToEdit.value.id)
+    if (index !== -1) {
+      messages.value[index].contenido = editContent.value
+      messages.value[index].editado = true
+    }
+    messageToEdit.value = null
+  } catch (error) {
+    alert(error.response?.data?.message || 'Error al editar el mensaje')
+  }
+}
+
+const handleDeleteMsg = (message) => {
+  activeMessageOptions.value = null
+  messageToDelete.value = message
+}
+
+const confirmDelete = async (action) => {
+  if (!messageToDelete.value) return
+  
+  try {
+    await deleteMessageApi(messageToDelete.value.id, action)
+    if (action === 'for_me' || action === 'for_all') {
+      messages.value = messages.value.filter(m => m.id !== messageToDelete.value.id)
+    }
+    messageToDelete.value = null
+  } catch (error) {
+    alert(error.response?.data?.message || 'Error al eliminar el mensaje')
+  }
+}
+
+const handleReportChat = () => {
+  showChatOptions.value = false
+  reportTarget.value = { type: 'user', id: activeConversation.value.other_user.id }
+}
+
+const handleBlockUser = async () => {
+  showChatOptions.value = false
+  if (confirm('¿Bloquear a este usuario? Ya no podrás enviarle mensajes.')) {
+    try {
+      await blockUserApi(activeConversation.value.other_user.id)
+      alert('Usuario bloqueado exitosamente')
+      activeConversation.value = null
+      loadConversationsSilent()
+    } catch (error) {
+      alert(error.response?.data?.message || 'Error al bloquear usuario')
+    }
+  }
+}
+
+const handleDeleteChat = async () => {
+  showChatOptions.value = false
+  if (confirm('¿Eliminar chat para ti? Se eliminará de tu lista de mensajes.')) {
+    try {
+      await deleteConversationApi(activeConversation.value.id)
+      alert('Chat eliminado')
+      activeConversation.value = null
+      loadConversationsSilent()
+    } catch (error) {
+      alert(error.response?.data?.message || 'Error al eliminar chat')
+    }
+  }
 }
 
 const handleUserSelected = async (user) => {
@@ -863,6 +999,8 @@ const truncate = (text, length) => {
   display: flex;
   flex-direction: column;
   background: var(--bg-layout);
+  min-height: 0;
+  overflow: hidden;
 }
 
 .chat-header {
@@ -951,6 +1089,44 @@ const truncate = (text, length) => {
   font-weight: 600;
 }
 
+.chat-options {
+  position: relative;
+}
+
+.chat-options-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  min-width: 150px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chat-option-item {
+  padding: 0.75rem 1rem;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  transition: background 0.2s;
+}
+
+.chat-option-item:hover {
+  background: var(--hover-bg);
+}
+
+.chat-option-item.report { color: #f59e0b; }
+.chat-option-item.block { color: #e41e3f; }
+.chat-option-item.delete { color: #e41e3f; }
+
 .messages-area {
   flex: 1;
   overflow-y: auto;
@@ -1018,29 +1194,148 @@ const truncate = (text, length) => {
 .message-actions {
   position: absolute;
   top: 5px;
-  right: -50px;
+  right: -30px;
   display: flex;
-  gap: 0.25rem;
   opacity: 0;
   transition: opacity 0.2s;
+}
+
+.message-bubble.mine .message-actions {
+  right: auto;
+  left: -30px;
 }
 
 .message-bubble:hover .message-actions {
   opacity: 1;
 }
 
-.msg-action-btn {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
+.msg-action-btn.dots-btn {
+  background: transparent;
+  border: none;
   cursor: pointer;
-  padding: 0.1rem 0.25rem;
-  font-size: 0.7rem;
-  box-shadow: 0 1px 3px var(--shadow-color);
+  padding: 0.25rem;
+  color: var(--text-secondary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.msg-action-btn:hover {
-  background: #f5f5f5;
+.msg-action-btn.dots-btn:hover {
+  background: rgba(0,0,0,0.05);
+}
+
+.msg-action-btn.dots-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.message-options-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  min-width: 120px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.message-bubble.mine .message-options-menu {
+  right: auto;
+  left: 0;
+}
+
+.msg-menu-item {
+  padding: 0.6rem 1rem;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  transition: background 0.2s;
+}
+
+.msg-menu-item:hover {
+  background: var(--hover-bg);
+}
+
+.msg-menu-item.delete {
+  color: #e41e3f;
+}
+
+/* REPLIES WHATSAPP STYLE */
+.replied-box {
+  background: rgba(0, 0, 0, 0.05);
+  border-left: 4px solid #03837b;
+  border-radius: 4px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+}
+
+.message-bubble.mine .replied-box {
+  background: rgba(255, 255, 255, 0.2);
+  border-left-color: white;
+}
+
+.replied-sender {
+  font-weight: 700;
+  color: #03837b;
+  margin-bottom: 2px;
+}
+
+.message-bubble.mine .replied-sender {
+  color: white;
+}
+
+.replied-text {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.message-bubble.mine .replied-text {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.message-input-container {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-color);
+}
+
+.replying-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 1.5rem;
+  background: var(--hover-bg);
+  border-left: 4px solid #03837b;
+  margin: 0.5rem 1.5rem 0;
+  border-radius: 4px;
+}
+
+.replying-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.cancel-reply-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  padding: 0.5rem;
+  margin-left: 0.5rem;
 }
 
 .message-media {
@@ -1340,5 +1635,88 @@ textarea:focus {
   .chat-panel.active-on-mobile {
     display: flex;
   }
+}
+
+/* Modales para mensajes */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.delete-modal, .edit-modal {
+  background: var(--bg-card);
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  width: 90%;
+  max-width: 400px;
+  color: var(--text-main);
+}
+
+.delete-modal h3, .edit-modal h3 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.delete-actions, .edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.btn-cancel {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-delete {
+  background: #f59e0b;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-delete-all {
+  background: #e41e3f;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.edit-textarea {
+  width: 100%;
+  background: var(--bg-body);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 0.5rem;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.btn-save {
+  background: #03837b;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
 }
 </style>

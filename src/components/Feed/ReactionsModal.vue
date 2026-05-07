@@ -36,19 +36,19 @@
       </div>
       
       <div class="users-list" v-else-if="filteredUsers.length > 0">
-        <div v-for="user in filteredUsers" :key="user.id" class="user-item">
+        <div v-for="reaction in filteredUsers" :key="reaction.id" class="user-item">
           <div class="user-info">
-            <router-link :to="`/perfil/${user.username}`" @click="$emit('close')">
-              <img :src="user.foto || '/avatar-default.svg'" alt="Avatar" class="user-avatar" />
+            <router-link :to="`/perfil/${reaction.user.username}`" @click="$emit('close')">
+              <img :src="reaction.user.foto || '/avatar-default.svg'" alt="Avatar" class="user-avatar" />
             </router-link>
             <div class="user-details">
-              <router-link :to="`/perfil/${user.username}`" class="user-name" @click="$emit('close')">
-                {{ user.nombre || user.username }} {{ user.apellidos || '' }}
+              <router-link :to="`/perfil/${reaction.user.username}`" class="user-name" @click="$emit('close')">
+                {{ reaction.user.nombre || reaction.user.username }} {{ reaction.user.apellidos || '' }}
               </router-link>
-              <span class="user-career">{{ user.carrera }}</span>
+              <span class="user-career">{{ reaction.user.carrera }}</span>
             </div>
           </div>
-          <span class="reaction-emoji">{{ user.pivot?.tipo }}</span>
+          <span class="reaction-emoji">{{ reaction.emoji }}</span>
         </div>
       </div>
       
@@ -81,7 +81,7 @@ onMounted(async () => {
   try {
     const response = await api.get(`/posts/${props.postId}/reactions`)
     // Asumimos que response.data devuelve la lista de usuarios con su tipo de reacción
-    users.value = response.data
+    users.value = response.data.all_reactions || []
   } catch (error) {
     console.error('Error al cargar las reacciones:', error)
   } finally {
@@ -93,8 +93,8 @@ const totalCount = computed(() => users.value.length)
 
 const reactionCounts = computed(() => {
   const counts = {}
-  users.value.forEach(u => {
-    const emoji = u.pivot?.tipo
+  users.value.forEach(r => {
+    const emoji = r.emoji
     if (emoji) {
       counts[emoji] = (counts[emoji] || 0) + 1
     }
@@ -104,7 +104,7 @@ const reactionCounts = computed(() => {
 
 const filteredUsers = computed(() => {
   if (selectedEmoji.value === 'all') return users.value
-  return users.value.filter(u => u.pivot?.tipo === selectedEmoji.value)
+  return users.value.filter(r => r.emoji === selectedEmoji.value)
 })
 
 </script>

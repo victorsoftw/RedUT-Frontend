@@ -98,21 +98,22 @@
             
             <!-- Botones para visitantes -->
             <div v-else class="action-buttons">
-              <button 
-                class="btn-secondary" 
-                @click="handleMessage"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
-                </svg>
-                Mensaje
-              </button>
-              <button 
-                v-if="!isFollowing" 
-                class="btn-primary" 
-                @click="handleFollow"
-                :disabled="followLoading"
-              >
+              <template v-if="!isBlocked">
+                <button 
+                  class="btn-secondary" 
+                  @click="handleMessage"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
+                  </svg>
+                  Mensaje
+                </button>
+                <button 
+                  v-if="!isFollowing" 
+                  class="btn-primary" 
+                  @click="handleFollow"
+                  :disabled="followLoading"
+                >
                 <svg viewBox="0 0 24 24" fill="currentColor">
                   <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
                 </svg>
@@ -129,6 +130,7 @@
                 </svg>
                 {{ followLoading ? 'Cargando...' : 'Siguiendo' }}
               </button>
+              </template>
               <!-- Menú 3 puntos  —  RF-028 -->
               <div class="more-options-menu" ref="moreMenuRef">
                 <button class="btn-more-options" @click="showMoreMenu = !showMoreMenu" title="Más opciones">
@@ -167,8 +169,16 @@
           </button>
         </div>
       </div>
+      
+      <!-- ESTADO BLOQUEADO -->
+      <div v-if="isBlocked" class="blocked-state-container">
+        <div class="blocked-icon">🚫</div>
+        <h2>Usuario no disponible</h2>
+        <p>No puedes ver el contenido de este usuario.</p>
+      </div>
+
       <!-- Profile Content -->
-      <div class="profile-content" :class="{ 'is-editing': isEditing }">
+      <div v-else class="profile-content" :class="{ 'is-editing': isEditing }">
         
        <!-- Sidebar con información -->
       <aside class="profile-sidebar" v-if="!isEditing">
@@ -468,6 +478,8 @@ const followLoading = ref(false)
 const userPosts = ref([])
 const postsLoading = ref(false)
 const postsError = ref(null) // DEBUG
+const isBlocked = ref(false)
+
 // Computed
 const isOwnProfile = computed(() => {
   if (!route.params.username) return true
@@ -582,7 +594,6 @@ const openFollowersModal = (tab) => {
   showFollowersModal.value = true
 }
 const handleMessage = () => {
-  alert('Función de mensajes próximamente')
   if (userProfile.value?.id) {
     router.push(`/mensajes/${userProfile.value.id}`)
   }
@@ -601,6 +612,7 @@ const loadProfile = async () => {
     } else {
       try {
         response = await getUserProfile(route.params.username)
+        isBlocked.value = response.is_blocked || false
         isFollowing.value = response.relationship?.is_following || false
         amigosMutuos.value = response.relationship?.is_mutual || false
       } catch (error) {
@@ -1490,5 +1502,37 @@ onUnmounted(() => {
   .action-buttons button {
     width: 100%;
   }
+  
+  .hobbies-modal .modal-content {
+    max-height: calc(100vh - 120px);
+  }
+}
+
+/* Blocked State CSS */
+.blocked-state-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  text-align: center;
+  background: var(--bg-card);
+  border-radius: 12px;
+  margin-top: 1rem;
+  box-shadow: 0 4px 6px var(--shadow-color);
+}
+
+.blocked-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.blocked-state-container h2 {
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+}
+
+.blocked-state-container p {
+  color: var(--text-secondary);
 }
 </style>

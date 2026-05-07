@@ -28,19 +28,26 @@ export const getMessages = async (conversationId) => {
 /**
  * Enviar mensaje
  */
-export const sendMessage = async (conversationId, contenido, file = null) => {
+export const sendMessage = async (conversationId, contenido, file = null, replyToMessageId = null) => {
   let response;
   if (file) {
     const formData = new FormData();
     formData.append('contenido', contenido);
     formData.append('media', file);
+    if (replyToMessageId) {
+      formData.append('reply_to_message_id', replyToMessageId);
+    }
     response = await api.post(`/conversations/${conversationId}/messages`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }
     });
   } else {
-    response = await api.post(`/conversations/${conversationId}/messages`, { contenido });
+    const payload = { contenido };
+    if (replyToMessageId) {
+      payload.reply_to_message_id = replyToMessageId;
+    }
+    response = await api.post(`/conversations/${conversationId}/messages`, payload);
   }
   return response.data.message
 }
@@ -66,5 +73,37 @@ export const acceptRequest = async (requestId) => {
  */
 export const rejectRequest = async (requestId) => {
   const response = await api.post(`/message-requests/${requestId}/reject`)
+  return response.data
+}
+
+/**
+ * Editar mensaje
+ */
+export const editMessage = async (messageId, contenido) => {
+  const response = await api.put(`/messages/${messageId}`, { contenido })
+  return response.data
+}
+
+/**
+ * Eliminar mensaje
+ */
+export const deleteMessage = async (messageId, action = 'for_me') => {
+  const response = await api.delete(`/messages/${messageId}`, { data: { action } })
+  return response.data
+}
+
+/**
+ * Eliminar conversación (ocultar para mí)
+ */
+export const deleteConversation = async (conversationId) => {
+  const response = await api.delete(`/conversations/${conversationId}`)
+  return response.data
+}
+
+/**
+ * Bloquear usuario
+ */
+export const blockUser = async (userId) => {
+  const response = await api.post(`/users/${userId}/block`)
   return response.data
 }
