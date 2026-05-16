@@ -246,15 +246,20 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { updateProfile } from '../../services/profile'
+import { updateSettings } from '../../services/settings'
 
 const props = defineProps({
   profile: {
     type: Object,
     default: () => ({})
+  },
+  settings: {
+    type: Object,
+    default: () => ({})
   }
 })
 
-const emit = defineEmits(['updated'])
+const emit = defineEmits(['updatedProfile', 'updatedSettings'])
 
 const formData = ref({
   // Visibilidad del perfil
@@ -280,16 +285,14 @@ const loading = ref(false)
 const error = ref(null)
 const success = ref(null)
 
-// Cargar datos cuando cambia el profile
-watch(() => props.profile, (newProfile) => {
+// Cargar datos cuando cambian los props
+watch(() => [props.profile, props.settings], ([newProfile, newSettings]) => {
   if (newProfile) {
     formData.value = { 
       ...formData.value, 
-      ...newProfile,
-      // Asegurar valores booleanos
       show_name: newProfile.show_name ?? true,
       show_email: newProfile.show_email ?? true,
-      show_matricula: newProfile.show_matricula ?? true, // NUEVO
+      show_matricula: newProfile.show_matricula ?? true,
       show_phone: newProfile.show_phone ?? false,
       show_birthday: newProfile.show_birthday ?? true,
       show_bio: newProfile.show_bio ?? true,
@@ -298,10 +301,15 @@ watch(() => props.profile, (newProfile) => {
       show_website: newProfile.show_website ?? true,
       show_sentimental: newProfile.show_sentimental ?? true,
       show_actividad: newProfile.show_actividad ?? true,
-      show_hobbies: newProfile.show_hobbies ?? true,
-      private_account: newProfile.private_account ?? false,
-      allow_friend_requests: newProfile.allow_friend_requests ?? true,
-      allow_tagging: newProfile.allow_tagging ?? true
+      show_hobbies: newProfile.show_hobbies ?? true
+    }
+  }
+  if (newSettings) {
+    formData.value = {
+      ...formData.value,
+      private_account: newSettings.private_account ?? false,
+      allow_friend_requests: newSettings.allow_friend_requests ?? true,
+      allow_tagging: newSettings.allow_tagging ?? true
     }
   }
 }, { immediate: true })
@@ -312,10 +320,35 @@ const handleSubmit = async () => {
   loading.value = true
 
   try {
-    await updateProfile(formData.value)
+    const profileData = {
+      show_name: formData.value.show_name,
+      show_email: formData.value.show_email,
+      show_matricula: formData.value.show_matricula,
+      show_phone: formData.value.show_phone,
+      show_birthday: formData.value.show_birthday,
+      show_bio: formData.value.show_bio,
+      show_genero: formData.value.show_genero,
+      show_ubicacion: formData.value.show_ubicacion,
+      show_website: formData.value.show_website,
+      show_sentimental: formData.value.show_sentimental,
+      show_actividad: formData.value.show_actividad,
+      show_hobbies: formData.value.show_hobbies
+    }
+    
+    const settingsData = {
+      private_account: formData.value.private_account,
+      allow_friend_requests: formData.value.allow_friend_requests,
+      allow_tagging: formData.value.allow_tagging
+    }
+
+    const [profileRes, settingsRes] = await Promise.all([
+      updateProfile(profileData),
+      updateSettings(settingsData)
+    ])
     
     success.value = 'Configuración de privacidad actualizada correctamente'
-    emit('updated')
+    emit('updatedProfile', profileRes?.profile || profileRes)
+    emit('updatedSettings', settingsRes?.settings || settingsRes?.data || settingsData)
 
     setTimeout(() => {
       success.value = null

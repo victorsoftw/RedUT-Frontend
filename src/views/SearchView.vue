@@ -7,21 +7,15 @@
       <div class="filter-group">
         <h4>Tipo de resultado</h4>
         <label class="filter-radio"><input type="radio" v-model="filters.type" value="all" @change="fetchResults"> Todo</label>
-        <label class="filter-radio"><input type="radio" v-model="filters.type" value="users" @change="fetchResults"> Personas</label>
-        <label class="filter-radio"><input type="radio" v-model="filters.type" value="posts" @change="fetchResults"> Publicaciones</label>
+        <label class="filter-radio"><input type="radio" v-model="filters.type" value="users" @change="fetchResults"> 👤 Personas</label>
+        <label class="filter-radio"><input type="radio" v-model="filters.type" value="posts" @change="fetchResults"> 📝 Publicaciones</label>
+        <label class="filter-radio"><input type="radio" v-model="filters.type" value="marketplace" @change="fetchResults"> 🛍 Marketplace</label>
       </div>
 
-      <!-- Filtros específicos para Personas -->
       <div v-if="filters.type === 'users' || filters.type === 'all'" class="filter-group">
-        <h4>Carrera (Solo estudiantes)</h4>
-        <select v-model="filters.carrera" class="filter-select" @change="fetchResults">
-          <option value="">Todas las carreras</option>
-          <option value="Ingeniería en Sistemas">Ingeniería en Sistemas</option>
-          <option value="Administración">Administración</option>
-          <option value="Derecho">Derecho</option>
-          <option value="Arquitectura">Arquitectura</option>
-          <option value="Medicina">Medicina</option>
-        </select>
+        <h4>Buscar por</h4>
+        <label class="filter-radio"><input type="radio" v-model="searchBy" value="username" @change="fetchResults"> Nombre / Usuario</label>
+        <label class="filter-radio"><input type="radio" v-model="searchBy" value="matricula" @change="fetchResults"> Matrícula</label>
       </div>
     </div>
 
@@ -29,14 +23,15 @@
     <div class="search-results-area">
       <div class="results-header">
         <h2>Resultados para "{{ query }}"</h2>
-        <span class="results-count" v-if="!loading">{{ totalResults }} resultados</span>
+        <span class="results-count" v-if="!loading">{{ totalResults }} resultado{{ totalResults !== 1 ? 's' : '' }}</span>
       </div>
 
       <div v-if="loading" class="loading-state">
         <div class="spinner"></div>
+        <span>Buscando...</span>
       </div>
 
-      <div v-else-if="totalResults === 0" class="empty-state">
+      <div v-else-if="totalResults === 0 && query" class="empty-state">
         <div class="empty-icon">🔍</div>
         <h3>No encontramos nada</h3>
         <p>Intenta buscar con otras palabras clave o cambia los filtros.</p>
@@ -45,14 +40,14 @@
       <div v-else class="results-content">
         <!-- Personas -->
         <div v-if="users.length > 0 && (filters.type === 'all' || filters.type === 'users')" class="results-section">
-          <h3>Personas</h3>
+          <h3>👤 Personas <span class="section-count">{{ users.length }}</span></h3>
           <div class="users-grid">
             <div v-for="user in users" :key="user.id" class="user-card" @click="goToProfile(user.username)">
-              <img :src="user.foto || '/default-avatar.png'" class="user-avatar" />
+              <img :src="user.foto || '/avatar-default.svg'" class="user-avatar" />
               <div class="user-info">
                 <h4>{{ user.nombre }} {{ user.apellidos }}</h4>
                 <p>@{{ user.username }}</p>
-                <div v-if="user.carrera" class="user-badge">{{ user.carrera }}</div>
+                <div v-if="user.matricula" class="user-badge">{{ user.matricula }}</div>
               </div>
             </div>
           </div>
@@ -60,7 +55,7 @@
 
         <!-- Publicaciones -->
         <div v-if="posts.length > 0 && (filters.type === 'all' || filters.type === 'posts')" class="results-section">
-          <h3>Publicaciones relacionadas</h3>
+          <h3>📝 Publicaciones <span class="section-count">{{ posts.length }}</span></h3>
           <div class="posts-list">
             <PostCard 
               v-for="post in posts" 
@@ -69,13 +64,31 @@
             />
           </div>
         </div>
+
+        <!-- Marketplace -->
+        <div v-if="products.length > 0 && (filters.type === 'all' || filters.type === 'marketplace')" class="results-section">
+          <h3>🛍 Marketplace <span class="section-count">{{ products.length }}</span></h3>
+          <div class="products-grid">
+            <div v-for="p in products" :key="p.id" class="product-card" @click="router.push('/marketplace')">
+              <div class="product-img-wrap">
+                <img :src="p.images?.[0] || '/placeholder-product.svg'" class="product-img" />
+                <span class="product-price">${{ p.precio }}</span>
+              </div>
+              <div class="product-info">
+                <h4>{{ p.titulo }}</h4>
+                <p>{{ p.descripcion?.slice(0, 80) }}{{ p.descripcion?.length > 80 ? '…' : '' }}</p>
+                <span class="product-seller">@{{ p.seller?.username }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, watch, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { fullSearch } from '@/services/search'
 import PostCard from '@/components/Feed/PostCard.vue'
@@ -86,24 +99,26 @@ const router = useRouter()
 const query = ref(route.query.q || '')
 const users = ref([])
 const posts = ref([])
+const products = ref([])
 const loading = ref(false)
+const searchBy = ref('username')
 const filters = ref({
-  type: 'all',
-  carrera: ''
+  type: 'all'
 })
-const totalResults = ref(0)
+
+const totalResults = computed(() => users.value.length + posts.value.length + products.value.length)
 
 const fetchResults = async () => {
-  if (!query.value) return
+  if (!query.value || query.value.length < 2) return
   
   loading.value = true
   try {
-    const data = await fullSearch(query.value, filters.value)
+    const data = await fullSearch(query.value, { ...filters.value, search_by: searchBy.value })
     users.value = data.users || []
     posts.value = data.posts || []
-    totalResults.value = users.value.length + posts.value.length
+    products.value = data.products || []
   } catch (error) {
-    console.error('Error in search:', error)
+    console.error('Error en búsqueda:', error)
   } finally {
     loading.value = false
   }
@@ -113,7 +128,6 @@ const goToProfile = (username) => {
   router.push(`/perfil/${username}`)
 }
 
-// Reaccionar cuando cambie la query en la URL (al presionar Enter en SearchBar nuevamente)
 watch(() => route.query.q, (newQ) => {
   query.value = newQ || ''
   fetchResults()
@@ -131,11 +145,11 @@ onMounted(() => {
   max-width: 1200px;
   margin: 0 auto;
   align-items: flex-start;
+  padding: 1rem;
 }
 
-/* Sidebar Filtros */
 .search-sidebar {
-  width: 300px;
+  width: 280px;
   background: var(--bg-card);
   border-radius: 12px;
   padding: 1.5rem;
@@ -143,23 +157,13 @@ onMounted(() => {
   position: sticky;
   top: 90px;
   border: 1px solid var(--border-color);
+  flex-shrink: 0;
 }
 
-.sidebar-title {
-  margin: 0 0 1.5rem 0;
-  font-size: 1.25rem;
-  color: var(--text-main);
-}
+.sidebar-title { margin: 0 0 1.5rem; font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
 
-.filter-group {
-  margin-bottom: 2rem;
-}
-
-.filter-group h4 {
-  margin: 0 0 0.75rem 0;
-  font-size: 1rem;
-  color: var(--text-main);
-}
+.filter-group { margin-bottom: 1.5rem; }
+.filter-group h4 { margin: 0 0 0.75rem; font-size: 0.82rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 
 .filter-radio {
   display: flex;
@@ -167,35 +171,15 @@ onMounted(() => {
   gap: 0.5rem;
   margin-bottom: 0.5rem;
   cursor: pointer;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: var(--text-main);
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  transition: background 0.15s;
 }
+.filter-radio:hover { background: var(--hover-bg); }
+.filter-radio input[type="radio"] { accent-color: var(--primary-color); width: 15px; height: 15px; cursor: pointer; }
 
-.filter-radio input[type="radio"] {
-  accent-color: #03837b;
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-}
-
-.filter-select {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--bg-card);
-  color: var(--text-main);
-  font-family: inherit;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-
-.filter-select:focus {
-  outline: none;
-  border-color: #03837b;
-}
-
-/* Resultados */
 .search-results-area {
   flex: 1;
   background: var(--bg-card);
@@ -214,129 +198,46 @@ onMounted(() => {
   padding-bottom: 1rem;
   margin-bottom: 1.5rem;
 }
+.results-header h2 { margin: 0; font-size: 1.3rem; color: var(--text-main); word-wrap: break-word; }
+.results-count { color: var(--text-secondary); font-size: 0.9rem; white-space: nowrap; margin-left: 1rem; }
 
-.results-header h2 {
-  margin: 0;
-  font-size: 1.5rem;
-  word-wrap: break-word;
-}
+.loading-state { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 4rem; color: var(--text-secondary); }
+.spinner { width: 36px; height: 36px; border: 3px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-.results-count {
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-}
+.empty-state { text-align: center; padding: 4rem 1rem; color: var(--text-secondary); }
+.empty-icon { font-size: 4rem; opacity: 0.5; margin-bottom: 1rem; }
 
-.loading-state {
-  display: flex;
-  justify-content: center;
-  padding: 4rem;
-}
-
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid var(--border-color);
-  border-top-color: var(--primary-color);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.empty-state {
-  text-align: center;
-  padding: 4rem 1rem;
-  color: var(--text-secondary);
-}
-
-.empty-icon {
-  font-size: 4rem;
-  opacity: 0.5;
-  margin-bottom: 1rem;
-}
-
-.results-section {
-  margin-bottom: 3rem;
-}
-
-.results-section h3 {
-  margin: 0 0 1rem 0;
-  font-size: 1.2rem;
-  color: var(--text-main);
-}
+.results-section { margin-bottom: 2.5rem; }
+.results-section h3 { margin: 0 0 1rem; font-size: 1.1rem; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; }
+.section-count { font-size: 0.8rem; background: var(--bg-layout); padding: 0.15rem 0.5rem; border-radius: 10px; color: var(--text-secondary); font-weight: 600; }
 
 /* Users Grid */
-.users-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 1rem;
-}
-
-.user-card {
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 1rem;
-  text-align: center;
-  cursor: pointer;
-  background: var(--bg-card);
-  transition: all 0.2s;
-}
-
-.user-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px var(--shadow-color);
-  border-color: var(--primary-color);
-}
-
-.user-avatar {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  object-fit: cover;
-  margin-bottom: 0.75rem;
-  border: 2px solid var(--border-color);
-}
-
-.user-info h4 {
-  margin: 0 0 0.25rem 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--text-main);
-}
-
-.user-info p {
-  margin: 0 0 0.75rem 0;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-}
-
-.user-badge {
-  background: rgba(0, 180, 157, 0.1);
-  color: #03837b;
-  font-size: 0.7rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 10px;
-  display: inline-block;
-}
+.users-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+.user-card { border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; text-align: center; cursor: pointer; background: var(--bg-card); transition: all 0.2s; }
+.user-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow-color); border-color: var(--primary-color); }
+.user-avatar { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; margin-bottom: 0.75rem; border: 2px solid var(--border-color); }
+.user-info h4 { margin: 0 0 0.25rem; font-size: 0.9rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-info p { margin: 0 0 0.5rem; font-size: 0.8rem; color: var(--text-secondary); }
+.user-badge { background: rgba(3,131,123,0.1); color: var(--primary-color); font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 10px; display: inline-block; }
 
 /* Posts List */
-.posts-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  max-width: 680px;
-}
+.posts-list { display: flex; flex-direction: column; gap: 1.5rem; max-width: 680px; }
+
+/* Products Grid */
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+.product-card { border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--bg-card); transition: all 0.2s; }
+.product-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow-color); border-color: var(--primary-color); }
+.product-img-wrap { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--bg-layout); }
+.product-img { width: 100%; height: 100%; object-fit: cover; }
+.product-price { position: absolute; bottom: 6px; right: 6px; background: var(--primary-color); color: white; font-size: 0.8rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 8px; }
+.product-info { padding: 0.75rem; }
+.product-info h4 { margin: 0 0 0.3rem; font-size: 0.9rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.product-info p { margin: 0 0 0.4rem; font-size: 0.8rem; color: var(--text-secondary); }
+.product-seller { font-size: 0.75rem; color: var(--primary-color); font-weight: 600; }
 
 @media (max-width: 768px) {
-  .search-page {
-    flex-direction: column;
-  }
-  .search-sidebar {
-    width: 100%;
-    position: static;
-  }
+  .search-page { flex-direction: column; }
+  .search-sidebar { width: 100%; position: static; }
 }
 </style>

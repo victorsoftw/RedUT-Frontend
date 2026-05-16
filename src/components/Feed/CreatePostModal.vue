@@ -56,6 +56,26 @@
             <span class="option-icon">📷</span>
             <span>Foto</span>
           </button>
+          
+          <div class="emoji-picker-wrapper">
+            <button class="option-btn" @click="showEmojiPicker = !showEmojiPicker">
+              <span class="option-icon">😀</span>
+              <span>Emoji</span>
+            </button>
+            
+            <div v-if="showEmojiPicker" class="emoji-picker-dropdown">
+              <div class="emoji-grid">
+                <span 
+                  v-for="emoji in emojis" 
+                  :key="emoji" 
+                  class="emoji-item"
+                  @click="insertEmoji(emoji)"
+                >
+                  {{ emoji }}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -98,9 +118,17 @@ const postText = ref('')
 const selectedImages = ref([])
 const loading = ref(false)
 const error = ref(null)
+const showEmojiPicker = ref(false)
 
 const textareaRef = ref(null)
 const imageInputRef = ref(null)
+
+const emojis = [
+  '😀', '😂', '🤣', '😊', '😍', '🥰', '😘', '😋', '😎', '🤩', 
+  '🤔', '🙄', '😴', '😷', '🤢', '🤮', '🤯', '🥳', '🥺', '😭',
+  '👍', '👎', '👏', '🙌', '👐', '🤲', '🤝', '💪', '🙏', '🔥',
+  '✨', '🎉', '🎊', '💯', '❤️', '🧡', '💛', '💚', '💙', '💜'
+]
 
 onMounted(() => {
   const userData = localStorage.getItem('user')
@@ -126,7 +154,16 @@ const canPublish = computed(() => {
 
 // Métodos
 const handleClose = () => {
+  showEmojiPicker.value = false
   emit('close')
+}
+
+const insertEmoji = (emoji) => {
+  postText.value += emoji
+  showEmojiPicker.value = false
+  if (textareaRef.value) {
+    textareaRef.value.focus()
+  }
 }
 
 const triggerImageUpload = () => {
@@ -431,6 +468,45 @@ const handlePublish = async () => {
 
 .option-icon {
   font-size: 1.2rem;
+}
+
+.emoji-picker-wrapper {
+  position: relative;
+  flex: 1;
+  display: flex;
+}
+
+.emoji-picker-dropdown {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 0;
+  width: 250px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px var(--shadow-color);
+  padding: 0.5rem;
+  z-index: 100;
+}
+
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.25rem;
+}
+
+.emoji-item {
+  font-size: 1.25rem;
+  text-align: center;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 4px;
+  transition: background 0.2s;
+  user-select: none;
+}
+
+.emoji-item:hover {
+  background: var(--hover-bg);
 }
 
 .publish-btn {

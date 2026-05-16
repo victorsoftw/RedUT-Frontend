@@ -132,6 +132,14 @@
         </div>
 
         <template v-else>
+          <!-- Banner de límite de solicitud (cuando yo soy el emisor) -->
+          <div v-if="activeConversation.is_my_pending_request" class="request-sent-banner">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            <p>
+              Esta es una solicitud de mensaje. Tienes oportunidad de enviar {{ Math.max(0, 2 - (activeConversation.sent_messages_count || 0)) }} mensaje(s) más hasta que el usuario acepte.
+            </p>
+          </div>
+
           <!-- Mensajes -->
           <div class="messages-area" ref="messagesArea">
             <div v-if="loadingMessages" class="loading-messages">
@@ -154,6 +162,7 @@
                       <button class="msg-menu-item" @click="handleCopyMsg(message)">Copiar</button>
                       <button v-if="message.is_mine" class="msg-menu-item" @click="handleEditMsg(message)">Editar</button>
                       <button v-if="message.is_mine" class="msg-menu-item delete" @click="handleDeleteMsg(message)">Eliminar</button>
+                      <button v-if="!message.is_mine" class="msg-menu-item report" @click="handleReportMsg(message)">Reportar</button>
                     </div>
                   </div>
                   
@@ -236,7 +245,7 @@
               @keydown.enter.exact.prevent="sendMessage"
               ref="inputRef"
             />
-            <button class="send-btn" @click="sendMessage" :disabled="(!newMessage.trim() && !mediaFile) || sending">
+            <button class="send-btn" @click="sendMessage" :disabled="(!newMessage.trim() && !mediaFile) || sending || (activeConversation.is_my_pending_request && activeConversation.sent_messages_count >= 2)">
               <svg viewBox="0 0 24 24" fill="currentColor">
                 <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
               </svg>
@@ -580,6 +589,11 @@ const handleReplyMsg = (message) => {
   if (inputRef.value) {
     inputRef.value.focus()
   }
+}
+
+const handleReportMsg = (message) => {
+  reportTarget.value = { type: 'message', id: message.id }
+  activeMessageOptions.value = null
 }
 
 const handleEditMsg = (message) => {
@@ -1719,4 +1733,5 @@ textarea:focus {
   border-radius: 4px;
   cursor: pointer;
 }
-</style>
+</style>. r e q u e s t - s e n t - b a n n e r   {   b a c k g r o u n d - c o l o r :   r g b a ( 2 5 5 ,   1 5 2 ,   0 ,   0 . 1 ) ;   c o l o r :   # f f 9 8 0 0 ;   p a d d i n g :   0 . 7 5 r e m   1 r e m ;   d i s p l a y :   f l e x ;   a l i g n - i t e m s :   c e n t e r ;   g a p :   0 . 7 5 r e m ;   b o r d e r - b o t t o m :   1 p x   s o l i d   r g b a ( 2 5 5 ,   1 5 2 ,   0 ,   0 . 2 ) ;   f o n t - s i z e :   0 . 8 5 r e m ;   f o n t - w e i g h t :   5 0 0 ;   }   . r e q u e s t - s e n t - b a n n e r   s v g   {   w i d t h :   2 0 p x ;   h e i g h t :   2 0 p x ;   f l e x - s h r i n k :   0 ;   }  
+ 

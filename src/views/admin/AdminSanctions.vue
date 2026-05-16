@@ -72,8 +72,23 @@
       <h3 class="form-title">Aplicar nueva sanción</h3>
       <div class="form-grid">
         <div class="form-group">
-          <label>ID de usuario *</label>
-          <input v-model="form.user_id" type="number" placeholder="Ej: 42" class="form-input" />
+          <label>Buscar usuario *</label>
+          <div class="user-search-wrapper" style="position: relative;">
+            <input v-if="!selectedUser" v-model="searchQuery" @input="onSearchInput" placeholder="Buscar por nombre o matrícula..." class="form-input" style="width: 100%" />
+            <div v-if="searchResults.length > 0 && !selectedUser" class="search-dropdown">
+               <div v-for="u in searchResults" :key="u.id" @click="selectUser(u)" class="search-item">
+                 <img :src="getAvatar(u)" class="search-avatar" />
+                 <div>{{ u.nombre }} (@{{ u.username }})</div>
+               </div>
+            </div>
+            <div v-if="selectedUser" class="selected-user">
+               <div class="selected-user-info">
+                 <img :src="getAvatar(selectedUser)" class="search-avatar" />
+                 <span>{{ selectedUser.nombre }} (@{{ selectedUser.username }})</span>
+               </div>
+               <button @click="clearSelectedUser" class="clear-btn">✕</button>
+            </div>
+          </div>
         </div>
         <div class="form-group">
           <label>Tipo de sanción *</label>
@@ -83,12 +98,19 @@
             <option value="suspension">🚫 Suspensión temporal</option>
           </select>
         </div>
-        <div class="form-group form-full">
-          <label>Motivo *</label>
-          <textarea v-model="form.motivo" placeholder="Describe el motivo de la sanción..." class="form-textarea"></textarea>
+        
+        <div v-if="form.tipo === 'advertencia'" class="form-group form-full">
+          <label>Mensaje para el estudiante *</label>
+          <textarea v-model="form.mensaje" placeholder="Escribe el mensaje de advertencia que recibirá el estudiante..." class="form-textarea"></textarea>
         </div>
+
+        <div v-if="form.tipo === 'suspension'" class="form-group form-full">
+          <label>Motivo de la suspensión *</label>
+          <textarea v-model="form.motivo" placeholder="Describe el motivo de la suspensión..." class="form-textarea"></textarea>
+        </div>
+
         <div v-if="form.tipo === 'suspension'" class="form-group">
-          <label>Días de suspensión</label>
+          <label>Días de suspensión *</label>
           <input v-model="form.dias" type="number" min="1" max="365" placeholder="Ej: 7" class="form-input" />
         </div>
       </div>
@@ -121,7 +143,10 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getSanctions, warnUser, suspendUser, reactivateUser } from '@/services/admin'
+import { useRoute } from 'vue-router'
+import { getSanctions, warnUser, suspendUser, reactivateUser, getUsers } from '@/services/admin'
+
+const route = useRoute()
 
 const tab = ref('history')
 const sanctions = ref([])
@@ -133,7 +158,35 @@ const formSuccess = ref('')
 const currentPage = ref(1)
 const pagination = ref({ current_page: 1, last_page: 1, total: 0 })
 const confirmModal = ref({ show: false, title: '', message: '', action: () => {} })
-const form = ref({ user_id: '', tipo: '', motivo: '', dias: 7 })
+const form = ref({ user_id: '', tipo: '', motivo: '', mensaje: '', dias: 7 })
+const searchQuery = ref('')
+const searchResults = ref([])
+const selectedUser = ref(null)
+
+const onSearchInput = async () => {
+  if (searchQuery.value.length < 2) {
+    searchResults.value = []
+    return
+  }
+  try {
+    const res = await getUsers({ search: searchQuery.value, per_page: 10 })
+    // backend retorna { data: { data: [...], total: ... } } o { data: [...] }
+    const rawData = res.data || res
+    searchResults.value = Array.isArray(rawData) ? rawData : (rawData.data || [])
+  } catch (e) { console.error('Error buscando usuario', e) }
+}
+
+const selectUser = (u) => {
+  selectedUser.value = u
+  form.value.user_id = u.id
+  searchQuery.value = ''
+  searchResults.value = []
+}
+
+const clearSelectedUser = () => {
+  selectedUser.value = null
+  form.value.user_id = ''
+}
 
 const loadHistory = async () => {
   loading.value = true; error.value = null
@@ -162,16 +215,34 @@ const doReactivate = async (id) => {
 
 const submitSanction = async () => {
   formError.value = ''; formSuccess.value = ''
-  if (!form.value.user_id || !form.value.tipo || !form.value.motivo) {
-    formError.value = 'Completa todos los campos obligatorios'; return
+  if (!form.value.user_id || !form.value.tipo) {
+    formError.value = 'Completa el usuario y tipo de sanción'; return
   }
+  if (form.value.tipo === 'advertencia' && !form.value.mensaje) {
+    formError.value = 'El mensaje para el estudiante es obligatorio en advertencias'; return
+  }
+  if (form.value.tipo === 'suspension' && (!form.value.motivo || !form.value.dias)) {
+    formError.value = 'El motivo y días de suspensión son obligatorios'; return
+  }
+
   saving.value = true
   try {
     if (form.value.tipo === 'advertencia') {
-      await warnUser({ user_id: form.value.user_id, motivo: form.value.motivo })
+      // Backend warn requiere: user_id, razon, mensaje
+      await warnUser({
+        user_id: form.value.user_id,
+        razon: 'Advertencia administrativa',
+        mensaje: form.value.mensaje
+      })
       formSuccess.value = 'Advertencia aplicada correctamente'
     } else {
-      await suspendUser({ user_id: form.value.user_id, motivo: form.value.motivo, dias: form.value.dias })
+      // Backend suspend requiere: user_id, razon, tipo (suspension_temporal|suspension_permanente), dias
+      await suspendUser({
+        user_id: form.value.user_id,
+        razon: form.value.motivo,
+        tipo: 'suspension_temporal',
+        dias: form.value.dias
+      })
       formSuccess.value = 'Suspensión aplicada correctamente'
     }
     resetForm()
@@ -181,7 +252,9 @@ const submitSanction = async () => {
 }
 
 const resetForm = () => {
-  form.value = { user_id: '', tipo: '', motivo: '', dias: 7 }
+  form.value = { user_id: '', tipo: '', motivo: '', mensaje: '', dias: 7 }
+  selectedUser.value = null
+  searchQuery.value = ''
   formError.value = ''; formSuccess.value = ''
 }
 
@@ -198,7 +271,19 @@ const getAvatar = (user) => {
 const truncate = (text, len) => text && text.length > len ? text.slice(0, len) + '…' : (text || '—')
 const formatDate = (d) => d ? new Date(d).toLocaleDateString('es-MX') : '—'
 
-onMounted(loadHistory)
+onMounted(async () => {
+  loadHistory()
+  if (route.query.user_id) {
+    tab.value = 'new'
+    form.value.user_id = route.query.user_id
+    try {
+      const res = await getUsers({ search: route.query.user_id })
+      const users = res.data || res
+      const u = users.find(x => x.id == route.query.user_id)
+      if (u) selectUser(u)
+    } catch(e) {}
+  }
+})
 </script>
 
 <style scoped>
@@ -268,5 +353,13 @@ onMounted(loadHistory)
 .modal-footer { display: flex; gap: 0.75rem; justify-content: flex-end; padding: 1rem 1.5rem; border-top: 1px solid var(--border-color); }
 .btn-modal { padding: 0.55rem 1.25rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
 .btn-secondary { background: var(--bg-layout); color: var(--text-main); border: 1px solid var(--border-color); }
+.search-dropdown { position: absolute; top: 100%; left: 0; right: 0; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; margin-top: 0.25rem; z-index: 10; max-height: 200px; overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.search-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; cursor: pointer; transition: background 0.15s; color: var(--text-main); font-size: 0.85rem; }
+.search-item:hover { background: var(--hover-bg); }
+.search-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+.selected-user { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 1rem; background: var(--bg-layout); border: 1px solid var(--primary-color); border-radius: 8px; }
+.selected-user-info { display: flex; align-items: center; gap: 0.75rem; color: var(--text-main); font-weight: 600; font-size: 0.9rem; }
+.clear-btn { background: none; border: none; font-size: 1.1rem; color: var(--text-secondary); cursor: pointer; }
+.clear-btn:hover { color: #e74c3c; }
 @media (max-width: 768px) { .admin-sanctions { padding: 1rem; } .form-grid { grid-template-columns: 1fr; } }
 </style>

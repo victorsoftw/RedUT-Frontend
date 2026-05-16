@@ -33,8 +33,9 @@
             <tr>
               <th>ID</th>
               <th>Tipo</th>
-              <th>Motivo</th>
+              <th>Motivo / Razón</th>
               <th>Reportado por</th>
+              <th>Usuario Reportado / Matrícula</th>
               <th>Fecha</th>
               <th>Estado</th>
               <th class="actions-col">Acciones</th>
@@ -44,16 +45,29 @@
             <tr v-for="report in reports" :key="report.id" class="table-row">
               <td class="mono-text">#{{ report.id }}</td>
               <td>
-                <span class="type-badge" :class="`type-${report.reportable_type?.split('\\\\').pop()?.toLowerCase() || 'unknown'}`">
-                  {{ getTypeName(report.reportable_type) }}
+                <span class="type-badge" :class="`type-${report.tipo_reporte || 'unknown'}`">
+                  {{ getTypeName(report.tipo_reporte) }}
                 </span>
               </td>
-              <td class="reason-text">{{ truncate(report.motivo, 80) }}</td>
+              <td class="reason-text">{{ truncate(report.razon || report.motivo, 60) }}</td>
               <td>
                 <div class="user-cell-small">
                   <img :src="getAvatar(report.reporter)" class="mini-avatar" />
-                  <span>{{ report.reporter?.nombre || '—' }}</span>
+                  <div>
+                    <div>{{ report.reporter?.nombre || '—' }}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">@{{ report.reporter?.username }}</div>
+                  </div>
                 </div>
+              </td>
+              <td>
+                <div v-if="report.reported_user" class="user-cell-small">
+                  <img :src="getAvatar(report.reported_user)" class="mini-avatar" />
+                  <div>
+                    <div>{{ report.reported_user.nombre }}</div>
+                    <div style="font-size: 0.75rem; color: var(--primary-color); font-weight: 600;">{{ report.reported_user.matricula || report.reported_user.email }}</div>
+                  </div>
+                </div>
+                <span v-else class="date-text">—</span>
               </td>
               <td class="date-text">{{ formatDate(report.created_at) }}</td>
               <td>
@@ -80,7 +94,7 @@
     <div v-if="selectedReport" class="modal-overlay" @click.self="selectedReport = null">
       <div class="modal-card modal-lg">
         <div class="modal-header">
-          <h3>Reporte #{{ selectedReport.id }} — {{ getTypeName(selectedReport.reportable_type) }}</h3>
+          <h3>Reporte #{{ selectedReport.id }} — {{ getTypeName(selectedReport.tipo_reporte) }}</h3>
           <button @click="selectedReport = null" class="modal-close">✕</button>
         </div>
         <div class="modal-body">
@@ -88,11 +102,66 @@
             <div class="report-section">
               <h4>📋 Información del Reporte</h4>
               <p><strong>Estado:</strong> <span class="status-pill" :class="`status-${selectedReport.estado}`">{{ selectedReport.estado }}</span></p>
-              <p><strong>Motivo:</strong> {{ selectedReport.motivo }}</p>
+              <p><strong>Tipo:</strong> {{ getTypeName(selectedReport.tipo_reporte) }}</p>
+              <p><strong>Razón:</strong> {{ selectedReport.razon || selectedReport.motivo || '—' }}</p>
+              <p v-if="selectedReport.descripcion"><strong>Descripción:</strong> {{ selectedReport.descripcion }}</p>
               <p><strong>Fecha:</strong> {{ formatDate(selectedReport.created_at) }}</p>
-              <p><strong>Reportado por:</strong> {{ selectedReport.reporter?.nombre }} (@{{ selectedReport.reporter?.username }})</p>
-              <div v-if="selectedReport.nota_admin" class="admin-note">
-                <strong>Nota del admin:</strong> {{ selectedReport.nota_admin }}
+              
+              <hr style="margin: 0.75rem 0; opacity: 0.2;" />
+              <h4>👤 Reportado por</h4>
+              <div class="user-evidence" style="margin-bottom: 0.75rem;">
+                <img :src="getAvatar(selectedReport.reporter)" class="evidence-avatar" />
+                <div>
+                  <p style="margin: 0 0 0.2rem"><strong>{{ selectedReport.reporter?.nombre }} {{ selectedReport.reporter?.apellidos }}</strong></p>
+                  <p style="margin: 0; color: var(--text-secondary); font-size: 0.82rem;">@{{ selectedReport.reporter?.username }}</p>
+                  <p v-if="selectedReport.reporter?.email" style="margin: 0; font-size: 0.82rem;">{{ selectedReport.reporter?.email }}</p>
+                </div>
+              </div>
+
+              <!-- EVIDENCIA: Usuario reportado -->
+              <div v-if="selectedReport.reported_user">
+                <h4>🚨 Usuario Reportado</h4>
+                <div class="user-evidence">
+                  <img :src="getAvatar(selectedReport.reported_user)" class="evidence-avatar" />
+                  <div class="evidence-user-info">
+                    <p style="margin-bottom: 0.2rem"><strong>{{ selectedReport.reported_user.nombre }} {{ selectedReport.reported_user.apellidos }}</strong></p>
+                    <p style="color: var(--text-secondary); margin-bottom: 0.2rem;">@{{ selectedReport.reported_user.username }}</p>
+                    <p style="color: var(--primary-color); font-weight: 700; margin-bottom: 0.2rem;">🎓 Matrícula: {{ selectedReport.reported_user.matricula || 'No disponible' }}</p>
+                    <p style="font-size: 0.82rem; color: var(--text-secondary);">{{ selectedReport.reported_user.email }}</p>
+                    <p v-if="selectedReport.reported_user.profile?.biografia" class="evidence-bio">{{ selectedReport.reported_user.profile.biografia }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- EVIDENCIA: Publicación reportada -->
+              <div v-else-if="selectedReport.post">
+                <h4>📝 Publicación Reportada</h4>
+                <div class="post-evidence">
+                  <p style="font-size: 0.9rem;">{{ selectedReport.post.texto || '(Sin texto)' }}</p>
+                  <p style="font-size: 0.8rem; color: var(--text-secondary);">Por: @{{ selectedReport.post.user?.username }} | {{ formatDate(selectedReport.post.created_at) }}</p>
+                </div>
+              </div>
+
+              <!-- EVIDENCIA: Comentario reportado -->
+              <div v-else-if="selectedReport.comment">
+                <h4>💬 Comentario Reportado</h4>
+                <div class="post-evidence">
+                  <p style="font-size: 0.9rem;">{{ selectedReport.comment.contenido || '(Sin texto)' }}</p>
+                </div>
+              </div>
+
+              <!-- EVIDENCIA: Producto reportado -->
+              <div v-else-if="selectedReport.product">
+                <h4>🛍 Producto Reportado</h4>
+                <div class="post-evidence">
+                  <p style="font-weight: 600;">{{ selectedReport.product.titulo }}</p>
+                  <p style="font-size: 0.85rem; color: var(--text-secondary);">{{ selectedReport.product.descripcion }}</p>
+                  <p style="color: var(--primary-color); font-weight: 700;">${{ selectedReport.product.precio }}</p>
+                </div>
+              </div>
+
+              <div v-if="selectedReport.notas_admin || selectedReport.nota_admin" class="admin-note" style="margin-top: 1rem">
+                <strong>Nota del admin:</strong> {{ selectedReport.notas_admin || selectedReport.nota_admin }}
               </div>
             </div>
             <div class="report-section">
@@ -110,6 +179,13 @@
                 <button @click="updateStatus" class="btn-action btn-primary" :disabled="saving">
                   {{ saving ? 'Guardando...' : '💾 Guardar cambios' }}
                 </button>
+
+                <div v-if="selectedReport.reported_user_id" class="sanction-action">
+                  <hr style="margin: 1rem 0; opacity: 0.3;" />
+                  <button @click="goToSanction" class="btn-action btn-danger" style="width: 100%; background: #e74c3c; color: white;">
+                    ⚠️ Sancionar Usuario Reportado
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -124,7 +200,10 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getReports, updateReportStatus, addReportNote } from '@/services/admin'
+import { useRouter } from 'vue-router'
+import { getReports, getReportById, updateReportStatus, addReportNote } from '@/services/admin'
+
+const router = useRouter()
 
 const reports = ref([])
 const loading = ref(true)
@@ -143,7 +222,7 @@ const load = async () => {
   try {
     const params = { page: currentPage.value }
     if (filterStatus.value) params.estado = filterStatus.value
-    if (filterType.value) params.type = filterType.value
+    if (filterType.value) params.tipo_reporte = filterType.value
     const res = await getReports(params)
     const data = res.data || res
     reports.value = data.data || data
@@ -155,10 +234,29 @@ const load = async () => {
 
 const goToPage = (p) => { currentPage.value = p; load() }
 
-const openReport = (report) => {
-  selectedReport.value = report
+const openReport = async (report) => {
+  selectedReport.value = { ...report }
   newStatus.value = report.estado
-  adminNote.value = report.nota_admin || ''
+  adminNote.value = report.notas_admin || report.nota_admin || ''
+  
+  try {
+    const res = await getReportById(report.id)
+    // El backend retorna { success, data: <Report con relaciones> }
+    const fullReport = res.data || res
+    selectedReport.value = { ...fullReport }
+    newStatus.value = fullReport.estado
+  } catch (e) {
+    console.error('Error cargando detalle completo del reporte', e)
+  }
+}
+
+const goToSanction = () => {
+  // El backend retorna reported_user_id directo y/o reported_user como relación
+  const userId = selectedReport.value.reported_user_id || selectedReport.value.reported_user?.id
+  if (userId) {
+    selectedReport.value = null
+    router.push(`/admin/sanciones?user_id=${userId}`)
+  }
 }
 
 const updateStatus = async () => {
@@ -175,9 +273,16 @@ const updateStatus = async () => {
 
 const getTypeName = (type) => {
   if (!type) return '—'
-  const t = type.split('\\').pop()?.toLowerCase() || ''
-  const map = { post: '📝 Post', comment: '💬 Comentario', user: '👤 Usuario', product: '🛒 Producto', globalchat: '🌍 Chat' }
-  return Object.entries(map).find(([k]) => t.includes(k))?.[1] || type
+  // Backend usa tipo_reporte: 'usuario', 'post', 'comentario', 'mensaje', 'global_message', 'marketplace_product'
+  const map = {
+    usuario: '👤 Usuario',
+    post: '📝 Post',
+    comentario: '💬 Comentario',
+    mensaje: '📫 Mensaje',
+    global_message: '🌍 Chat Global',
+    marketplace_product: '🛍 Producto'
+  }
+  return map[type] || map[type?.split('\\').pop()?.toLowerCase()] || type
 }
 
 const getAvatar = (user) => {
@@ -235,11 +340,11 @@ onMounted(load)
 .page-info { color: var(--text-secondary); font-size: 0.9rem; }
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 1rem; }
 .modal-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; width: 100%; max-width: 600px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
-.modal-lg { max-width: 700px; }
+.modal-lg { max-width: 820px; }
 .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); }
 .modal-header h3 { margin: 0; font-size: 1.1rem; color: var(--text-main); }
 .modal-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-secondary); }
-.modal-body { padding: 1.5rem; }
+.modal-body { padding: 1.5rem; max-height: 72vh; overflow-y: auto; }
 .modal-footer { display: flex; gap: 0.75rem; justify-content: flex-end; padding: 1rem 1.5rem; border-top: 1px solid var(--border-color); }
 .btn-modal { padding: 0.55rem 1.25rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
 .btn-secondary { background: var(--bg-layout); color: var(--text-main); border: 1px solid var(--border-color); }
@@ -253,5 +358,10 @@ onMounted(load)
 .btn-action { padding: 0.6rem 1.25rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
 .btn-action:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn-primary { background: var(--primary-color); color: white; }
+.user-evidence { display: flex; gap: 1rem; align-items: flex-start; padding: 1rem; background: var(--bg-layout); border-radius: 8px; border: 1px solid var(--border-color); }
+.evidence-avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color); }
+.evidence-bio { font-size: 0.85rem; color: var(--text-main); font-style: italic; background: rgba(0,0,0,0.05); padding: 0.5rem; border-radius: 6px; }
+.post-evidence { padding: 1rem; background: var(--bg-layout); border-radius: 8px; border: 1px solid var(--border-color); border-left: 3px solid var(--primary-color); }
+.post-evidence p { margin: 0 0 0.4rem; color: var(--text-main); }
 @media (max-width: 768px) { .admin-reports { padding: 1rem; } .report-grid { grid-template-columns: 1fr; } }
 </style>

@@ -13,7 +13,7 @@
         <div class="product-gallery">
           <div class="main-image-container">
             <img :src="currentImage || '/default-product.png'" class="main-image" />
-            <div class="badge-sold-large" v-if="product.status === 'sold'">VENDIDO</div>
+            <div class="badge-sold-large" v-if="product.estado === 'vendido' || product.status === 'sold'">VENDIDO</div>
           </div>
           
           <div class="thumbnails" v-if="product.images && product.images.length > 1">
@@ -53,7 +53,7 @@
 
           <!-- Botones de Acción -->
           <div class="action-buttons" v-if="!isOwnProduct">
-            <button class="btn-primary" @click="contactSeller" :disabled="product.status === 'sold'">
+            <button class="btn-primary" @click="contactSeller" :disabled="product.estado === 'vendido' || product.status === 'sold'">
               💬 Enviar Mensaje
             </button>
             <button class="btn-secondary" @click="toggleFavorite">
@@ -66,7 +66,7 @@
           </div>
           
           <div class="action-buttons user-actions" v-else>
-            <button class="btn-primary" @click="markAsSold" v-if="product.status !== 'sold'">
+            <button class="btn-primary" @click="markAsSold" v-if="product.estado !== 'vendido' && product.status !== 'sold'">
               Marcar como Vendido
             </button>
             <button class="btn-danger" @click="deleteItem">
@@ -109,7 +109,8 @@ const emit = defineEmits(['close', 'updated', 'deleted'])
 const router = useRouter()
 
 const currentImageIndex = ref(0)
-const isFavorite = ref(props.product.is_favorite || false)
+// is_favorited es el campo que manda el backend (no is_favorite)
+const isFavorite = ref(props.product.is_favorited || props.product.is_favorite || false)
 const showReportModal = ref(false)
 
 const currentImage = computed(() => {
@@ -117,9 +118,11 @@ const currentImage = computed(() => {
   return props.product.images[currentImageIndex.value]
 })
 
+// is_mine viene en el listado; en show() no lo devuelve, usamos seller.id como fallback
 const isOwnProduct = computed(() => {
+  if (props.product.is_mine !== undefined) return props.product.is_mine
   const currentUser = JSON.parse(localStorage.getItem('user') || '{}')
-  return props.product.seller_id === currentUser.id
+  return props.product.seller?.id === currentUser.id || props.product.seller_id === currentUser.id
 })
 
 const formatPrice = (price) => {
@@ -135,17 +138,22 @@ const goToSellerProfile = () => {
 
 const contactSeller = () => {
   emit('close')
-  // Módulo 6: Redirigir a mensajes e iniciar chat (requiere un query auth si no se ha chateado)
-  // Por simplicidad redirigiremos a /mensajes y allí debería buscarse / solicitarse
-  router.push('/mensajes')
+  if (props.product.seller?.id) {
+    router.push(`/mensajes/${props.product.seller.id}`)
+  } else {
+    router.push('/mensajes')
+  }
 }
 
 const toggleFavorite = async () => {
-  isFavorite.value = !isFavorite.value
+  const prev = isFavorite.value
+  isFavorite.value = !prev
   try {
-    await toggleFavApi(props.product.id)
+    const res = await toggleFavApi(props.product.id)
+    // El backend confirma el estado actual en la respuesta
+    if (res.is_favorited !== undefined) isFavorite.value = res.is_favorited
   } catch(e) {
-    isFavorite.value = !isFavorite.value
+    isFavorite.value = prev // Revertir si falla
   }
 }
 
@@ -156,7 +164,9 @@ const reportProduct = () => {
 const markAsSold = async () => {
   if(!confirm('¿Marcar este producto como vendido?')) return
   try {
-    await updateProduct(props.product.id, { status: 'sold' })
+    // El backend usa toggleStatus que alterna entre 'disponible' y 'vendido'
+    const { toggleStatus } = await import('@/services/marketplace')
+    await toggleStatus(props.product.id)
     emit('updated')
     emit('close')
   } catch(e) {

@@ -28,20 +28,38 @@
           <li :class="{ active: filters.category === 'my-products' }" @click="setCategory('my-products')">
             <span class="emoji">📦</span> Mis Productos
           </li>
-          <li :class="{ active: filters.category === 'Tecnología' }" @click="setCategory('Tecnología')">
-            <span class="emoji">💻</span> Tecnología y Electrónica
+          <li :class="{ active: filters.category === 'saved' }" @click="setCategory('saved')">
+            <span class="emoji">🖤</span> Guardados
           </li>
-          <li :class="{ active: filters.category === 'Libros' }" @click="setCategory('Libros')">
-            <span class="emoji">📚</span> Libros y Médico
+          <li :class="{ active: filters.category === '1' }" @click="setCategory('1')">
+            <span class="emoji">🍔</span> Alimentos y Bebidas
           </li>
-          <li :class="{ active: filters.category === 'Ropa' }" @click="setCategory('Ropa')">
-            <span class="emoji">👕</span> Ropa y Accesorios
+          <li :class="{ active: filters.category === '2' }" @click="setCategory('2')">
+            <span class="emoji">📚</span> Tutorías y Asesorías
           </li>
-          <li :class="{ active: filters.category === 'Hogar' }" @click="setCategory('Hogar')">
-            <span class="emoji">🛋️</span> Hogar y Muebles
+          <li :class="{ active: filters.category === '3' }" @click="setCategory('3')">
+            <span class="emoji">✏️</span> Material Escolar / Apuntes
           </li>
-          <li :class="{ active: filters.category === 'Servicios' }" @click="setCategory('Servicios')">
-            <span class="emoji">🛠️</span> Servicios y Tutorías
+          <li :class="{ active: filters.category === '4' }" @click="setCategory('4')">
+            <span class="emoji">💻</span> Electrónica y Software
+          </li>
+          <li :class="{ active: filters.category === '5' }" @click="setCategory('5')">
+            <span class="emoji">👕</span> Ropa y Calzado
+          </li>
+          <li :class="{ active: filters.category === '6' }" @click="setCategory('6')">
+            <span class="emoji">🔧</span> Servicios Generales
+          </li>
+          <li :class="{ active: filters.category === '7' }" @click="setCategory('7')">
+            <span class="emoji">🚗</span> Transporte / Taxis
+          </li>
+          <li :class="{ active: filters.category === '8' }" @click="setCategory('8')">
+            <span class="emoji">🏠</span> Hospedaje / Foranéos
+          </li>
+          <li :class="{ active: filters.category === '9' }" @click="setCategory('9')">
+            <span class="emoji">🎨</span> Manualidades
+          </li>
+          <li :class="{ active: filters.category === '10' }" @click="setCategory('10')">
+            <span class="emoji">📦</span> Otros
           </li>
         </ul>
       </aside>
@@ -95,7 +113,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getProducts, getMyProducts } from '@/services/marketplace'
+import { getProducts, getMyProducts, getSavedProducts } from '@/services/marketplace'
 import CreateProductModal from '@/components/Marketplace/CreateProductModal.vue'
 import ProductDetailModal from '@/components/Marketplace/ProductDetailModal.vue'
 
@@ -123,20 +141,13 @@ const loadData = async () => {
     if (filters.value.category === 'my-products') {
       const data = await getMyProducts()
       products.value = data || []
+    } else if (filters.value.category === 'saved') {
+      const data = await getSavedProducts()
+      products.value = data || []
     } else {
-      // Mapeo de categorías a IDs (Asegúrate que coincidan con los de la DB)
-      const categoryMap = {
-        'Tecnología': 1,
-        'Libros': 2,
-        'Ropa': 3,
-        'Hogar': 4,
-        'Servicios': 5,
-        'Otros': 6
-      }
-      
       const apiFilters = {
         search: filters.value.query,
-        category_id: filters.value.category ? categoryMap[filters.value.category] : ''
+        category_id: filters.value.category || ''
       }
       const data = await getProducts(apiFilters)
       products.value = data.data || data.products || []

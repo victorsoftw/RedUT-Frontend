@@ -25,14 +25,18 @@
             </div>
             <div class="form-group">
               <label>Categoría *</label>
-              <select v-model="form.category" required>
-                <option value="" disabled>Selecciona una</option>
-                <option value="Tecnología">Tecnología y Electrónica</option>
-                <option value="Libros">Libros y Material Médico</option>
-                <option value="Ropa">Ropa y Accesorios</option>
-                <option value="Hogar">Hogar y Muebles</option>
-                <option value="Servicios">Servicios y Tutorías</option>
-                <option value="Otros">Otros</option>
+              <select v-model="form.category_id" required>
+              <option value="" disabled>Selecciona una</option>
+                <option value="1">Alimentos y Bebidas</option>
+                <option value="2">Tutorías y Asesorías</option>
+                <option value="3">Material Escolar / Apuntes</option>
+                <option value="4">Electrónica y Software</option>
+                <option value="5">Ropa y Calzado</option>
+                <option value="6">Servicios Generales</option>
+                <option value="7">Transporte / Taxis Estudiantiles</option>
+                <option value="8">Hospedaje / Foranéos</option>
+                <option value="9">Manualidades y Artesanías</option>
+                <option value="10">Otros</option>
               </select>
             </div>
           </div>
@@ -93,7 +97,7 @@ const emit = defineEmits(['close', 'created'])
 const form = ref({
   title: '',
   price: '',
-  category: '',
+  category_id: '',
   description: ''
 })
 
@@ -102,7 +106,7 @@ const previews = ref([])
 const loading = ref(false)
 
 const isValid = computed(() => {
-  return form.value.title && form.value.price !== '' && form.value.category && form.value.description && files.value.length > 0
+  return form.value.title && form.value.price !== '' && form.value.category_id && form.value.description && files.value.length > 0
 })
 
 const handleFileChange = (e) => {
@@ -136,24 +140,14 @@ const handleSubmit = async () => {
     const formData = new FormData()
     const user = JSON.parse(localStorage.getItem('user') || '{}')
     
-    // Mapeo de categorías a IDs (Asegúrate que coincidan con los de la DB)
-    const categoryMap = {
-      'Tecnología': 1,
-      'Libros': 2,
-      'Ropa': 3,
-      'Hogar': 4,
-      'Servicios': 5,
-      'Otros': 6
-    }
-    
     formData.append('titulo', form.value.title)
     formData.append('precio', form.value.price)
-    formData.append('category_id', categoryMap[form.value.category] || 6)
-    formData.append('tipo', form.value.category === 'Servicios' ? 'servicio' : 'producto')
+    formData.append('category_id', form.value.category_id)
+    formData.append('tipo', ['6', '7'].includes(String(form.value.category_id)) ? 'servicio' : 'producto')
     formData.append('descripcion', form.value.description)
     formData.append('universidad_id', user.universidad_id || 1)
     
-    files.value.forEach((file, index) => {
+    files.value.forEach((file) => {
       formData.append('fotos[]', file)
     })
 

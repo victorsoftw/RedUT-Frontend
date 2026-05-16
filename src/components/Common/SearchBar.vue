@@ -39,18 +39,24 @@
           <div class="results-list">
             <div 
               v-for="item in results" 
-              :key="item.id" 
+              :key="`${item.type}-${item.id}`" 
               class="result-item"
               @click="goToResult(item)"
             >
               <div class="result-avatar-wrapper">
-                <img :src="item.foto || '/default-avatar.png'" class="result-avatar" v-if="item.type === 'user'" />
-                <div class="result-icon post-icon" v-else>📝</div>
+                <img :src="item.foto || '/avatar-default.svg'" class="result-avatar" v-if="item.type === 'user'" />
+                <img :src="item.foto" class="result-avatar" v-else-if="item.type === 'product' && item.foto" />
+                <div class="result-icon post-icon" v-else-if="item.type === 'post'">📝</div>
+                <div class="result-icon post-icon" v-else-if="item.type === 'product'">🛍</div>
+                <div class="result-icon post-icon" v-else>🔍</div>
               </div>
               <div class="result-info">
                 <span class="result-name">{{ item.name }}</span>
                 <span class="result-sub">{{ item.description }}</span>
               </div>
+              <span class="result-type-badge" :class="`badge-${item.type}`">
+                {{ item.type === 'user' ? 'Persona' : item.type === 'post' ? 'Post' : 'Marketplace' }}
+              </span>
             </div>
           </div>
           <button class="view-all-btn" @click="submitSearch">
@@ -178,6 +184,8 @@ const goToResult = (item) => {
   
   if (item.type === 'user') {
     router.push(`/perfil/${item.username}`)
+  } else if (item.type === 'product') {
+    router.push({ path: '/marketplace', query: { product: item.id } })
   } else {
     router.push(`/post/${item.id}`)
   }
@@ -448,10 +456,11 @@ onUnmounted(() => {
   border-top: 1px solid var(--border-color);
   transition: background 0.2s;
 }
-
-.view-all-btn:hover {
-  background: var(--border-color);
-}
+.view-all-btn:hover { background: var(--border-color); }
+.result-type-badge { font-size: 0.7rem; padding: 0.15rem 0.45rem; border-radius: 10px; font-weight: 600; margin-left: auto; flex-shrink: 0; white-space: nowrap; }
+.badge-user { background: rgba(52,152,219,0.15); color: #3498db; }
+.badge-post { background: rgba(39,174,96,0.15); color: #27ae60; }
+.badge-product { background: rgba(243,156,18,0.15); color: #f39c12; }
 
 .empty-state {
   padding: 1rem;

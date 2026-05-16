@@ -6,19 +6,7 @@
 
     <form @submit.prevent="handleSubmit" class="settings-form">
       
-      <!-- Idioma -->
-      <div class="setting-item">
-        <div class="setting-info">
-          <h3 class="setting-label">Idioma</h3>
-          <p class="setting-description">Selecciona el idioma de la interfaz</p>
-        </div>
-        <div class="setting-control">
-          <select v-model="formData.language" class="select-input">
-            <option value="es">Español</option>
-            <option value="en">English</option>
-          </select>
-        </div>
-      </div>
+
 
       <!-- Modo oscuro -->
       <div class="setting-item">
@@ -77,7 +65,6 @@ const props = defineProps({
 const emit = defineEmits(['updated'])
 
 const formData = ref({
-  language: 'es',
   dark_mode: false,
   show_online_status: true
 })

@@ -33,7 +33,7 @@
 
         <!-- Privacy -->
         <div v-show="activeTab === 'privacy'" class="tab-panel">
-          <PrivacySettings :settings="userSettings" @updated="handleSettingsUpdated" />
+          <PrivacySettings :settings="userSettings" :profile="userProfile" @updatedSettings="handleSettingsUpdated" @updatedProfile="handleProfileUpdated" />
         </div>
 
         <!-- Security -->
@@ -72,9 +72,11 @@ import SecuritySettings from '../components/Settings/SecuritySettings.vue'
 import NotificationsSettings from '../components/Settings/NotificationsSettings.vue'
 import AccountSettings from '../components/Settings/AccountSettings.vue'
 import ReportSettings from '../components/Settings/ReportSettings.vue'
+import { getMyProfile } from '../services/profile'
 
 const activeTab = ref('general')
-const userSettings = ref(null)
+const userSettings = ref({})
+const userProfile = ref({})
 
 const tabs = [
   { id: 'general', label: 'General', icon: '⚙️' },
@@ -91,15 +93,27 @@ onMounted(async () => {
 
 const loadSettings = async () => {
   try {
-    const response = await getSettings()
-    userSettings.value = response.data
+    const [resSettings, resProfile] = await Promise.all([
+      getSettings(),
+      getMyProfile()
+    ])
+    userSettings.value = resSettings.data || {}
+    userProfile.value = resProfile.data || resProfile || {}
   } catch (error) {
-    console.error('Error al cargar configuración:', error)
+    console.error('Error al cargar configuración o perfil:', error)
   }
 }
 
 const handleSettingsUpdated = (updatedSettings) => {
-  userSettings.value = { ...userSettings.value, ...updatedSettings }
+  if (updatedSettings) {
+    userSettings.value = { ...userSettings.value, ...updatedSettings }
+  }
+}
+
+const handleProfileUpdated = (updatedProfile) => {
+  if (updatedProfile) {
+    userProfile.value = { ...userProfile.value, ...updatedProfile }
+  }
 }
 </script>
 

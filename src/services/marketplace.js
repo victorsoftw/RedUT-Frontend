@@ -79,11 +79,19 @@ export const replyQuestion = async (questionId, text) => {
 }
 
 /**
- * Añadir a favoritos
+ * Añadir a favoritos / Quitar de favoritos
  */
 export const toggleFavorite = async (productId) => {
   const response = await api.post(`/marketplace/${productId}/favorite`)
   return response.data
+}
+
+/**
+ * Obtener productos guardados / favoritos del usuario
+ */
+export const getSavedProducts = async () => {
+  const response = await api.get('/marketplace/favorites')
+  return response.data.data || response.data || []
 }
 
 /**
