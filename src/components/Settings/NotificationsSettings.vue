@@ -6,103 +6,196 @@
 
     <form @submit.prevent="handleSubmit" class="settings-form">
       
-      <!-- Notificaciones por email -->
-      <div class="setting-item">
-        <div class="setting-info">
-          <h3 class="setting-label">Notificaciones por email</h3>
-          <p class="setting-description">Recibe notificaciones importantes en tu correo electrónico</p>
-        </div>
-        <div class="setting-control">
+      <!-- ===== NOTIFICACIONES POR EMAIL ===== -->
+      <div class="notif-block">
+        <div class="notif-block-header">
+          <div class="notif-block-info">
+            <h3 class="setting-label">✉️ Notificaciones por email</h3>
+            <p class="setting-description">Recibe notificaciones importantes en tu correo electrónico</p>
+          </div>
           <label class="toggle-switch">
             <input type="checkbox" v-model="formData.email_notifications" />
             <span class="toggle-slider"></span>
           </label>
         </div>
+
+        <transition name="expand">
+          <div v-if="formData.email_notifications" class="notif-subtypes">
+            <p class="subtypes-label">Recibir notificaciones sobre:</p>
+
+            <label class="checkbox-item">
+              <input type="checkbox" v-model="formData.notification_preferences.email_new_device" />
+              <div class="checkbox-content">
+                <span class="checkbox-icon">🔐</span>
+                <div>
+                  <p class="checkbox-label">Inicio de sesión en nuevo dispositivo</p>
+                  <p class="checkbox-description">Te avisamos si alguien inicia sesión desde un dispositivo diferente al tuyo</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="checkbox-item">
+              <input type="checkbox" v-model="formData.notification_preferences.email_report_status" />
+              <div class="checkbox-content">
+                <span class="checkbox-icon">📋</span>
+                <div>
+                  <p class="checkbox-label">Actualización de estado de mis reportes</p>
+                  <p class="checkbox-description">Información sobre el progreso de un reporte que realizaste</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="checkbox-item">
+              <input type="checkbox" v-model="formData.notification_preferences.email_sanction" />
+              <div class="checkbox-content">
+                <span class="checkbox-icon">⚖️</span>
+                <div>
+                  <p class="checkbox-label">Aviso de sanción recibida</p>
+                  <p class="checkbox-description">Notificación si recibes una advertencia o suspensión</p>
+                </div>
+              </div>
+            </label>
+          </div>
+        </transition>
       </div>
 
-      <!-- Notificaciones push -->
-      <div class="setting-item">
-        <div class="setting-info">
-          <h3 class="setting-label">Notificaciones push</h3>
-          <p class="setting-description">Recibe notificaciones en tiempo real en tu navegador</p>
-        </div>
-        <div class="setting-control">
+      <!-- ===== NOTIFICACIONES PUSH ===== -->
+      <div class="notif-block">
+        <div class="notif-block-header">
+          <div class="notif-block-info">
+            <h3 class="setting-label">🔔 Notificaciones push</h3>
+            <p class="setting-description">Recibe notificaciones en tiempo real en tu navegador y teléfono (como WhatsApp, Facebook, Instagram)</p>
+          </div>
           <label class="toggle-switch">
             <input type="checkbox" v-model="formData.push_notifications" />
             <span class="toggle-slider"></span>
           </label>
         </div>
-      </div>
 
-      <!-- Divider -->
-      <div class="settings-divider"></div>
+        <transition name="expand">
+          <div v-if="formData.push_notifications" class="notif-subtypes">
+            <p class="subtypes-label">Recibir notificaciones sobre:</p>
 
-      <!-- Tipos de notificaciones -->
-      <div class="notification-types">
-        <h3 class="types-title">Recibir notificaciones sobre:</h3>
+            <label class="checkbox-item">
+              <input type="checkbox" v-model="formData.notification_preferences.push_likes" />
+              <div class="checkbox-content">
+                <span class="checkbox-icon">❤️</span>
+                <div>
+                  <p class="checkbox-label">Me gusta en mis publicaciones</p>
+                  <p class="checkbox-description">Cuando alguien da me gusta a tus publicaciones</p>
+                </div>
+              </div>
+            </label>
 
-        <label class="checkbox-item">
-          <input type="checkbox" v-model="notificationTypes.likes" />
-          <div class="checkbox-content">
-            <span class="checkbox-icon">❤️</span>
-            <div>
-              <p class="checkbox-label">Me gusta en mis publicaciones</p>
-              <p class="checkbox-description">Cuando alguien da me gusta a tus publicaciones</p>
-            </div>
+            <label class="checkbox-item">
+              <input type="checkbox" v-model="formData.notification_preferences.push_comments" />
+              <div class="checkbox-content">
+                <span class="checkbox-icon">💬</span>
+                <div>
+                  <p class="checkbox-label">Comentarios en mis publicaciones</p>
+                  <p class="checkbox-description">Cuando alguien comenta en tus publicaciones</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="checkbox-item">
+              <input type="checkbox" v-model="formData.notification_preferences.push_comment_replies" />
+              <div class="checkbox-content">
+                <span class="checkbox-icon">↩️</span>
+                <div>
+                  <p class="checkbox-label">Respuestas a mis comentarios</p>
+                  <p class="checkbox-description">Cuando alguien contesta un comentario tuyo</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="checkbox-item">
+              <input type="checkbox" v-model="formData.notification_preferences.push_comment_likes" />
+              <div class="checkbox-content">
+                <span class="checkbox-icon">👍</span>
+                <div>
+                  <p class="checkbox-label">Me gusta en mis comentarios</p>
+                  <p class="checkbox-description">Cuando alguien da me gusta a un comentario tuyo</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="checkbox-item">
+              <input type="checkbox" v-model="formData.notification_preferences.push_chat_replies" />
+              <div class="checkbox-content">
+                <span class="checkbox-icon">🌍</span>
+                <div>
+                  <p class="checkbox-label">Respuestas en el chat universitario</p>
+                  <p class="checkbox-description">Cuando alguien te responde en el chat universitario</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="checkbox-item">
+              <input type="checkbox" v-model="formData.notification_preferences.push_messages" />
+              <div class="checkbox-content">
+                <span class="checkbox-icon">✉️</span>
+                <div>
+                  <p class="checkbox-label">Mensajes directos</p>
+                  <p class="checkbox-description">Cuando recibes nuevos mensajes privados</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="checkbox-item">
+              <input type="checkbox" v-model="formData.notification_preferences.push_message_requests" />
+              <div class="checkbox-content">
+                <span class="checkbox-icon">📩</span>
+                <div>
+                  <p class="checkbox-label">Solicitudes de mensaje nuevas</p>
+                  <p class="checkbox-description">Cuando alguien te envía una solicitud de mensaje</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="checkbox-item">
+              <input type="checkbox" v-model="formData.notification_preferences.push_follows" />
+              <div class="checkbox-content">
+                <span class="checkbox-icon">👤</span>
+                <div>
+                  <p class="checkbox-label">Nuevos seguidores</p>
+                  <p class="checkbox-description">Cuando alguien te sigue o envía solicitud de seguimiento</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="checkbox-item">
+              <input type="checkbox" v-model="formData.notification_preferences.push_news" />
+              <div class="checkbox-content">
+                <span class="checkbox-icon">📰</span>
+                <div>
+                  <p class="checkbox-label">Noticias y anuncios</p>
+                  <p class="checkbox-description">Cuando el coordinador publica una noticia o anuncio nuevo</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="checkbox-item">
+              <input type="checkbox" v-model="formData.notification_preferences.push_events" />
+              <div class="checkbox-content">
+                <span class="checkbox-icon">📅</span>
+                <div>
+                  <p class="checkbox-label">Eventos</p>
+                  <p class="checkbox-description">Cuando el coordinador publica un nuevo evento</p>
+                </div>
+              </div>
+            </label>
           </div>
-        </label>
-
-        <label class="checkbox-item">
-          <input type="checkbox" v-model="notificationTypes.comments" />
-          <div class="checkbox-content">
-            <span class="checkbox-icon">💬</span>
-            <div>
-              <p class="checkbox-label">Comentarios</p>
-              <p class="checkbox-description">Cuando alguien comenta en tus publicaciones</p>
-            </div>
-          </div>
-        </label>
-
-        <label class="checkbox-item">
-          <input type="checkbox" v-model="notificationTypes.friend_requests" />
-          <div class="checkbox-content">
-            <span class="checkbox-icon">👥</span>
-            <div>
-              <p class="checkbox-label">Solicitudes de amistad</p>
-              <p class="checkbox-description">Cuando recibes nuevas solicitudes de amistad</p>
-            </div>
-          </div>
-        </label>
-
-        <label class="checkbox-item">
-          <input type="checkbox" v-model="notificationTypes.messages" />
-          <div class="checkbox-content">
-            <span class="checkbox-icon">✉️</span>
-            <div>
-              <p class="checkbox-label">Mensajes directos</p>
-              <p class="checkbox-description">Cuando recibes nuevos mensajes</p>
-            </div>
-          </div>
-        </label>
-
-        <label class="checkbox-item">
-          <input type="checkbox" v-model="notificationTypes.events" />
-          <div class="checkbox-content">
-            <span class="checkbox-icon">📅</span>
-            <div>
-              <p class="checkbox-label">Eventos</p>
-              <p class="checkbox-description">Recordatorios de eventos próximos</p>
-            </div>
-          </div>
-        </label>
+        </transition>
       </div>
 
       <!-- Mensajes de error/éxito -->
       <div v-if="error" class="error-msg">{{ error }}</div>
       <div v-if="success" class="success-msg">{{ success }}</div>
 
-      <!-- Botón guardar -->
+      <!-- Botones de acción -->
       <div class="form-actions">
+        <button type="button" class="btn-cancel" @click="resetForm">Cancelar</button>
         <button type="submit" class="btn-primary" :disabled="loading">
           {{ loading ? 'Guardando...' : 'Guardar cambios' }}
         </button>
@@ -125,18 +218,31 @@ const props = defineProps({
 
 const emit = defineEmits(['updated'])
 
-const formData = ref({
-  email_notifications: true,
-  push_notifications: true
+const defaultPrefs = () => ({
+  // Email
+  email_new_device: true,
+  email_report_status: true,
+  email_sanction: true,
+  // Push
+  push_likes: true,
+  push_comments: true,
+  push_comment_replies: true,
+  push_comment_likes: true,
+  push_chat_replies: true,
+  push_messages: true,
+  push_message_requests: true,
+  push_follows: true,
+  push_news: true,
+  push_events: true,
 })
 
-const notificationTypes = ref({
-  likes: true,
-  comments: true,
-  friend_requests: true,
-  messages: true,
-  events: true
+const formData = ref({
+  email_notifications: true,
+  push_notifications: true,
+  notification_preferences: defaultPrefs(),
 })
+
+const initialData = ref(null)
 
 const loading = ref(false)
 const error = ref(null)
@@ -144,9 +250,27 @@ const success = ref(null)
 
 watch(() => props.settings, (newSettings) => {
   if (newSettings) {
-    formData.value = { ...formData.value, ...newSettings }
+    const prefs = typeof newSettings.notification_preferences === 'string'
+      ? JSON.parse(newSettings.notification_preferences)
+      : (newSettings.notification_preferences || {})
+
+    const loaded = {
+      email_notifications: newSettings.email_notifications ?? true,
+      push_notifications: newSettings.push_notifications ?? true,
+      notification_preferences: { ...defaultPrefs(), ...prefs },
+    }
+    formData.value = JSON.parse(JSON.stringify(loaded))
+    initialData.value = JSON.parse(JSON.stringify(loaded))
   }
 }, { immediate: true })
+
+const resetForm = () => {
+  if (initialData.value) {
+    formData.value = JSON.parse(JSON.stringify(initialData.value))
+  }
+  error.value = null
+  success.value = null
+}
 
 const handleSubmit = async () => {
   error.value = null
@@ -155,17 +279,16 @@ const handleSubmit = async () => {
 
   try {
     const dataToSend = {
-      ...formData.value,
-      notification_types: notificationTypes.value
+      email_notifications: formData.value.email_notifications,
+      push_notifications: formData.value.push_notifications,
+      notification_preferences: formData.value.notification_preferences,
     }
     
     const response = await updateSettings(dataToSend)
-    success.value = 'Preferencias de notificaciones actualizadas'
+    success.value = '✅ Preferencias de notificaciones actualizadas'
+    initialData.value = JSON.parse(JSON.stringify(formData.value))
     emit('updated', response.data)
-
-    setTimeout(() => {
-      success.value = null
-    }, 3000)
+    setTimeout(() => { success.value = null }, 3000)
   } catch (err) {
     console.error('Error al actualizar notificaciones:', err)
     error.value = err.response?.data?.message || 'Error al guardar cambios'
@@ -196,20 +319,25 @@ const handleSubmit = async () => {
 .settings-form {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
-.setting-item {
+/* Notification Block */
+.notif-block {
+  background: var(--bg-layout);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.notif-block-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem;
-  background: var(--bg-layout);
-  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
   gap: 2rem;
 }
 
-.setting-info {
+.notif-block-info {
   flex: 1;
 }
 
@@ -227,16 +355,99 @@ const handleSubmit = async () => {
   line-height: 1.4;
 }
 
-.setting-control {
+/* Subtypes */
+.notif-subtypes {
+  padding: 0 1.5rem 1.25rem;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
+.subtypes-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 0 0 0.75rem 0;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--border-color);
+}
+
+/* Expand transition */
+.expand-enter-active, .expand-leave-active {
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.expand-enter-from, .expand-leave-to {
+  opacity: 0;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.expand-enter-to, .expand-leave-from {
+  opacity: 1;
+  max-height: 2000px;
+}
+
+/* Checkbox Items */
+.checkbox-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--bg-card);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.checkbox-item:hover {
+  background: var(--hover-bg);
+}
+
+.checkbox-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  accent-color: var(--primary-color);
+}
+
+.checkbox-content {
+  display: flex;
+  gap: 0.75rem;
+  flex: 1;
+}
+
+.checkbox-icon {
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  line-height: 1.3;
+}
+
+.checkbox-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0 0 0.2rem 0;
+}
+
+.checkbox-description {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Toggle Switch */
 .toggle-switch {
   position: relative;
   display: inline-block;
   width: 52px;
   height: 28px;
+  flex-shrink: 0;
 }
 
 .toggle-switch input {
@@ -248,10 +459,7 @@ const handleSubmit = async () => {
 .toggle-slider {
   position: absolute;
   cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  top: 0; left: 0; right: 0; bottom: 0;
   background-color: var(--border-color);
   transition: 0.3s;
   border-radius: 28px;
@@ -277,82 +485,8 @@ const handleSubmit = async () => {
   transform: translateX(24px);
 }
 
-/* Divider */
-.settings-divider {
-  height: 1px;
-  background: var(--border-color);
-  margin: 1rem 0;
-}
-
-/* Notification Types */
-.notification-types {
-  padding: 1.5rem;
-  background: var(--bg-layout);
-  border-radius: 8px;
-}
-
-.types-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-main);
-  margin: 0 0 1.5rem 0;
-}
-
-.checkbox-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 1rem;
-  background: var(--bg-card);
-  border-radius: 8px;
-  margin-bottom: 0.75rem;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.checkbox-item:last-child {
-  margin-bottom: 0;
-}
-
-.checkbox-item:hover {
-  background: var(--hover-bg);
-}
-
-.checkbox-item input[type="checkbox"] {
-  width: 20px;
-  height: 20px;
-  cursor: pointer;
-  flex-shrink: 0;
-  margin-top: 0.2rem;
-}
-
-.checkbox-content {
-  display: flex;
-  gap: 1rem;
-  flex: 1;
-}
-
-.checkbox-icon {
-  font-size: 1.5rem;
-  flex-shrink: 0;
-}
-
-.checkbox-label {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--text-main);
-  margin: 0 0 0.25rem 0;
-}
-
-.checkbox-description {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  margin: 0;
-}
-
 /* Messages */
-.error-msg,
-.success-msg {
+.error-msg, .success-msg {
   padding: 0.75rem 1rem;
   border-radius: 8px;
   font-size: 0.9rem;
@@ -373,6 +507,7 @@ const handleSubmit = async () => {
 .form-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 1rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border-color);
 }
@@ -389,30 +524,46 @@ const handleSubmit = async () => {
   font-size: 0.95rem;
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--hover-bg);
-}
-
+.btn-primary:hover:not(:disabled) { opacity: 0.9; }
 .btn-primary:disabled {
   background: var(--border-color);
   cursor: not-allowed;
 }
 
+.btn-cancel {
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.95rem;
+}
+
+.btn-cancel:hover {
+  background: var(--hover-bg);
+  color: var(--text-main);
+}
+
 @media (max-width: 640px) {
-  .setting-item {
-    flex-direction: column;
-    align-items: flex-start;
+  .notif-block-header {
+    flex-direction: row;
     gap: 1rem;
   }
 
-  .setting-control {
-    width: 100%;
-    justify-content: flex-end;
+  .checkbox-content {
+    flex-direction: row;
   }
 
-  .checkbox-content {
-    flex-direction: column;
-    gap: 0.5rem;
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .btn-primary, .btn-cancel {
+    width: 100%;
+    text-align: center;
   }
 }
 </style>

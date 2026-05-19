@@ -689,7 +689,7 @@ input:checked + .slider:before { transform: translateX(20px); }
 
 /* === RESPONSIVE CHAT GLOBAL === */
 @media (max-width: 768px) {
-  .chat-container {
+  .global-chat-page {
     flex-direction: column;
     height: calc(100vh - 70px);
     margin: 0; 

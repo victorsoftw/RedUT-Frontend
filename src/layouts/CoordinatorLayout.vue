@@ -499,12 +499,55 @@ onUnmounted(() => {
     padding: 1rem 0.5rem;
   }
 
+  .navbar-container {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: space-between;
+  }
+
+  .navbar-brand {
+    min-width: auto;
+  }
+
+  .navbar-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .navbar-title {
+    font-size: 1.2rem;
+  }
+
   .navbar-search {
-    display: none;
+    display: block;
+    order: 3;
+    flex-basis: 100%;
+    margin-top: 0.5rem;
+    max-width: 100%;
   }
 
   .user-name {
     display: none;
+  }
+
+  .navbar-icons {
+    gap: 0.2rem;
+  }
+
+  .nav-icon {
+    width: 36px;
+    height: 36px;
+    padding: 0.4rem;
+  }
+
+  .nav-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .user-avatar {
+    width: 30px;
+    height: 30px;
   }
 
   /* SIDEBARS MÓVILES (OFF-CANVAS) */

@@ -579,7 +579,9 @@ const shouldShowField = (field) => {
 const editFormData = computed(() => {
   return {
     ...userProfile.value,
-    ...profileData.value
+    ...profileData.value,
+    // Mapear sentimental_status (objeto del backend) al ENUM string que necesita el form
+    estado_sentimental: sentimentalStatus.value?.status || profileData.value?.estado_sentimental || '',
   }
 })
 // Métodos

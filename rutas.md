@@ -2,6 +2,15 @@
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
+
+// Rutas de autenticación con Google (Desactivado temporalmente para forzar registro manual)
+// Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
+// Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
+
+
+// En routes/api.php
+// Route::middleware('auth:sanctum')->get('/google/user', [GoogleAuthController::class, 'getAuthenticatedUser']);
+
 // Ruta para verificar el correo electrónico (NUEVO FLUJO SEGURO)
 Route::get('/email/verify-pending/{token}', [AuthController::class, 'verifyPendingRegistration'])->name('verification.verify_pending');
 
@@ -148,7 +157,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/users/{userId}/follow-status', [FollowerController::class, 'status']); // Estado de seguimiento
     Route::get('/users/suggestions', [FollowerController::class, 'suggestions']); // Sugerencias de amigos
     
-
+    // Solicitudes de seguimiento (Cuentas Privadas)
+    Route::post('/users/{userId}/accept-follow', [FollowerController::class, 'acceptRequest']);
+    Route::post('/users/{userId}/reject-follow', [FollowerController::class, 'rejectRequest']);
+    Route::delete('/users/{userId}/remove-follower', [FollowerController::class, 'removeFollower']);
+    
     // Mis listas (sin parámetro = usuario actual)
     Route::get('/following', [FollowerController::class, 'following']); // Mis seguidos
     Route::get('/followers', [FollowerController::class, 'followers']); // Mis seguidores
@@ -212,6 +225,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('marketplace')->group(function () {
         Route::get('/', [MarketplaceController::class, 'index']);
         Route::get('/my-products', [MarketplaceController::class, 'myProducts']);
+        Route::get('/favorites', [MarketplaceController::class, 'favorites']); // RF-131 — DEBE IR ANTES DE /{id}
         Route::post('/', [MarketplaceController::class, 'store']);
         Route::get('/{id}', [MarketplaceController::class, 'show']);
         Route::put('/{id}', [MarketplaceController::class, 'update']);

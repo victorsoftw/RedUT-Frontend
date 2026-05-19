@@ -4,7 +4,7 @@
     <h2 class="section-title">Seguridad</h2>
     <p class="section-description">Protege tu cuenta con estas opciones de seguridad</p>
 
-    <!-- Cambiar contraseña -->
+    <!-- 1. Cambiar contraseña -->
     <div class="security-section">
       <h3 class="subsection-title">Cambiar contraseña</h3>
       
@@ -12,73 +12,73 @@
         
         <div class="form-group">
           <label for="current_password">Contraseña actual</label>
-          <input
-            id="current_password"
-            v-model="passwordForm.current_password"
-            type="password"
-            placeholder="Tu contraseña actual"
-            required
-          />
+          <div class="input-wrapper">
+            <input
+              id="current_password"
+              v-model="passwordForm.current_password"
+              :type="showCurrentPwd ? 'text' : 'password'"
+              placeholder="Tu contraseña actual"
+              required
+            />
+            <button type="button" class="eye-btn" @click="showCurrentPwd = !showCurrentPwd">
+              {{ showCurrentPwd ? '🙈' : '👁️' }}
+            </button>
+          </div>
         </div>
 
         <div class="form-group">
           <label for="new_password">Nueva contraseña</label>
-          <input
-            id="new_password"
-            v-model="passwordForm.new_password"
-            type="password"
-            placeholder="Mínimo 6 caracteres"
-            required
-          />
+          <div class="input-wrapper">
+            <input
+              id="new_password"
+              v-model="passwordForm.new_password"
+              :type="showNewPwd ? 'text' : 'password'"
+              placeholder="Mínimo 6 caracteres"
+              required
+            />
+            <button type="button" class="eye-btn" @click="showNewPwd = !showNewPwd">
+              {{ showNewPwd ? '🙈' : '👁️' }}
+            </button>
+          </div>
+          <!-- Indicador de fortaleza -->
+          <div v-if="passwordForm.new_password" class="strength-bar">
+            <div class="strength-fill" :class="passwordStrengthClass" :style="{ width: passwordStrengthWidth }"></div>
+          </div>
+          <small class="input-hint" v-if="passwordForm.new_password">{{ passwordStrengthLabel }}</small>
         </div>
 
         <div class="form-group">
           <label for="new_password_confirmation">Confirmar nueva contraseña</label>
-          <input
-            id="new_password_confirmation"
-            v-model="passwordForm.new_password_confirmation"
-            type="password"
-            placeholder="Repite la nueva contraseña"
-            required
-          />
+          <div class="input-wrapper">
+            <input
+              id="new_password_confirmation"
+              v-model="passwordForm.new_password_confirmation"
+              :type="showConfirmPwd ? 'text' : 'password'"
+              placeholder="Repite la nueva contraseña"
+              required
+              :class="{ 'input-mismatch': passwordForm.new_password_confirmation && passwordForm.new_password !== passwordForm.new_password_confirmation }"
+            />
+            <button type="button" class="eye-btn" @click="showConfirmPwd = !showConfirmPwd">
+              {{ showConfirmPwd ? '🙈' : '👁️' }}
+            </button>
+          </div>
+          <small v-if="passwordForm.new_password_confirmation && passwordForm.new_password !== passwordForm.new_password_confirmation"
+            class="mismatch-hint">Las contraseñas no coinciden</small>
         </div>
 
         <div v-if="passwordError" class="error-msg">{{ passwordError }}</div>
         <div v-if="passwordSuccess" class="success-msg">{{ passwordSuccess }}</div>
 
-        <button type="submit" class="btn-primary" :disabled="loadingPassword">
-          {{ loadingPassword ? 'Cambiando...' : 'Cambiar contraseña' }}
-        </button>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" :disabled="loadingPassword">
+            {{ loadingPassword ? 'Cambiando...' : 'Cambiar contraseña' }}
+          </button>
+        </div>
 
       </form>
     </div>
 
-    <!-- Autenticación de dos factores -->
-    <div class="security-section">
-      <h3 class="subsection-title">Autenticación de dos factores (2FA)</h3>
-      <p class="subsection-description">
-        Agrega una capa extra de seguridad a tu cuenta
-      </p>
-
-      <div class="two-factor-status">
-        <div class="status-badge" :class="{ active: twoFactorEnabled }">
-          <span class="status-icon">{{ twoFactorEnabled ? '✓' : '✕' }}</span>
-          <span class="status-text">
-            {{ twoFactorEnabled ? 'Activado' : 'Desactivado' }}
-          </span>
-        </div>
-
-        <button 
-          class="btn-secondary" 
-          @click="toggleTwoFactor"
-          :disabled="loadingTwoFactor"
-        >
-          {{ loadingTwoFactor ? 'Procesando...' : (twoFactorEnabled ? 'Desactivar 2FA' : 'Activar 2FA') }}
-        </button>
-      </div>
-    </div>
-
-    <!-- Dispositivos conectados -->
+    <!-- 2. Dispositivos conectados (2FA ELIMINADO según el plan) -->
     <div class="security-section">
       <h3 class="subsection-title">Dispositivos conectados</h3>
       <p class="subsection-description">
@@ -86,18 +86,40 @@
       </p>
 
       <div class="devices-list">
-        <div class="device-item current">
-          <div class="device-icon">💻</div>
-          <div class="device-info">
-            <h4>Este dispositivo</h4>
-            <p>Conectado actualmente</p>
-          </div>
-          <span class="device-badge">Actual</span>
+        <div v-if="loadingDevices" class="loading-devices">
+          <div class="spinner"></div>
+          <p>Cargando dispositivos...</p>
         </div>
 
-        <p class="info-text">
-          La gestión completa de dispositivos estará disponible próximamente
-        </p>
+        <template v-else>
+          <div
+            v-for="device in devices"
+            :key="device.id"
+            :class="['device-item', { current: device.is_current }]"
+          >
+            <div class="device-icon">{{ getDeviceIcon(device.device_type) }}</div>
+            <div class="device-info">
+              <h4>{{ device.device_name || (device.is_current ? 'Este dispositivo' : 'Dispositivo desconocido') }}</h4>
+              <p>{{ device.is_current ? 'Conectado actualmente' : `Última conexión: ${formatDate(device.last_active)}` }}</p>
+              <p v-if="device.location" class="device-location">📍 {{ device.location }}</p>
+            </div>
+            <div class="device-right">
+              <span v-if="device.is_current" class="device-badge current-badge">Actual</span>
+              <button v-else class="btn-revoke" @click="revokeDevice(device.id)" :disabled="loadingRevoke === device.id">
+                {{ loadingRevoke === device.id ? '...' : 'Cerrar sesión' }}
+              </button>
+            </div>
+          </div>
+
+          <div v-if="devices.length === 0" class="device-item current">
+            <div class="device-icon">💻</div>
+            <div class="device-info">
+              <h4>Este dispositivo</h4>
+              <p>Conectado actualmente</p>
+            </div>
+            <span class="device-badge current-badge">Actual</span>
+          </div>
+        </template>
       </div>
     </div>
 
@@ -105,7 +127,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { changePassword } from '../../services/settings'
 import api from '../../services/api'
 
@@ -115,23 +137,66 @@ const passwordForm = ref({
   new_password_confirmation: ''
 })
 
-const twoFactorEnabled = ref(false)
+const showCurrentPwd = ref(false)
+const showNewPwd = ref(false)
+const showConfirmPwd = ref(false)
 const loadingPassword = ref(false)
-const loadingTwoFactor = ref(false)
 const passwordError = ref(null)
 const passwordSuccess = ref(null)
 
-onMounted(() => {
-  // Cargar estado de 2FA
-  loadTwoFactorStatus()
+const devices = ref([])
+const loadingDevices = ref(true)
+const loadingRevoke = ref(null)
+
+// Indicador de fortaleza de contraseña
+const passwordStrength = computed(() => {
+  const pwd = passwordForm.value.new_password
+  if (!pwd) return 0
+  let score = 0
+  if (pwd.length >= 6) score++
+  if (pwd.length >= 10) score++
+  if (/[A-Z]/.test(pwd)) score++
+  if (/[0-9]/.test(pwd)) score++
+  if (/[^A-Za-z0-9]/.test(pwd)) score++
+  return score
 })
 
-const loadTwoFactorStatus = async () => {
+const passwordStrengthClass = computed(() => {
+  const s = passwordStrength.value
+  if (s <= 1) return 'strength-weak'
+  if (s <= 3) return 'strength-medium'
+  return 'strength-strong'
+})
+
+const passwordStrengthWidth = computed(() => {
+  return `${(passwordStrength.value / 5) * 100}%`
+})
+
+const passwordStrengthLabel = computed(() => {
+  const s = passwordStrength.value
+  if (s <= 1) return '🔴 Contraseña débil'
+  if (s <= 3) return '🟡 Contraseña media'
+  return '🟢 Contraseña fuerte'
+})
+
+onMounted(() => {
+  loadDevices()
+})
+
+const loadDevices = async () => {
+  loadingDevices.value = true
   try {
-    const response = await api.get('/security/twofactor')
-    twoFactorEnabled.value = response.data.enabled
+    const response = await api.get('/security/devices')
+    // El backend devuelve { devices: [...] } o directamente el array
+    devices.value = response.data?.devices || (Array.isArray(response.data) ? response.data : [])
   } catch (error) {
-    console.error('Error al cargar estado de 2FA:', error)
+    // 404 o error → no loguear, simplemente mostrar "Este dispositivo" como fallback
+    if (error?.response?.status !== 404) {
+      console.warn('No se pudo cargar la lista de dispositivos:', error?.message)
+    }
+    devices.value = []
+  } finally {
+    loadingDevices.value = false
   }
 }
 
@@ -139,13 +204,11 @@ const handleChangePassword = async () => {
   passwordError.value = null
   passwordSuccess.value = null
 
-  // Validar que las contraseñas coincidan
   if (passwordForm.value.new_password !== passwordForm.value.new_password_confirmation) {
     passwordError.value = 'Las contraseñas nuevas no coinciden'
     return
   }
 
-  // Validar longitud mínima
   if (passwordForm.value.new_password.length < 6) {
     passwordError.value = 'La contraseña debe tener al menos 6 caracteres'
     return
@@ -156,19 +219,15 @@ const handleChangePassword = async () => {
   try {
     await changePassword(passwordForm.value)
     
-    passwordSuccess.value = 'Contraseña actualizada correctamente'
+    passwordSuccess.value = '✅ Contraseña actualizada correctamente'
     
-    // Limpiar formulario
     passwordForm.value = {
       current_password: '',
       new_password: '',
       new_password_confirmation: ''
     }
 
-    // Limpiar mensaje después de 5 segundos
-    setTimeout(() => {
-      passwordSuccess.value = null
-    }, 5000)
+    setTimeout(() => { passwordSuccess.value = null }, 5000)
 
   } catch (err) {
     console.error('Error al cambiar contraseña:', err)
@@ -178,25 +237,32 @@ const handleChangePassword = async () => {
   }
 }
 
-const toggleTwoFactor = async () => {
-  loadingTwoFactor.value = true
-
+const revokeDevice = async (deviceId) => {
+  loadingRevoke.value = deviceId
   try {
-    if (twoFactorEnabled.value) {
-      // Desactivar 2FA
-      await api.post('/security/twofactor/disable')
-      twoFactorEnabled.value = false
-    } else {
-      // Activar 2FA
-      await api.post('/security/twofactor/enable')
-      twoFactorEnabled.value = true
-    }
-  } catch (error) {
-    console.error('Error al cambiar 2FA:', error)
-    alert('Error al cambiar la configuración de 2FA')
+    // DELETE /api/security/devices/{id} → cierra la sesión de ese dispositivo
+    await api.delete(`/security/devices/${deviceId}`)
+    devices.value = devices.value.filter(d => d.id !== deviceId)
+  } catch (err) {
+    alert(err.response?.data?.message || 'Error al cerrar la sesión del dispositivo')
   } finally {
-    loadingTwoFactor.value = false
+    loadingRevoke.value = null
   }
+}
+
+const getDeviceIcon = (type) => {
+  if (!type) return '💻'
+  const t = type.toLowerCase()
+  if (t.includes('mobile') || t.includes('phone')) return '📱'
+  if (t.includes('tablet')) return '📟'
+  return '💻'
+}
+
+const formatDate = (dateStr) => {
+  if (!dateStr) return 'Desconocido'
+  try {
+    return new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(dateStr))
+  } catch { return dateStr }
 }
 </script>
 
@@ -218,7 +284,6 @@ const toggleTwoFactor = async () => {
   margin: 0 0 2rem 0;
 }
 
-/* Security Sections */
 .security-section {
   padding: 1.5rem;
   background: var(--bg-layout);
@@ -253,7 +318,7 @@ const toggleTwoFactor = async () => {
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .form-group label {
@@ -262,8 +327,15 @@ const toggleTwoFactor = async () => {
   color: var(--text-main);
 }
 
-.form-group input {
-  padding: 0.75rem;
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-wrapper input {
+  width: 100%;
+  padding: 0.75rem 2.5rem 0.75rem 0.75rem;
   border: 1px solid var(--border-color);
   border-radius: 6px;
   font-size: 0.95rem;
@@ -271,49 +343,80 @@ const toggleTwoFactor = async () => {
   color: var(--text-main);
 }
 
-.form-group input:focus {
+.input-wrapper input.input-mismatch {
+  border-color: #c41e3a;
+}
+
+.input-wrapper input:focus {
   outline: none;
   border-color: var(--primary-color);
 }
 
-/* Two Factor Status */
-.two-factor-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+.eye-btn {
+  position: absolute;
+  right: 0.5rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 0.25rem;
+  line-height: 1;
 }
 
-.status-badge {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
-  background: #fee;
-  border: 1px solid #c41e3a;
+.input-hint {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
 }
 
-.status-badge.active {
-  background: var(--hover-bg);
-  border-color: var(--primary-color);
+.mismatch-hint {
+  font-size: 0.8rem;
+  color: #c41e3a;
 }
 
-.status-icon {
-  font-size: 1.2rem;
+/* Password strength */
+.strength-bar {
+  height: 4px;
+  background: var(--border-color);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 0.25rem;
 }
 
-.status-text {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text-main);
+.strength-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s, background 0.3s;
 }
+
+.strength-weak { background: #c41e3a; }
+.strength-medium { background: #ffc107; }
+.strength-strong { background: #03837b; }
 
 /* Devices */
+.loading-devices {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem;
+  color: var(--text-secondary);
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--primary-color);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 0.75rem;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
 .devices-list {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .device-item {
@@ -326,8 +429,13 @@ const toggleTwoFactor = async () => {
   border: 1px solid var(--border-color);
 }
 
+.device-item.current {
+  border-color: var(--primary-color);
+}
+
 .device-icon {
-  font-size: 2rem;
+  font-size: 1.75rem;
+  flex-shrink: 0;
 }
 
 .device-info {
@@ -338,34 +446,61 @@ const toggleTwoFactor = async () => {
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--text-main);
-  margin: 0 0 0.25rem 0;
+  margin: 0 0 0.2rem 0;
 }
 
 .device-info p {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--text-secondary);
   margin: 0;
 }
 
+.device-location {
+  margin-top: 0.2rem !important;
+}
+
+.device-right {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
 .device-badge {
   padding: 0.25rem 0.75rem;
-  background: #e7f3f1;
-  color: #03837b;
   border-radius: 12px;
   font-size: 0.8rem;
   font-weight: 600;
 }
 
-.info-text {
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-  text-align: center;
-  margin: 0;
+.current-badge {
+  background: #e7f3f1;
+  color: #03837b;
+}
+
+.btn-revoke {
+  padding: 0.4rem 0.9rem;
+  background: transparent;
+  color: #c41e3a;
+  border: 1px solid #c41e3a;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-revoke:hover:not(:disabled) {
+  background: #c41e3a;
+  color: white;
+}
+
+.btn-revoke:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* Messages */
-.error-msg,
-.success-msg {
+.error-msg, .success-msg {
   padding: 0.75rem 1rem;
   border-radius: 8px;
   font-size: 0.9rem;
@@ -384,25 +519,26 @@ const toggleTwoFactor = async () => {
 }
 
 /* Buttons */
-.btn-primary,
-.btn-secondary {
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.5rem;
+}
+
+.btn-primary {
   padding: 0.75rem 1.5rem;
+  background: var(--primary-color);
+  color: white;
+  border: none;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
   font-size: 0.95rem;
-  border: none;
-}
-
-.btn-primary {
-  background: var(--primary-color);
-  color: white;
-  width: 100%;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--hover-bg);
+  opacity: 0.9;
 }
 
 .btn-primary:disabled {
@@ -410,30 +546,7 @@ const toggleTwoFactor = async () => {
   cursor: not-allowed;
 }
 
-.btn-secondary {
-  background: var(--bg-card);
-  color: var(--text-main);
-  border: 1px solid var(--border-color);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background: var(--hover-bg);
-}
-
-.btn-secondary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* Responsive */
 @media (max-width: 640px) {
-  .two-factor-status {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .btn-secondary {
-    width: 100%;
-  }
+  .btn-primary { width: 100%; }
 }
 </style>

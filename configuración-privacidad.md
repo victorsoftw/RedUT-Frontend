@@ -6,8 +6,9 @@ propias funciones, con el proposito de hacer una plataforma robusta para los usu
 Todo lo que no se vea aquí no debe estar, pero por si acaso leer bien las instrucciones,
 unas cosas solo se mencionan para decisiones de eliminar.
 
-Probablemente hara falta modificar y agregar cosas faltantes. 
-hacer lo necesario para que todo esto funcione correctamente.
+Probablemente hara falta modificar y agregar cosas faltantes.
+Seguir las instruccones de lo que se pide, al pie de la letra. 
+Hacer lo necesario para que todo esto funcione correctamente.
 
 Si existen dudas en alguna parte, pausar el proceso para aclarar las cosas, y
 si hay otra función de otro modulo del cual depende algo de aqui, parar el proceso
@@ -26,7 +27,7 @@ Configuración General
 Personaliza tu experiencia en RedUT
 
 En General ya esta esto pero se debe quitar:
-
+ 
 Modo oscuro
 Activa el tema oscuro para una mejor experiencia nocturna
 (esto ya se maneja en la menu, al dar clic a un icono se cambia de tema)
@@ -42,14 +43,18 @@ Se requiere mover estas 3 cosas del apartado privacidad al apartado general:
 Configuración de cuenta
 Opciones generales de privacidad
 
-1.Cuenta privada activar o no
+1.Cuenta privada - activar o no
 Solo tus amigos pueden ver tus publicaciones y perfil.
-Sincronizar con el filtro de inicio/publicaciones cuando un usuario da en ver solo de siguiendo, o sea, persona que sigo, pero en este caso se deben seguir mutuamente.
-si el usuario elije cuenta privada sus publicaciones no apareceran para todo publico, y cuando vean su perfil aparecera cuenta privada, solo se ocultara información, hobies, estadisticas y publicaciones, lo demás se mostrara, lo que se extrae de su correo, nombre, username, foto, boton siguiendo, mandar mensaje y el boton de 3 puntitos para reportar o bloquear
+Sincronizar con el filtro de inicio/publicaciones cuando un usuario da en ver solo de siguiendo, o sea, persona que sigo, se deben seguir mutuamente.
+si el usuario elije cuenta privada sus publicaciones no apareceran para todo publico, y cuando vean su perfil aparecera cuenta privada, solo se ocultara información, hobies, estadisticas y publicaciones, lo demás se mostrara, lo que se extrae de su correo, nombre, username, foto, boton siguiendo, mandar mensaje y el boton de 3 puntitos para reportar o bloquear. cuando la cuenta es privada, la función de seguir automaticamente a alguien al dar clic en seguir, debe cambiar a solicitud de seguimiento.
+Aprovechando este tema, agregar la opción de eliminar un seguidor de mi lista
+Si alguien me sigue pero yo no lo sigo, aun que me isga no podra ver tal inforamción o publicaciones porque no somos amigos
+asegúrarse de que al activar "Cuenta Privada", el backend cambie el estado de las solicitudes existentes. Si añades la opción de "Eliminar seguidor", a nivel de base de datos es tan simple como un DELETE en tu tabla pivote de seguimientos donde el following_id es el usuario actual.
 
 2.Permitir solicitudes de mensaje
 Permite que otros usuarios que no son tus amigos te envíen solicitudes de mensaje.
-si se activa esto la solicitud de mensaje permiitra maximo 2 mensajes.
+si se activa esto la solicitud de mensaje permitira maximo 2 mensajes.
+Asegúrarse de bloquear el campo de texto en el frontend de Vue cuando el contador de mensajes sin aceptar llegue a 2, y pon un mensaje que diga: "Esperando que el usuario acepte tu solicitud".
 
 3.Permitir etiquetado
 Permite quien puede etiquetarte en publicaciones, comentarios y mensaje de chat univeritario.
@@ -65,7 +70,7 @@ manejaran en configuración apartado de privacidad.
 Mapear bien las cosas, en el apartado de privacidad del modulo configuracion:
 
 Configuración de Privacidad
-Controla que pueden ver de ti, para todos en general
+Controla que pueden ver de ti
 
 Visibilidad del perfil
 Controla qué información es visible en tu perfil público
@@ -73,7 +78,7 @@ Controla qué información es visible en tu perfil público
 Mostrar mi nombre completo si o no
 Mostrar mi email si o no
 Mostrar mi matrícula si o no
-Mostrar mi teléfono si o no
+Mostrar mi teléfono si o no->eliminar este campo como información para mostrar en editar perfil, se depe pasar a cuenta.
 Mostrar mi fecha de nacimiento si o no
 Mostrar mi biografía si o no
 Mostrar mi género si o no
@@ -103,13 +108,13 @@ Mínimo 6 caracteres
 Confirmar nueva contraseña
 Repite la nueva contraseña
 
-
+eliminar punto 2, esto:
 2.Autenticación de dos factores (2FA)
 Agrega una capa extra de seguridad a tu cuenta
 
 ✕Desactivado                         Activar 2FA
 
-
+esto se queda:
 3.Dispositivos conectados
 Administra los dispositivos donde has iniciado sesión
 
@@ -194,7 +199,15 @@ Aunque en sanciones solo existen dos tipos, advertencia o suspensión temporal, 
 _________________________________________________________________________________________
 6.Cuenta
 
-Tengo pensado que falta un apartado como estado de mi cuenta(buen estado, riesgo, por perder la cuenta, etc..). y esas 2 cosas podria meterlas en cuenta
+Zona de peligro
 
+Desactivar cuenta temporalmente
+Tu cuenta será ocultada pero podrás reactivarla en cualquier momento
 
+Eliminar cuenta permanentemente
+Esta acción no se puede deshacer. Toda tu información será eliminada.
+
+la cuenta solo pasara a desactivada, nada se eliminara, el admin o superadmin podra volver a activarla desde gestion de estudiantes/usaurios cuando el usuario lo solicite con pruebas por correo.
+
+en conclusión del apartado 6.cuenta: mover "Miembro desde" a la parte superior de toda la pantalla de configuración (como un subtítulo decorativo del nombre del usuario) y elimina por completo la pestaña de "Cuenta". La Zona de peligro se puede mover perfectamente al final del apartado General o de Seguridad. Menos pestañas vacías se traducen en una app más profesional.
                                                         |Cancelar| |Guardar|

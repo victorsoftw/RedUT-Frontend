@@ -6,8 +6,13 @@
       
       <!-- Header -->
       <div class="settings-header">
-        <h1>Configuración</h1>
-        <p class="header-subtitle">Administra tu cuenta y preferencias</p>
+        <div class="header-user-info">
+          <h1>Configuración</h1>
+          <p class="header-subtitle">Administra tu cuenta y preferencias</p>
+          <span v-if="memberSince" class="member-since-chip">
+            📅 Miembro desde {{ memberSince }}
+          </span>
+        </div>
       </div>
 
       <!-- Tabs Navigation -->
@@ -46,12 +51,7 @@
           <NotificationsSettings :settings="userSettings" @updated="handleSettingsUpdated" />
         </div>
 
-        <!-- Account -->
-        <div v-show="activeTab === 'account'" class="tab-panel">
-          <AccountSettings />
-        </div>
-
-        <!-- Reports -->
+        <!-- Mis Reportes y Sanciones -->
         <div v-show="activeTab === 'reports'" class="tab-panel">
           <ReportSettings />
         </div>
@@ -59,18 +59,16 @@
       </div>
 
     </div>
-
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { getSettings } from '../services/settings'
 import GeneralSettings from '../components/Settings/GeneralSettings.vue'
 import PrivacySettings from '../components/Settings/PrivacySettings.vue'
 import SecuritySettings from '../components/Settings/SecuritySettings.vue'
 import NotificationsSettings from '../components/Settings/NotificationsSettings.vue'
-import AccountSettings from '../components/Settings/AccountSettings.vue'
 import ReportSettings from '../components/Settings/ReportSettings.vue'
 import { getMyProfile } from '../services/profile'
 
@@ -78,14 +76,23 @@ const activeTab = ref('general')
 const userSettings = ref({})
 const userProfile = ref({})
 
+// Tabs: sin "Cuenta" (eliminada según el plan)
 const tabs = [
   { id: 'general', label: 'General', icon: '⚙️' },
   { id: 'privacy', label: 'Privacidad', icon: '🔒' },
   { id: 'security', label: 'Seguridad', icon: '🛡️' },
   { id: 'notifications', label: 'Notificaciones', icon: '🔔' },
   { id: 'reports', label: 'Mis Reportes', icon: '🚩' },
-  { id: 'account', label: 'Cuenta', icon: '👤' }
 ]
+
+// "Miembro desde" extraído del perfil (se muestra en el header)
+const memberSince = computed(() => {
+  const date = userProfile.value?.created_at || userSettings.value?.created_at
+  if (!date) return null
+  const d = new Date(date)
+  const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
+  return `${months[d.getMonth()]} ${d.getFullYear()}`
+})
 
 onMounted(async () => {
   await loadSettings()
@@ -135,17 +142,38 @@ const handleProfileUpdated = (updatedProfile) => {
   margin-bottom: 2rem;
 }
 
+.header-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
 .settings-header h1 {
   font-size: 2rem;
   font-weight: 700;
   color: var(--text-main);
-  margin: 0 0 0.5rem 0;
+  margin: 0;
 }
 
 .header-subtitle {
   font-size: 1rem;
   color: var(--text-secondary);
   margin: 0;
+}
+
+.member-since-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  padding: 0.3rem 0.85rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  width: fit-content;
 }
 
 /* Tabs */
