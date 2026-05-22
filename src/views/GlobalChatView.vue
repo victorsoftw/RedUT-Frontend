@@ -3,9 +3,10 @@
   <div class="global-chat-page">
     
     <!-- Sidebar de Canales -->
-    <aside class="chat-sidebar">
-      <div class="sidebar-header">
+    <aside class="chat-sidebar" :class="{ 'mobile-hidden': !showSidebar }">
+      <div class="sidebar-header" @click="showSidebar = !showSidebar">
         <h3>Foros Generales</h3>
+        <span class="mobile-only toggle-icon">{{ showSidebar ? '▲' : '▼' }}</span>
       </div>
       <nav class="channel-list">
         <button 
@@ -20,6 +21,7 @@
           </div>
         </button>
 
+        <!-- Chat Global oculto para v1
         <button 
           class="channel-btn" 
           :class="{ active: currentChannel === 'global' }"
@@ -31,6 +33,7 @@
             <span class="channel-desc">Todas las instituciones</span>
           </div>
         </button>
+        -->
       </nav>
 
       <!-- Panel informativo sobre Chat Anónimo -->
@@ -100,6 +103,20 @@
                   {{ msg.is_anonymous ? 'Alguien Anónimo' : (isMyMessage(msg) ? 'Tú' : (msg.sender?.nombre || msg.sender?.username)) }}
                 </span>
                 <span class="msg-time">{{ formatTime(msg.created_at) }}</span>
+                <!-- Dropdown -->
+                <div class="msg-options" v-if="!isMyMessage(msg)">
+                  <button class="options-btn" @click.stop="activeMsgOptions = (activeMsgOptions === msg.id ? null : msg.id)">⋮</button>
+                  <div class="options-menu" v-if="activeMsgOptions === msg.id">
+                    <button @click.stop="handleReply(msg)">Responder</button>
+                    <button class="report" @click.stop="handleReport(msg)">🚩 Reportar</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Si es una respuesta a otro mensaje -->
+              <div v-if="msg.reply_to" class="replied-box">
+                <div class="replied-sender">{{ msg.reply_to.sender_name }}</div>
+                <div class="replied-text">{{ truncate(msg.reply_to.contenido, 50) }}</div>
               </div>
 
               <!-- Mensaje con clase anónima si aplica -->
@@ -122,6 +139,15 @@
           <span class="toggle-label" :class="{ 'active': useAnonymous, 'disabled': !canSendAnonymous }">
             👻 Modo Anónimo
           </span>
+        </div>
+
+        <!-- Preview de respuesta -->
+        <div v-if="replyingTo" class="replying-preview">
+          <div class="replying-content">
+            <div class="replied-sender">{{ replyingTo.is_anonymous ? 'Alguien Anónimo' : (replyingTo.sender?.nombre || replyingTo.sender?.username) }}</div>
+            <div class="replied-text">{{ truncate(replyingTo.text || replyingTo.contenido, 50) }}</div>
+          </div>
+          <button class="cancel-reply-btn" @click="replyingTo = null">✕</button>
         </div>
 
         <div class="input-form">
@@ -152,6 +178,14 @@
       />
     </Teleport>
 
+    <!-- Modal de Reporte -->
+    <ReportModal
+      v-if="showReportModal"
+      targetType="chat_global"
+      :targetId="reportMsgId"
+      @close="showReportModal = false"
+    />
+
   </div>
 </template>
 
@@ -160,6 +194,8 @@ import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { getGlobalMessages, sendGlobalMessage, sendGlobalMessageAnonymous, getAnonymousLimit } from '@/services/globalChat'
 import EmojiPicker from '@/components/Common/EmojiPicker.vue'
+import ReportModal from '@/components/Common/ReportModal.vue'
+import { onUnmounted } from 'vue'
 
 const router = useRouter()
 const currentUser = ref(JSON.parse(localStorage.getItem('user') || '{}'))
@@ -167,10 +203,24 @@ const currentChannel = ref('utc') // 'utc' o 'global'
 const messages = ref([])
 const loading = ref(true)
 const sending = ref(false)
+const showSidebar = ref(false)
 const newMessage = ref('')
 const useAnonymous = ref(false)
 const showEmojiPicker = ref(false)
 const messagesContainer = ref(null)
+const activeMsgOptions = ref(null)
+const showReportModal = ref(false)
+const reportMsgId = ref(null)
+const replyingTo = ref(null)
+
+const truncate = (text, length) => {
+  if (!text) return ''
+  return text.length > length ? text.substring(0, length) + '...' : text
+}
+
+const closeOptions = () => {
+  activeMsgOptions.value = null
+}
 
 const anonRemaining = ref({
   utc: 1,
@@ -186,6 +236,7 @@ const switchChannel = (chan) => {
   currentChannel.value = chan
   useAnonymous.value = false
   newMessage.value = '' // Limpiar el input al cambiar de chat
+  replyingTo.value = null
   loadMessages()
   loadAnonLimits()
 }
@@ -234,6 +285,17 @@ const scrollToBottom = async () => {
   }
 }
 
+const handleReply = (msg) => {
+  activeMsgOptions.value = null
+  replyingTo.value = msg
+}
+
+const handleReport = (msg) => {
+  activeMsgOptions.value = null
+  reportMsgId.value = msg.id
+  showReportModal.value = true
+}
+
 const insertEmoji = (emoji) => {
   newMessage.value += emoji
 }
@@ -253,17 +315,17 @@ const sendMessage = async () => {
       payload.universidad_id = user.universidad_id || 1
     }
 
-    let sent;
+    let newMsg;
     if (useAnonymous.value) {
-      sent = await sendGlobalMessageAnonymous(payload)
-      anonRemaining.value[currentChannel.value] = 0
-      useAnonymous.value = false
+      newMsg = await sendGlobalMessageAnonymous(currentChannel.value, newMessage.value.trim(), replyingTo.value?.id)
+      anonRemaining.value[currentChannel.value]--
     } else {
-      sent = await sendGlobalMessage(payload)
+      newMsg = await sendGlobalMessage(currentChannel.value, newMessage.value.trim(), replyingTo.value?.id)
     }
-
-    messages.value.push(sent.message || sent)
+    
+    messages.value.push(newMsg.message || newMsg)
     newMessage.value = ''
+    replyingTo.value = null
     scrollToBottom()
   } catch (error) {
     console.error('Error sending message', error)
@@ -313,6 +375,11 @@ onMounted(() => {
   loadMessages()
   loadAnonLimits()
   setupWebSocket()
+  document.addEventListener('click', closeOptions)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', closeOptions)
 })
 </script>
 
@@ -324,6 +391,125 @@ onMounted(() => {
   width: 100%;
   margin: 0 auto;
   position: relative;
+}
+
+/* Menú de opciones de mensaje (3 puntitos) */
+.msg-options {
+  position: relative;
+  margin-left: 0.5rem;
+}
+
+.options-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.25rem;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 0 0.5rem;
+  line-height: 1;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
+.options-btn:hover {
+  opacity: 1;
+}
+
+.options-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px var(--shadow-color);
+  min-width: 140px;
+  z-index: 100;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.options-menu button {
+  background: transparent;
+  border: none;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-size: 0.9rem;
+  cursor: pointer;
+  color: var(--text-main);
+  transition: background 0.2s;
+}
+
+.options-menu button:hover {
+  background: var(--hover-bg);
+}
+
+.options-menu button.report {
+  color: var(--danger-color);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.2);
+  border-radius: 10px;
+}
+
+/* Reply Preview & Replied Box */
+.replied-box {
+  background: var(--bg-layout);
+  border-left: 3px solid var(--primary-color);
+  padding: 0.5rem;
+  border-radius: 4px;
+  margin-bottom: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.replied-sender {
+  font-weight: 600;
+  color: var(--primary-color);
+  margin-bottom: 0.2rem;
+}
+
+.replied-text {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.replying-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: var(--bg-layout);
+  border-top: 1px solid var(--border-color);
+  border-left: 4px solid var(--primary-color);
+}
+
+.replying-content {
+  flex: 1;
+  overflow: hidden;
+}
+
+.cancel-reply-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.cancel-reply-btn:hover {
+  color: var(--danger-color);
 }
 
 /* Sidebar */
@@ -341,6 +527,13 @@ onMounted(() => {
 .sidebar-header {
   padding: 1.5rem;
   border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mobile-only {
+  display: none;
 }
 
 .sidebar-header h3 {
@@ -693,21 +886,44 @@ input:checked + .slider:before { transform: translateX(20px); }
     flex-direction: column;
     height: calc(100vh - 70px);
     margin: 0; 
-    gap: 0.5rem;
+    gap: 0;
   }
 
   .chat-sidebar {
     width: 100%;
-    max-height: 300px;
     border-radius: 0;
     box-shadow: none;
     border-bottom: 1px solid var(--border-color);
+  }
+  
+  .chat-sidebar.mobile-hidden .channel-list,
+  .chat-sidebar.mobile-hidden .anonymous-info-panel {
+    display: none;
+  }
+  
+  .sidebar-header {
+    padding: 1rem;
+    cursor: pointer;
+  }
+  
+  .mobile-only {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 1.2rem;
   }
 
   .chat-area {
     border-radius: 0;
     flex: 1;
     min-height: 0;
+  }
+  
+  .chat-input-area {
+    padding: 0.75rem 1rem;
+  }
+  
+  .messages-container {
+    padding: 1rem;
   }
 }
 </style>

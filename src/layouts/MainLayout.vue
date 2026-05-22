@@ -58,7 +58,7 @@
             
             <!-- Dropdown menu -->
             <transition name="dropdown">
-              <div v-if="showUserMenu" class="dropdown-menu">
+              <div v-if="showUserMenu" class="dropdown-menu" @click.stop>
                 <RouterLink to="/perfil" class="dropdown-item" @click="showUserMenu = false">
                   👤 Mi Perfil
                 </RouterLink>
@@ -70,6 +70,9 @@
                   🛡️ Panel Admin
                 </RouterLink>
                 <div class="dropdown-divider"></div>
+                <button @click="openFeedback" class="dropdown-item feedback-btn">
+                  📬 Buzón de Quejas
+                </button>
                 <button @click="handleLogout" class="dropdown-item logout-btn">
                   🚪 Cerrar Sesión
                 </button>
@@ -151,12 +154,26 @@
         <SuggestionsCard />
         
         <div class="widget">
-           <h3>Próximos Eventos</h3>
-           <p>No hay eventos próximos</p>
+           <h3>Enterate</h3>
+           <div v-if="upcomingEvents.length === 0" class="no-events">
+             <p>No hay eventos próximos</p>
+           </div>
+           <div v-else class="upcoming-events-list">
+             <div v-for="event in upcomingEvents" :key="event.id" class="upcoming-event-item" @click="router.push('/eventos')">
+               <div class="upcoming-event-badge">{{ event.type === 'event' ? '📅' : '📰' }}</div>
+               <div class="upcoming-event-info">
+                 <span class="upcoming-title">{{ event.title }}</span>
+                 <span class="upcoming-date">{{ formatDateShort(event.event_date || event.created_at) }}</span>
+               </div>
+             </div>
+           </div>
         </div>
       </aside>
 
     </div>
+
+    <!-- Feedback Modal -->
+    <FeedbackModal v-if="showFeedbackModal" @close="showFeedbackModal = false" />
 
   </div>
 </template>
@@ -168,10 +185,14 @@ import SearchBar from '@/components/Common/SearchBar.vue'
 import NotificationDropdown from '@/components/Common/NotificationDropdown.vue'
 import { logout } from '../services/auth'
 import SuggestionsCard from '../components/Sidebar/SuggestionsCard.vue'
+import FeedbackModal from '@/components/Common/FeedbackModal.vue'
+import { getNewsAndEvents } from '@/services/events'
 
 const router = useRouter()
 const user = ref(null)
 const showUserMenu = ref(false)
+const showFeedbackModal = ref(false)
+const upcomingEvents = ref([])
 const notificationsCount = ref(0)
 const isLeftSidebarOpen = ref(false)
 const isRightSidebarOpen = ref(false)
@@ -219,17 +240,39 @@ watch([isLeftSidebarOpen, isRightSidebarOpen], ([left, right]) => {
 const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
 
 // Cargar datos del usuario y checar pantalla
-onMounted(() => {
+const updateUserData = () => {
   const userData = localStorage.getItem('user')
   if (userData) {
     user.value = JSON.parse(userData)
   }
+}
+
+onMounted(async () => {
+  updateUserData()
   
   // Inicializar tema
   applyTheme(currentTheme.value)
   
   checkMobileView()
   window.addEventListener('resize', checkMobileView)
+  window.addEventListener('profile-updated', updateUserData)
+
+  try {
+    const events = await getNewsAndEvents()
+    upcomingEvents.value = events.slice(0, 3)
+  } catch (e) {
+    console.error(e)
+  }
+})
+
+const formatDateShort = (dateStr) => {
+  if(!dateStr) return ''
+  return new Intl.DateTimeFormat('es-MX', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(dateStr))
+}
+
+onUnmounted(() => {
+  window.removeEventListener('resize', checkMobileView)
+  window.removeEventListener('profile-updated', updateUserData)
 })
 
 // Computed properties
@@ -242,6 +285,9 @@ const userName = computed(() => {
 
 const userAvatar = computed(() => {
   if (!user.value?.foto) return '/avatar-default.svg'
+  if (user.value.foto.startsWith('http')) return user.value.foto
+  
+  const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
   return `${apiUrl}/storage/${user.value.foto}`
 })
 
@@ -279,6 +325,8 @@ const closeAllSidebars = () => {
 }
 
 const handleLogout = async () => {
+  const confirmed = window.confirm('¿Estás seguro de que quieres cerrar sesión?')
+  if (!confirmed) return
   try {
     await logout()
   } catch (err) {
@@ -288,6 +336,11 @@ const handleLogout = async () => {
     localStorage.removeItem('user')
     router.push('/login')
   }
+}
+
+const openFeedback = () => {
+  showUserMenu.value = false
+  showFeedbackModal.value = true
 }
 
 // Cerrar menú al hacer clic fuera
@@ -466,6 +519,7 @@ onUnmounted(() => {
   box-shadow: 0 4px 12px var(--shadow-color);
   min-width: 250px;
   overflow: hidden;
+  z-index: 1000;
 }
 
 .dropdown-item {
@@ -494,6 +548,11 @@ onUnmounted(() => {
 
 .logout-btn {
   color: #e41e3f;
+  font-weight: 600;
+}
+
+.feedback-btn {
+  color: var(--primary-color);
   font-weight: 600;
 }
 
@@ -808,5 +867,55 @@ onUnmounted(() => {
   .sidebar-link span:not(.sidebar-icon) {
     display: inline;
   }
+}
+.no-events p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.upcoming-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.upcoming-event-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.upcoming-event-item:hover {
+  background: var(--hover-bg);
+}
+
+.upcoming-event-badge {
+  font-size: 1.2rem;
+}
+
+.upcoming-event-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.upcoming-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-main);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.upcoming-date {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
 }
 </style>

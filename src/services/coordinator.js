@@ -20,8 +20,8 @@ export const getMisEventos = async () => {
 }
 
 export const createEvento = async (formData) => {
-  const response = await api.post('/coordinator/events', formData, { 
-    headers: { 'Content-Type': 'multipart/form-data' } 
+  const response = await api.post('/coordinator/events', formData, {
+    headers: { 'Content-Type': undefined }
   })
   return response.data
 }
@@ -41,8 +41,8 @@ export const getMisNoticias = async () => {
 }
 
 export const createNoticia = async (formData) => {
-  const response = await api.post('/coordinator/news', formData, { 
-    headers: { 'Content-Type': 'multipart/form-data' } 
+  const response = await api.post('/coordinator/news', formData, {
+    headers: { 'Content-Type': undefined }
   })
   return response.data
 }

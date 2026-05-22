@@ -234,9 +234,7 @@
             </div>
             
             <div class="message-input-area">
-              <input type="file" ref="fileInputRef" @change="handleFileSelect" accept="image/*,video/mp4" style="display: none;" />
-            <button class="attach-btn" @click="$refs.fileInputRef.click()">📎</button>
-            <button class="emoji-btn" @click="showEmojiPicker = true">😊</button>
+                          <button class="emoji-btn" @click="showEmojiPicker = true">😊</button>
             <textarea
               v-model="newMessage"
               :placeholder="mediaFile ? 'Añade un comentario sobre tu archivo...' : 'Escribe un mensaje...'"
@@ -901,8 +899,8 @@ const truncate = (text, length) => {
 }
 
 .conv-avatar {
-  width: 48px;
-  height: 48px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   object-fit: cover;
 }
@@ -1018,7 +1016,7 @@ const truncate = (text, length) => {
 }
 
 .chat-header {
-  padding: 1.25rem 2rem;
+  padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--border-color);
   background: var(--bg-card);
   display: flex;
@@ -1066,8 +1064,8 @@ const truncate = (text, length) => {
   border: none;
   cursor: pointer;
   color: var(--text-secondary);
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   padding: 0.5rem;
   transition: all 0.2s;
@@ -1488,7 +1486,7 @@ const truncate = (text, length) => {
 }
 
 .message-input-area {
-  padding: 1.25rem 2rem;
+  padding: 0.75rem 1rem;
   background: var(--bg-card);
   border-top: 1px solid var(--border-color);
   display: flex;
@@ -1496,13 +1494,13 @@ const truncate = (text, length) => {
   gap: 1rem;
 }
 
-.attach-btn, .emoji-btn {
+.emoji-btn {
   background: #f0f2f5;
   border: none;
   cursor: pointer;
   font-size: 1.2rem;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -1510,7 +1508,7 @@ const truncate = (text, length) => {
   transition: all 0.2s;
 }
 
-.attach-btn:hover, .emoji-btn:hover {
+.emoji-btn:hover {
   background: #e4e6eb;
   transform: scale(1.05);
 }
@@ -1541,8 +1539,8 @@ textarea:focus {
   background: #03837b;
   color: white;
   border: none;
-  width: 48px;
-  height: 48px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -1563,8 +1561,8 @@ textarea:focus {
 }
 
 .send-btn svg {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   margin-left: 2px;
 }
 
@@ -1733,5 +1731,6 @@ textarea:focus {
   border-radius: 4px;
   cursor: pointer;
 }
-</style>. r e q u e s t - s e n t - b a n n e r   {   b a c k g r o u n d - c o l o r :   r g b a ( 2 5 5 ,   1 5 2 ,   0 ,   0 . 1 ) ;   c o l o r :   # f f 9 8 0 0 ;   p a d d i n g :   0 . 7 5 r e m   1 r e m ;   d i s p l a y :   f l e x ;   a l i g n - i t e m s :   c e n t e r ;   g a p :   0 . 7 5 r e m ;   b o r d e r - b o t t o m :   1 p x   s o l i d   r g b a ( 2 5 5 ,   1 5 2 ,   0 ,   0 . 2 ) ;   f o n t - s i z e :   0 . 8 5 r e m ;   f o n t - w e i g h t :   5 0 0 ;   }   . r e q u e s t - s e n t - b a n n e r   s v g   {   w i d t h :   2 0 p x ;   h e i g h t :   2 0 p x ;   f l e x - s h r i n k :   0 ;   }  
+</style>. r e q u e s t - s e n t - b a n n e r   {   b a c k g r o u n d - c o l o r :   r g b a ( 2 5 5 ,   1 5 2 ,   0 ,   0 . 1 ) ;   c o l o r :   # f f 9 8 0 0 ;   p a d d i n g :   0 . 7 5 r e m   1 r e m ;   d i s p l a y :   f l e x ;   a l i g n - i t e m s :   c e n t e r ;   g a p :   0 . 7 5 r e m ;   b o r d e r - b o t t o m :   1 p x   s o l i d   r g b a ( 2 5 5 ,   1 5 2 ,   0 ,   0 . 2 ) ;   f o n t - s i z e :   0 . 8 5 r e m ;   f o n t - w e i g h t :   5 0 0 ;   }   . r e q u e s t - s e n t - b a n n e r   s v g   {   w i d t h :   2 0 p x ;   h e i g h t :   2 0 p x ;   f l e x - s h r i n k :   0 ;   } 
+ 
  

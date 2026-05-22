@@ -77,6 +77,10 @@ const props = defineProps({
   postId: {
     type: Number,
     required: true
+  },
+  targetType: {
+    type: String,
+    default: 'post'
   }
 })
 
@@ -99,7 +103,7 @@ const loadComments = async () => {
   
   try {
     console.log('📥 Cargando comentarios del post:', props.postId)
-    const response = await getComments(props.postId)
+    const response = await getComments(props.postId, props.targetType)
     
     console.log('📦 Respuesta del backend:', response)
     
@@ -146,7 +150,7 @@ const handleSubmitComment = async () => {
 
   try {
     console.log('📤 Enviando comentario:', newComment.value.trim())
-    const response = await addComment(props.postId, newComment.value.trim())
+    const response = await addComment(props.postId, newComment.value.trim(), props.targetType)
     
     console.log('✅ Respuesta crear comentario:', response)
     

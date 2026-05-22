@@ -1,37 +1,46 @@
 // frontend/src/services/comments.js
 import api from './api'
 
-export const getComments = async (postId) => {
-  const response = await api.get(`/posts/${postId}/comments`)
+const getBaseUrl = (id, type) => {
+  if (type === 'event') return `/events/${id}`;
+  if (type === 'news') return `/news/${id}`;
+  return `/posts/${id}`;
+}
+
+export const getComments = async (postId, type = 'post') => {
+  const response = await api.get(`${getBaseUrl(postId, type)}/comments`)
   return response.data.comments || response.data
 }
 
-export const addComment = async (postId, contenido) => {
-  const response = await api.post(`/posts/${postId}/comments`, { contenido })
+export const addComment = async (postId, contenido, type = 'post') => {
+  const textPayload = (type === 'event' || type === 'news') ? { text: contenido } : { contenido };
+  const response = await api.post(`${getBaseUrl(postId, type)}/comments`, textPayload)
   return response.data.comment || response.data
 }
 
-export const deleteComment = async (postId, commentId) => {
-  const response = await api.delete(`/posts/${postId}/comments/${commentId}`)
+export const deleteComment = async (postId, commentId, type = 'post') => {
+  const response = await api.delete(`${getBaseUrl(postId, type)}/comments/${commentId}`)
   return response.data
 }
 
-export const toggleCommentLike = async (postId, commentId) => {
+export const toggleCommentLike = async (postId, commentId, type = 'post') => {
+  if (type !== 'post') return { message: 'Not supported' };
   const response = await api.post(`/posts/${postId}/comments/${commentId}/like`)
   return response.data
 }
 
-export const addReply = async (postId, commentId, contenido) => {
-  const response = await api.post(`/posts/${postId}/comments/${commentId}/replies`, { contenido })
+export const addReply = async (postId, commentId, contenido, type = 'post') => {
+  const response = await api.post(`${getBaseUrl(postId, type)}/comments/${commentId}/replies`, { contenido })
   return response.data.reply || response.data
 }
 
-export const deleteReply = async (postId, commentId, replyId) => {
-  const response = await api.delete(`/posts/${postId}/comments/${commentId}/replies/${replyId}`)
+export const deleteReply = async (postId, commentId, replyId, type = 'post') => {
+  const response = await api.delete(`${getBaseUrl(postId, type)}/comments/${commentId}/replies/${replyId}`)
   return response.data
 }
 
-export const toggleReplyLike = async (replyId) => {
+export const toggleReplyLike = async (replyId, type = 'post') => {
+  if (type !== 'post') return { message: 'Not supported' };
   const response = await api.post(`/comments/replies/${replyId}/like`)
   return response.data
 }

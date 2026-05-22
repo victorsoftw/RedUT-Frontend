@@ -78,13 +78,13 @@
             <div v-if="searchResults.length > 0 && !selectedUser" class="search-dropdown">
                <div v-for="u in searchResults" :key="u.id" @click="selectUser(u)" class="search-item">
                  <img :src="getAvatar(u)" class="search-avatar" />
-                 <div>{{ u.nombre }} (@{{ u.username }})</div>
+                 <div>{{ u.nombre }} (@{{ u.username }}) <span v-if="u.matricula" style="color:var(--text-secondary);font-size:0.8rem;">- Matrícula: {{ u.matricula }}</span></div>
                </div>
             </div>
             <div v-if="selectedUser" class="selected-user">
                <div class="selected-user-info">
                  <img :src="getAvatar(selectedUser)" class="search-avatar" />
-                 <span>{{ selectedUser.nombre }} (@{{ selectedUser.username }})</span>
+                 <span>{{ selectedUser.nombre }} (@{{ selectedUser.username }}) <span v-if="selectedUser.matricula" style="color:var(--text-secondary);font-size:0.8rem;">- Matrícula: {{ selectedUser.matricula }}</span></span>
                </div>
                <button @click="clearSelectedUser" class="clear-btn">✕</button>
             </div>

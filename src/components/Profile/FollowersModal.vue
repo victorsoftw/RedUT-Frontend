@@ -20,14 +20,14 @@
           :class="{ active: activeTab === 'followers' }"
           @click="activeTab = 'followers'"
         >
-          Seguidores ({{ followers.length }})
+          {{ isOwnProfile ? 'Mis seguidores' : 'Seguidores' }} ({{ followers.length }})
         </button>
         <button 
           class="tab" 
           :class="{ active: activeTab === 'following' }"
           @click="activeTab = 'following'"
         >
-          Siguiendo ({{ following.length }})
+          {{ isOwnProfile ? 'Personas que sigo' : 'Siguiendo' }} ({{ following.length }})
         </button>
       </div>
 
@@ -50,13 +50,21 @@
               v-for="user in followers" 
               :key="user.id" 
               class="user-item"
-              @click="goToProfile(user.username)"
             >
-              <img :src="getUserAvatar(user)" :alt="user.nombre" class="user-avatar">
-              <div class="user-info">
+              <img :src="getUserAvatar(user)" :alt="user.nombre" class="user-avatar" @click.stop="goToProfile(user.username)">
+              <div class="user-info" @click.stop="goToProfile(user.username)">
                 <h4>{{ getUserDisplayName(user) }}</h4>
                 <p>@{{ user.username }}</p>
               </div>
+              <button 
+                v-if="isOwnProfile" 
+                class="btn-remove-follower"
+                @click.stop="removeFollower(user)"
+                :disabled="removingId === user.id"
+                title="Eliminar seguidor"
+              >
+                {{ removingId === user.id ? '...' : '✕' }}
+              </button>
             </div>
           </div>
         </div>
@@ -92,6 +100,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getFollowers, getFollowing } from '../../services/users'
+import api from '@/services/api'
 
 const props = defineProps({
   userId: {
@@ -124,9 +133,13 @@ const activeTab = ref(props.initialTab)
 const followers = ref([])
 const following = ref([])
 const loading = ref(true)
+const removingId = ref(null)
 
 const title = computed(() => {
-  return activeTab.value === 'followers' ? 'Seguidores' : 'Siguiendo'
+  if (activeTab.value === 'followers') {
+    return props.isOwnProfile ? 'Mis seguidores' : 'Seguidores'
+  }
+  return props.isOwnProfile ? 'Personas que sigo' : 'Siguiendo'
 })
 
 const getUserAvatar = (user) => {
@@ -158,6 +171,20 @@ const loadLists = async () => {
     console.error('Error al cargar listas:', error)
   } finally {
     loading.value = false
+  }
+}
+
+const removeFollower = async (user) => {
+  if (!confirm(`¿Eliminar a @${user.username} de tus seguidores?`)) return
+  removingId.value = user.id
+  try {
+    await api.delete(`/users/${user.id}/remove-follower`)
+    followers.value = followers.value.filter(f => f.id !== user.id)
+  } catch (error) {
+    console.error('Error al eliminar seguidor:', error)
+    alert('Error al eliminar el seguidor. Inténtalo de nuevo.')
+  } finally {
+    removingId.value = null
   }
 }
 
@@ -321,7 +348,7 @@ onMounted(() => {
   gap: 0.75rem;
   padding: 0.75rem;
   border-radius: 8px;
-  cursor: pointer;
+  cursor: default;
   transition: background 0.2s;
 }
 
@@ -335,10 +362,14 @@ onMounted(() => {
   border-radius: 50%;
   object-fit: cover;
   background: var(--bg-layout);
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 .user-info {
   flex: 1;
+  cursor: pointer;
+  min-width: 0;
 }
 
 .user-info h4 {
@@ -346,12 +377,39 @@ onMounted(() => {
   font-weight: 600;
   color: var(--text-main);
   margin: 0 0 0.25rem 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .user-info p {
   font-size: 0.85rem;
   color: var(--text-secondary);
   margin: 0;
+}
+
+.btn-remove-follower {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.btn-remove-follower:hover:not(:disabled) {
+  background: var(--danger-color);
+  border-color: var(--danger-color);
+  color: white;
+}
+
+.btn-remove-follower:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* Scrollbar */

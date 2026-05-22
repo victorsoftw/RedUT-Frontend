@@ -227,23 +227,27 @@ const success = ref(null)
 // Cargar datos cuando cambian los props (solo del perfil — los settings de cuenta están en General)
 watch(() => props.profile, (newProfile) => {
   if (newProfile) {
+    // El backend devuelve { user: {...}, profile: {...} }, así que la data está dentro de .profile
+    // Si SettingsView manda el objeto completo, leemos .profile. Si ya es el profile, lo usamos directo.
+    const pData = newProfile.profile || newProfile
+
     const loaded = {
-      show_name: newProfile.show_name ?? true,
-      show_email: newProfile.show_email ?? true,
-      show_matricula: newProfile.show_matricula ?? true,
-      show_birthday: newProfile.show_birthday ?? true,
-      show_bio: newProfile.show_bio ?? true,
-      show_genero: newProfile.show_genero ?? true,
-      show_ubicacion: newProfile.show_ubicacion ?? true,
-      show_website: newProfile.show_website ?? true,
-      show_sentimental: newProfile.show_sentimental ?? true,
-      show_actividad: newProfile.show_actividad ?? true,
-      show_hobbies: newProfile.show_hobbies ?? true,
+      show_name: pData.show_name ?? true,
+      show_email: pData.show_email ?? true,
+      show_matricula: pData.show_matricula ?? true,
+      show_birthday: pData.show_birthday ?? true,
+      show_bio: pData.show_bio ?? true,
+      show_genero: pData.show_genero ?? true,
+      show_ubicacion: pData.show_ubicacion ?? true,
+      show_website: pData.show_website ?? true,
+      show_sentimental: pData.show_sentimental ?? true,
+      show_actividad: pData.show_actividad ?? true,
+      show_hobbies: pData.show_hobbies ?? true,
     }
     formData.value = { ...loaded }
     initialData.value = { ...loaded }
   }
-}, { immediate: true })
+}, { immediate: true, deep: true })
 
 const resetForm = () => {
   formData.value = { ...initialData.value }

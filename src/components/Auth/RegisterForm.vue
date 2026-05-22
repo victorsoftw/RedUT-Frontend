@@ -47,7 +47,7 @@
           </div>
           <div class="info-item">
             <span class="info-label">Carrera:</span>
-            <span class="info-value">{{ carreraData?.nombre || 'N/A' }} <span class="nivel-badge">{{ carreraData?.nivel || 'TSU' }}</span></span>
+            <span class="info-value">{{ carreraData?.nombre || 'N/A' }} <span class="nivel-badge">{{ vigenciaInfo?.nivelActual || 'TSU' }}</span></span>
           </div>
           <div class="info-item">
             <span class="info-label">Año de ingreso:</span>
@@ -492,7 +492,7 @@ input::placeholder {
 .nivel-badge {
   display: inline-block;
   background: rgba(0, 180, 157, 0.2);
-  color: #03837b;
+  color: white;
   font-size: 0.7rem;
   font-weight: 700;
   padding: 0.1rem 0.4rem;

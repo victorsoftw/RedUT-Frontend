@@ -157,6 +157,8 @@
 
         <!-- Botones -->
         <div class="form-actions">
+          <h5>Puedes configurar privacidad de perfil en configuraciones, en el menu arriba a la derecha.</h5>
+          <br><br>
           <button type="button" class="btn-secondary" @click="$emit('cancel')">
             Cancelar
           </button>

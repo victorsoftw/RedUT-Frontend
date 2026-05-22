@@ -6,8 +6,25 @@ import api from './api'
  * o filtrado por `type` (news, event)
  */
 export const getNewsAndEvents = async (filters = {}) => {
-  const response = await api.get('/events', { params: filters })
-  return response.data
+  try {
+    const [eventsRes, newsRes] = await Promise.all([
+      api.get('/events', { params: filters }),
+      api.get('/news', { params: filters })
+    ]);
+    
+    let events = eventsRes.data?.data || eventsRes.data || [];
+    let news = newsRes.data?.data || newsRes.data || [];
+    
+    events = events.map(e => ({ ...e, type: 'event', event_date: e.fecha_inicio, title: e.titulo, description: e.descripcion, location: e.lugar, author: e.created_by_user || e.created_by_name || e.created_by, images: e.imagen_portada ? [e.imagen_portada] : [] }));
+    news = news.map(n => ({ ...n, type: 'news', title: n.titulo, description: n.contenido, author: n.created_by_user || n.created_by_name || n.created_by, images: n.imagen_portada ? [n.imagen_portada] : [] }));
+    
+    const combined = [...events, ...news].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    
+    return combined;
+  } catch (error) {
+    console.error("Error fetching news and events:", error);
+    return [];
+  }
 }
 
 /**

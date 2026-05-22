@@ -548,5 +548,20 @@ const formatDate = (dateStr) => {
 
 @media (max-width: 640px) {
   .btn-primary { width: 100%; }
+  
+  .device-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  
+  .device-icon {
+    display: none; /* Ocultar icono para ahorrar espacio en móvil */
+  }
+  
+  .device-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }
 </style>

@@ -319,6 +319,7 @@ const insertEmoji = (emoji) => {
 
 .comment-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   margin-top: 0.25rem;
   padding-left: 0.75rem;
@@ -523,6 +524,7 @@ const insertEmoji = (emoji) => {
 
 .reply-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 0.2rem;
   padding-left: 0.6rem;

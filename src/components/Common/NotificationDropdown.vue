@@ -455,4 +455,15 @@ onUnmounted(() => {
   margin: 0;
   font-size: 0.9rem;
 }
+
+@media (max-width: 640px) {
+  .dropdown-panel {
+    position: fixed;
+    top: 60px;
+    right: 10px;
+    left: 10px;
+    width: auto;
+    max-width: none;
+  }
+}
 </style>

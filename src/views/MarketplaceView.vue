@@ -15,13 +15,16 @@
       <!-- Sidebar de Categorías -->
       <aside class="sidebar-categories">
         <div class="sidebar-top">
-          <h3>Categorías</h3>
+          <div class="header-cats" @click="showMobileCats = !showMobileCats">
+            <h3>Categorías</h3>
+            <span class="mobile-only toggle-icon">{{ showMobileCats ? '▲' : '▼' }}</span>
+          </div>
           <div class="market-search">
             <span class="search-icon">🔍</span>
             <input type="text" v-model="filters.query" @input="debouncedSearch" placeholder="Buscar en Marketplace..." />
           </div>
         </div>
-        <ul class="category-list">
+        <ul class="category-list" :class="{ 'mobile-hidden': !showMobileCats }">
           <li :class="{ active: filters.category === '' }" @click="setCategory('')">
             <span class="emoji">🛍️</span> Todo
           </li>
@@ -121,6 +124,7 @@ const products = ref([])
 const loading = ref(true)
 const showCreateModal = ref(false)
 const selectedProduct = ref(null)
+const showMobileCats = ref(false)
 
 const filters = ref({
   category: '',
@@ -161,6 +165,7 @@ const loadData = async () => {
 
 const setCategory = (cat) => {
   filters.value.category = cat
+  showMobileCats.value = false // close on select in mobile
   loadData()
 }
 
@@ -253,10 +258,21 @@ onMounted(() => {
   margin-bottom: 1.5rem;
 }
 
+.header-cats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
 .sidebar-categories h3 {
-  margin: 0 0 1rem 0;
+  margin: 0;
   font-size: 1.2rem;
   color: var(--text-main);
+}
+
+.mobile-only {
+  display: none;
 }
 
 .market-search {
@@ -411,7 +427,21 @@ onMounted(() => {
 
 @media (max-width: 768px) {
   .marketplace-layout { flex-direction: column; }
-  .sidebar-categories { width: 100%; position: static; }
+  .sidebar-categories { width: 100%; position: static; padding: 1rem; }
   .marketplace-header { flex-direction: column; text-align: center; gap: 1rem; padding: 1.5rem; }
+  
+  .mobile-only { display: block; font-size: 1.2rem; color: var(--text-secondary); cursor: pointer; }
+  .header-cats { cursor: pointer; }
+  .category-list.mobile-hidden { display: none; }
+  
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+  .product-image-wrapper { height: 140px; }
+  .product-info { padding: 0.5rem; }
+  .product-price { font-size: 1.1rem; }
+  .product-title { font-size: 0.9rem; }
+  .product-location { font-size: 0.75rem; }
 }
 </style>

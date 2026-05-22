@@ -2,15 +2,7 @@
 <template>
   <div class="emoji-picker-backdrop" @click="$emit('close')">
     <div class="emoji-picker" @click.stop>
-      <div class="emoji-search">
-        <input 
-          v-model="searchQuery" 
-          type="text" 
-          placeholder="Buscar emoji..."
-          class="search-input"
-        />
-      </div>
-      
+      <!-- Categorías sin búsqueda -->
       <div class="emoji-categories">
         <button 
           v-for="cat in categories" 
@@ -25,7 +17,7 @@
       
       <div class="emoji-grid">
         <button
-          v-for="emoji in filteredEmojis"
+          v-for="emoji in currentEmojis"
           :key="emoji"
           class="emoji-btn"
           @click="selectEmoji(emoji)"
@@ -43,7 +35,6 @@ import { ref, computed } from 'vue'
 
 const emit = defineEmits(['select', 'close'])
 
-const searchQuery = ref('')
 const selectedCategory = ref('smileys')
 
 const categories = [
@@ -70,16 +61,7 @@ const emojis = {
   symbols: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','☮️','✝️','☪️','🕉','☸️','✡️','🔯','🕎','☯️','☦️','🛐','⛎','♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','🆔','⚛️','🉑','☢️','☣️','📴','📳','🈶','🈚','🈸','🈺','🈷️','✴️','🆚','💮','🉐','㊙️','㊗️','🈴','🈵','🈹','🈲','🅰️','🅱️','🆎','🆑','🅾️','🆘','❌','⭕','🛑','⛔','📛','🚫','💯','💢','♨️','🚷','🚯','🚳','🚱','🔞','📵','🚭','❗','❕','❓','❔','‼️','⁉️','🔅','🔆','〽️','⚠️','🚸','🔱','⚜️','🔰','♻️','✅','🈯','💹','❇️','✳️','❎','🌐','💠','Ⓜ️','🌀','💤','🏧','🚾','♿','🅿️','🛗','🈳','🈂️','🛂','🛃','🛄','🛅','🚹','🚺','🚼','⚧','🚻','🚮','🎦','📶','🈁','🔣','ℹ️','🔤','🔡','🔠','🆖','🆗','🆙','🆒','🆕','🆓','0️⃣','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'],
 }
 
-const filteredEmojis = computed(() => {
-  const categoryEmojis = emojis[selectedCategory.value] || []
-  
-  if (!searchQuery.value) return categoryEmojis
-  
-  // Buscar en todas las categorías si hay búsqueda
-  return Object.values(emojis).flat().filter(emoji => 
-    emoji.includes(searchQuery.value)
-  )
-})
+const currentEmojis = computed(() => emojis[selectedCategory.value] || [])
 
 const selectEmoji = (emoji) => {
   emit('select', emoji)
@@ -94,127 +76,129 @@ const selectEmoji = (emoji) => {
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 1000;
-  background: rgba(0, 0, 0, 0.3);
+  z-index: 1050;
+  background: rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 1rem;
 }
 
 .emoji-picker {
-  background: white;
-  border-radius: 12px;
-  width: 90%;
-  max-width: 400px;
-  max-height: 500px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 380px;
+  max-height: min(480px, 75vh);
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 12px 40px var(--shadow-color);
   animation: slideUp 0.2s ease-out;
+  overflow: hidden;
 }
 
 @keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.emoji-search {
-  padding: 1rem;
-  border-bottom: 1px solid #e4e6eb;
-}
-
-.search-input {
-  width: 100%;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #e4e6eb;
-  border-radius: 20px;
-  font-size: 0.9rem;
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-.search-input:focus {
-  border-color: #03837b;
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .emoji-categories {
   display: flex;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid #e4e6eb;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border-color);
   overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+
+.emoji-categories::-webkit-scrollbar {
+  display: none;
 }
 
 .category-btn {
   background: transparent;
   border: none;
-  padding: 0.5rem;
-  font-size: 1.5rem;
+  padding: 0.4rem;
+  font-size: 1.3rem;
   cursor: pointer;
   border-radius: 8px;
-  transition: background 0.2s;
+  transition: background 0.15s;
   flex-shrink: 0;
+  line-height: 1;
 }
 
 .category-btn:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
 }
 
 .category-btn.active {
-  background: #e7f3f1;
+  background: var(--hover-bg);
+  outline: 2px solid var(--primary-color);
+  outline-offset: -1px;
 }
 
 .emoji-grid {
   flex: 1;
   overflow-y: auto;
-  padding: 1rem;
+  padding: 0.75rem;
   display: grid;
   grid-template-columns: repeat(8, 1fr);
-  gap: 0.25rem;
+  gap: 0.2rem;
   align-content: start;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+
+.emoji-grid::-webkit-scrollbar {
+  width: 5px;
+}
+
+.emoji-grid::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 10px;
 }
 
 .emoji-btn {
   background: transparent;
   border: none;
-  padding: 0.5rem;
-  font-size: 1.75rem;
+  padding: 0.35rem;
+  font-size: 1.55rem;
   cursor: pointer;
   border-radius: 8px;
-  transition: all 0.2s;
+  transition: all 0.15s;
   aspect-ratio: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  line-height: 1;
 }
 
 .emoji-btn:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg);
   transform: scale(1.2);
 }
 
 @media (max-width: 480px) {
+  .emoji-picker-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
   .emoji-picker {
-    width: 100%;
     max-width: 100%;
-    border-radius: 12px 12px 0 0;
-    position: fixed;
-    bottom: 0;
-    max-height: 70vh;
+    width: 100%;
+    border-radius: 20px 20px 0 0;
+    max-height: 60vh;
   }
-  
+
   .emoji-grid {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(7, 1fr);
   }
-  
+
   .emoji-btn {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
   }
 }
 </style>

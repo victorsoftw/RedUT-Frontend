@@ -348,14 +348,14 @@
               <span class="stat-icon">👥</span>
               <div class="stat-content">
                 <p class="stat-value">{{ followersCount }}</p>
-                <p class="stat-label">Seguidores</p>
+                <p class="stat-label">{{ isOwnProfile ? 'Mis seguidores' : `Seguidores de @${userProfile?.username || ''}` }}</p>
               </div>
             </div>
             <div class="stat-item clickeable" @click="openFollowersModal('following')">
               <span class="stat-icon">➕</span>
               <div class="stat-content">
                 <p class="stat-value">{{ followingCount }}</p>
-                <p class="stat-label">Siguiendo</p>
+                <p class="stat-label">{{ isOwnProfile ? 'Personas que sigo' : `Personas que sigue` }}</p>
               </div>
             </div>
           </div>
@@ -411,7 +411,8 @@
           v-if="showUploadModal"
           :current-photo="userProfile?.foto"
           @close="showUploadModal = false"
-          @upload="handlePhotoUpload"
+          @uploaded="handlePhotoUploaded"
+          @deleted="handlePhotoDeleted"
         />
         <ReportModal
           v-if="showReportModal"
@@ -750,11 +751,20 @@ const handlePhotoUploaded = (photoUrl) => {
   if (userProfile.value) {
     userProfile.value.foto = photoUrl
     
+    // El modal ya actualiza localStorage y emite profile-updated, pero lo replicamos o dejamos que reaccione.
     const currentUser = JSON.parse(localStorage.getItem('user') || '{}')
     currentUser.foto = photoUrl
     localStorage.setItem('user', JSON.stringify(currentUser))
   }
-  showPhotoModal.value = false
+  showUploadModal.value = false
+  loadProfile()
+}
+
+const handlePhotoDeleted = () => {
+  if (userProfile.value) {
+    userProfile.value.foto = null
+  }
+  showUploadModal.value = false
   loadProfile()
 }
 const handleFollow = async () => {

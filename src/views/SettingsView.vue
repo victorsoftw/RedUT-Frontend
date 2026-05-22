@@ -119,7 +119,14 @@ const handleSettingsUpdated = (updatedSettings) => {
 
 const handleProfileUpdated = (updatedProfile) => {
   if (updatedProfile) {
-    userProfile.value = { ...userProfile.value, ...updatedProfile }
+    // El backend devuelve { user: {...}, profile: {...} } al obtener perfil completo
+    // Pero updateProfile devuelve el objeto profile.
+    // Nos aseguramos de guardarlo dentro de la propiedad profile si existe.
+    if (userProfile.value.profile) {
+      userProfile.value.profile = { ...userProfile.value.profile, ...updatedProfile }
+    } else {
+      userProfile.value = { ...userProfile.value, ...updatedProfile }
+    }
   }
 }
 </script>

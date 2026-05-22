@@ -230,6 +230,7 @@ const handleUpload = async () => {
     
     user.foto = newFoto
     localStorage.setItem('user', JSON.stringify(user))
+    window.dispatchEvent(new CustomEvent('profile-updated'))
     
     console.log('✅ Foto actualizada en localStorage:', user.foto)
 
@@ -261,6 +262,7 @@ const handleDelete = async () => {
     const user = JSON.parse(localStorage.getItem('user') || '{}')
     user.foto = null
     localStorage.setItem('user', JSON.stringify(user))
+    window.dispatchEvent(new CustomEvent('profile-updated'))
     
     console.log('✅ Foto eliminada de localStorage')
     
@@ -289,13 +291,14 @@ const handleDelete = async () => {
 }
 
 .modal-container {
-  background: white;
+  background: var(--bg-card, white);
   border-radius: 16px;
   max-width: 500px;
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 20px 60px var(--shadow-color, rgba(0, 0, 0, 0.3));
+  border: 1px solid var(--border-color, #e5e7eb);
 }
 
 .modal-header {
@@ -303,13 +306,13 @@ const handleDelete = async () => {
   justify-content: space-between;
   align-items: center;
   padding: 1.5rem;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
 }
 
 .modal-header h3 {
   margin: 0;
   font-size: 1.25rem;
-  color: #111827;
+  color: var(--text-main, #111827);
 }
 
 .close-btn {
@@ -317,12 +320,12 @@ const handleDelete = async () => {
   border: none;
   cursor: pointer;
   padding: 0.5rem;
-  color: #6b7280;
+  color: var(--text-secondary, #6b7280);
   transition: color 0.2s;
 }
 
 .close-btn:hover {
-  color: #111827;
+  color: var(--danger-color, #ef4444);
 }
 
 .close-btn svg {
@@ -345,8 +348,8 @@ const handleDelete = async () => {
   margin: 0 auto 1rem;
   border-radius: 50%;
   overflow: hidden;
-  border: 3px solid #e5e7eb;
-  background: #f3f4f6;
+  border: 3px solid var(--border-color, #e5e7eb);
+  background: var(--hover-bg, #f3f4f6);
 }
 
 .preview-image {
@@ -356,7 +359,7 @@ const handleDelete = async () => {
 }
 
 .preview-hint {
-  color: #6b7280;
+  color: var(--text-secondary, #6b7280);
   font-size: 0.875rem;
   margin: 0;
 }
@@ -384,7 +387,7 @@ const handleDelete = async () => {
 }
 
 .btn-select {
-  background: #03837b;
+  background: var(--primary-color, #03837b);
   color: white;
 }
 
@@ -393,7 +396,7 @@ const handleDelete = async () => {
 }
 
 .btn-delete {
-  background: #ef4444;
+  background: var(--danger-color, #ef4444);
   color: white;
 }
 
@@ -402,12 +405,12 @@ const handleDelete = async () => {
 }
 
 .btn-remove {
-  background: #f3f4f6;
-  color: #6b7280;
+  background: var(--hover-bg, #f3f4f6);
+  color: var(--text-main, #6b7280);
 }
 
 .btn-remove:hover:not(:disabled) {
-  background: #e5e7eb;
+  background: var(--border-color, #e5e7eb);
 }
 
 .btn-select:disabled,
@@ -424,22 +427,23 @@ const handleDelete = async () => {
 }
 
 .info-box {
-  background: #f3f4f6;
+  background: var(--hover-bg, #f3f4f6);
   border-radius: 8px;
   padding: 1rem;
   margin-bottom: 1rem;
+  border: 1px solid var(--border-color, #e5e7eb);
 }
 
 .info-box p {
   margin: 0 0 0.5rem 0;
-  color: #374151;
+  color: var(--text-main, #374151);
   font-size: 0.875rem;
 }
 
 .info-box ul {
   margin: 0;
   padding-left: 1.5rem;
-  color: #6b7280;
+  color: var(--text-secondary, #6b7280);
   font-size: 0.875rem;
 }
 
@@ -448,19 +452,20 @@ const handleDelete = async () => {
 }
 
 .error-msg {
-  color: #ef4444;
-  background: #fee2e2;
+  color: var(--danger-color, #ef4444);
+  background: rgba(239, 68, 68, 0.1);
   padding: 0.75rem;
   border-radius: 8px;
   margin: 0;
   font-size: 0.875rem;
+  border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
 .modal-footer {
   display: flex;
   gap: 0.75rem;
   padding: 1.5rem;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--border-color, #e5e7eb);
 }
 
 .btn-secondary,
@@ -475,16 +480,17 @@ const handleDelete = async () => {
 }
 
 .btn-secondary {
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--hover-bg, #f3f4f6);
+  color: var(--text-main, #374151);
+  border: 1px solid var(--border-color, #e5e7eb);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #e5e7eb;
+  background: var(--border-color, #e5e7eb);
 }
 
 .btn-primary {
-  background: #03837b;
+  background: var(--primary-color, #03837b);
   color: white;
 }
 

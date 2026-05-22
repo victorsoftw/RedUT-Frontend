@@ -274,12 +274,20 @@ export const calcularVigencia = (anioIngreso) => {
   const fechaActual = new Date()
   const esEgresado = fechaActual > fechaEgresoObj
 
+  // Calcular meses transcurridos
+  let mesesDesdeIngreso = (fechaActual.getFullYear() - fechaIngresoObj.getFullYear()) * 12
+  mesesDesdeIngreso -= fechaIngresoObj.getMonth()
+  mesesDesdeIngreso += fechaActual.getMonth()
+
+  const nivelActual = mesesDesdeIngreso > 24 ? 'Ingeniería / Licenciatura' : 'TSU'
+
   return {
     planEstudios,
     mesesLimite,
     fechaIngreso: fechaIngresoStr,
     fechaEgreso: fechaEgresoStr,
-    esEgresado
+    esEgresado,
+    nivelActual
   }
 }
 

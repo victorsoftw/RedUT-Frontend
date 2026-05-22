@@ -1,6 +1,6 @@
 <!-- frontend/src/components/Events/EventCard.vue -->
 <template>
-  <div class="event-card">
+  <div class="event-card" @click="isExpanded = !isExpanded">
     <div class="event-header">
       <div class="author-info">
         <img :src="event.author?.foto || '/default-avatar.png'" class="author-avatar" />
@@ -18,65 +18,47 @@
     <div class="event-content">
       <h3 class="event-title">{{ event.title }}</h3>
       
-      <!-- Campos específicos de Eventos -->
-      <div v-if="event.type === 'event'" class="event-details">
-        <div class="detail-item">
-          <span class="detail-icon">📍</span>
-          <span><strong>Lugar:</strong> {{ event.location || 'Por definir' }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="detail-icon">⏰</span>
-          <span><strong>Fecha/Hora:</strong> {{ formatDateTime(event.event_date) }}</span>
-        </div>
-      </div>
-
-      <p class="event-description">{{ event.description }}</p>
-
-      <!-- Imágenes -->
+      <!-- Imágenes siempre visibles -->
       <div v-if="event.images && event.images.length > 0" class="event-images" :class="getImageGridClass()">
         <img v-for="(img, idx) in event.images" :key="idx" :src="img" class="event-image" />
       </div>
-    </div>
 
-    <div class="event-actions-bar">
-      <!-- Reacciones (Misma lógica que PostCard pero adaptado) -->
-      <div class="reactions-wrapper">
-         <button class="action-btn" @click="toggleReaction">
-           <span class="action-icon">{{ localUserReaction ? localUserReaction : '👍' }}</span>
-           <span>{{ getReactionText() }}</span>
-         </button>
-         <span class="count-text" v-if="localReactionsTotal > 0">{{ localReactionsTotal }}</span>
+      <!-- Contenido expandible -->
+      <transition name="slide">
+        <div v-if="isExpanded" class="expanded-content">
+          <!-- Campos específicos de Eventos -->
+          <div v-if="event.type === 'event'" class="event-details">
+            <div class="detail-item">
+              <span class="detail-icon">📍</span>
+              <span><strong>Lugar:</strong> {{ event.location || 'Por definir' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-icon">⏰</span>
+              <span><strong>Fecha/Hora:</strong> {{ formatDateTime(event.event_date) }}</span>
+            </div>
+          </div>
+
+          <p class="event-description">{{ event.description }}</p>
+
+          <!-- PDF Adicional si existe -->
+          <div v-if="event.pdf" class="pdf-container">
+            <a :href="getPdfUrl(event.pdf)" target="_blank" class="pdf-link" @click.stop>
+              <i class="fas fa-file-pdf"></i> Ver documento adjunto
+            </a>
+          </div>
+        </div>
+      </transition>
+      
+      <div class="expand-hint">
+        <span class="hint-icon">{{ isExpanded ? '▲' : '▼' }}</span>
+        <span class="hint-text">{{ isExpanded ? 'Ocultar detalles' : 'Ver más información' }}</span>
       </div>
-
-      <button class="action-btn" @click="showComments = !showComments">
-        <span class="action-icon">💬</span>
-        <span>Comentar ({{ totalComments }})</span>
-      </button>
-
-      <!-- Botón de asistencia si es evento -->
-      <button v-if="event.type === 'event'" class="action-btn attend-btn" :class="{'attending': isAttending}" @click="toggleAttendance">
-        <span class="action-icon">✋</span>
-        <span>{{ isAttending ? 'Asistiré' : 'Asistir' }}</span>
-      </button>
     </div>
-
-    <!-- Comentarios (Usando el CommentSection ya construido para los Posts) -->
-    <transition name="slide">
-      <CommentSection 
-        v-if="showComments" 
-        :postId="event.id"
-        target-type="event"
-        @commented="handleCommented"
-        @deleted="handleCommentDeleted" 
-      />
-    </transition>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { reactToEvent, attendEvent } from '@/services/events'
-import CommentSection from '@/components/Feed/CommentSection.vue'
+import { ref } from 'vue'
 
 const props = defineProps({
   event: {
@@ -85,11 +67,7 @@ const props = defineProps({
   }
 })
 
-const showComments = ref(false)
-const localUserReaction = ref(props.event.user_reaction)
-const localReactionsTotal = ref(props.event.reactions_total || 0)
-const totalComments = ref(props.event.comments_count || 0)
-const isAttending = ref(props.event.is_attending || false)
+const isExpanded = ref(false)
 
 const formatDate = (dateStr) => {
   if(!dateStr) return ''
@@ -101,42 +79,11 @@ const formatDateTime = (dateStr) => {
   return new Intl.DateTimeFormat('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(dateStr))
 }
 
-const getReactionText = () => {
-  if (localUserReaction.value) return 'Me gusta'
-  return 'Reaccionar'
-}
-
-const toggleReaction = async () => {
-  try {
-    const isAdding = !localUserReaction.value
-    localUserReaction.value = isAdding ? '👍' : null
-    localReactionsTotal.value += isAdding ? 1 : -1
-    await reactToEvent(props.event.id, isAdding ? '👍' : null)
-  } catch (error) {
-    console.error(error)
-    // revert
-    localUserReaction.value = !localUserReaction.value ? '👍' : null
-    localReactionsTotal.value += localUserReaction.value ? 1 : -1
-  }
-}
-
-const toggleAttendance = async () => {
-  const original = isAttending.value
-  isAttending.value = !isAttending.value
-  try {
-    await attendEvent(props.event.id, isAttending.value ? 'attending' : 'none')
-  } catch (error) {
-    isAttending.value = original
-    console.error(error)
-  }
-}
-
-const handleCommented = () => {
-  totalComments.value++
-}
-
-const handleCommentDeleted = () => {
-  totalComments.value > 0 && totalComments.value--
+const getPdfUrl = (pdfPath) => {
+  if (!pdfPath) return '#'
+  if (pdfPath.startsWith('http')) return pdfPath
+  const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
+  return `${apiUrl}/storage/${pdfPath}`
 }
 
 const getImageGridClass = () => {
@@ -156,6 +103,13 @@ const getImageGridClass = () => {
   margin-bottom: 1.5rem;
   border: 1px solid #e4e6eb;
   overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.event-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
 }
 
 .event-header {
@@ -246,6 +200,7 @@ const getImageGridClass = () => {
   gap: 2px;
   border-radius: 8px;
   overflow: hidden;
+  margin-bottom: 0.5rem;
 }
 
 .event-images.single { grid-template-columns: 1fr; }
@@ -262,42 +217,38 @@ const getImageGridClass = () => {
   background: #f0f2f5;
 }
 
-.event-actions-bar {
-  display: flex;
-  padding: 0.5rem 1rem;
-  border-top: 1px solid #f0f2f5;
-  gap: 1rem;
-}
-
-.reactions-wrapper {
-  display: flex;
-  align-items: center;
-}
-
-.action-btn {
-  flex: 1;
-  background: transparent;
-  border: none;
-  font-weight: 600;
-  color: #65676b;
-  padding: 0.5rem;
-  border-radius: 6px;
-  cursor: pointer;
+.expand-hint {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  transition: background 0.2s;
+  color: #65676b;
+  font-size: 0.85rem;
+  padding-top: 0.75rem;
+  margin-top: 0.5rem;
+  border-top: 1px solid #f0f2f5;
 }
 
-.action-btn:hover { background: #f0f2f5; }
-.count-text { font-size: 0.85rem; color: #65676b; margin-left: -0.25rem; }
-
-.attend-btn.attending {
-  color: #03837b;
+.pdf-container {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: rgba(239, 68, 68, 0.05);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 8px;
 }
-.attend-btn.attending:hover {
-  background: rgba(0, 180, 157, 0.1);
+
+.pdf-link {
+  color: #EF4444;
+  text-decoration: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pdf-link:hover { text-decoration: underline; }
+
+.expanded-content {
+  margin-top: 1rem;
 }
 
 .slide-enter-active,

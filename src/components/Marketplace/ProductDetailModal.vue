@@ -48,7 +48,16 @@
 
           <div class="description-box">
             <h3>Descripción</h3>
-            <p>{{ product.description || product.descripcion || 'Sin descripción' }}</p>
+            <p>
+              {{ displayedDescription }}
+              <button 
+                v-if="shouldTruncate" 
+                class="btn-ver-mas" 
+                @click="isDescriptionExpanded = !isDescriptionExpanded"
+              >
+                {{ isDescriptionExpanded ? 'Ver menos' : '... Ver más' }}
+              </button>
+            </p>
           </div>
 
           <!-- Botones de Acción -->
@@ -112,6 +121,20 @@ const currentImageIndex = ref(0)
 // is_favorited es el campo que manda el backend (no is_favorite)
 const isFavorite = ref(props.product.is_favorited || props.product.is_favorite || false)
 const showReportModal = ref(false)
+const isDescriptionExpanded = ref(false)
+
+const rawDescription = computed(() => props.product.description || props.product.descripcion || 'Sin descripción')
+
+const shouldTruncate = computed(() => {
+  return rawDescription.value.length > 150
+})
+
+const displayedDescription = computed(() => {
+  if (!shouldTruncate.value || isDescriptionExpanded.value) {
+    return rawDescription.value
+  }
+  return rawDescription.value.substring(0, 150)
+})
 
 const currentImage = computed(() => {
   if (!props.product.images || props.product.images.length === 0) return null
@@ -273,6 +296,17 @@ const deleteItem = async () => {
 .description-box { margin-bottom: 2rem; flex: 1;}
 .description-box h3 { margin: 0 0 0.5rem 0; font-size: 1.1rem; color: var(--text-main); }
 .description-box p { color: var(--text-secondary); line-height: 1.6; white-space: pre-wrap; margin: 0;}
+
+.btn-ver-mas {
+  background: none;
+  border: none;
+  color: #03837b;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 0.25rem;
+}
+.btn-ver-mas:hover { text-decoration: underline; }
 
 .action-buttons { display: flex; gap: 1rem; margin-top: auto; }
 .user-actions { flex-direction: column; gap: 0.75rem; }

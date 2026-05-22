@@ -48,6 +48,9 @@ en marketplace hacer que el apartado de categorias para filtrar productos en mar
 
 17.falta agregar sanciones en notficaciones. cuando me hagan o me llegue una notificación que me aparesca al dar clic en el icoono y en el apartado de ver todas las notificaciones un filtro para sanciones
 
+18.quitar la opción de poder enviar fotos por mensajes privados, solo texto y emojis
+
 errores pendientes en pocas palabras para quedar listo para hostear:
 error en configuración y privacidad, error en perfil en información basica al dar
 editar perfil, errores de consola en mensajeria privada y motor de busqueda general falla por completo.
+

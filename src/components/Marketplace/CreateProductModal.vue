@@ -238,4 +238,14 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .btn-submit:disabled { background: var(--bg-layout); color: var(--text-secondary); cursor: not-allowed; border: 1px solid var(--border-color); }
 
 .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+@media (max-width: 640px) {
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+  .form-row .form-group {
+    width: 100%;
+  }
+}
 </style>

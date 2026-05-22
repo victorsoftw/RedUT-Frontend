@@ -16,20 +16,25 @@
     </div>
     
     <div class="news-list" v-else-if="noticias.length > 0">
-      <div class="news-card glass-panel" v-for="noticia in noticias" :key="noticia.id" :class="{'is-urgent': noticia.urgente}">
-        <div class="news-meta">
-          <span class="badge" :class="noticia.tipo">{{ noticia.tipo }}</span>
-          <span class="badge-urgent" v-if="noticia.urgente"><i class="fas fa-exclamation-triangle"></i> URGENTE</span>
+      <div class="list-item glass-panel" v-for="noticia in noticias" :key="noticia.id" @click="openDetails(noticia)">
+        
+        <div class="item-image">
+          <img v-if="noticia.imagen_portada" :src="getImageUrl(noticia.imagen_portada)" alt="Portada" />
+          <div v-else class="placeholder-icon"><i class="fas fa-newspaper"></i></div>
         </div>
-        <div class="news-content">
-          <h3 class="news-title">{{ noticia.titulo }}</h3>
-          <p class="news-desc">{{ noticia.descripcion }}</p>
-        </div>
-        <div class="news-footer">
-          <div class="actions">
-            <button class="btn-icon text-blue" title="Editar"><i class="fas fa-edit"></i></button>
-            <button class="btn-icon text-red" title="Eliminar" @click="handleDelete(noticia.id)"><i class="fas fa-trash-alt"></i></button>
+
+        <div class="item-content">
+          <div class="item-header">
+            <h3 class="item-title">{{ noticia.titulo }}</h3>
+            <span class="badge" :class="noticia.tipo">{{ noticia.tipo }}</span>
           </div>
+          <p class="item-desc">{{ noticia.contenido || noticia.descripcion }}</p>
+        </div>
+
+        <div class="item-actions">
+          <button class="btn-icon text-red" title="Eliminar" @click.stop="handleDelete(noticia.id)">
+            <i class="fas fa-trash-alt">🗑️</i>
+          </button>
         </div>
       </div>
     </div>
@@ -55,19 +60,12 @@
           </div>
 
           <div class="form-row">
-            <div class="form-group w-half">
+            <div class="form-group w-full">
               <label>Tipo de Publicación</label>
               <select v-model="form.tipo" required class="coord-select w-full">
                 <option value="noticia">Noticia (Informativo)</option>
                 <option value="anuncio">Anuncio (Aviso oficial)</option>
               </select>
-            </div>
-            <div class="form-group w-half toggle-container">
-              <label>Prioridad Urgente</label>
-              <label class="switch">
-                <input type="checkbox" v-model="form.urgente">
-                <span class="slider round"></span>
-              </label>
             </div>
           </div>
 
@@ -81,10 +79,12 @@
               <i class="fas fa-images"></i> Subir Imágenes
               <input type="file" multiple accept="image/*" @change="handleFileUpload" hidden />
             </label>
-            <label class="file-btn pdf-btn">
-              <i class="fas fa-file-pdf"></i> Adjuntar PDF
-              <input type="file" accept=".pdf" @change="handlePdfUpload" hidden />
-            </label>
+          </div>
+
+          <div class="files-preview" v-if="form.imagenes.length > 0">
+            <span class="file-tag" v-for="(img, idx) in form.imagenes" :key="idx">
+              <i class="fas fa-image"></i> {{ img.name }}
+            </span>
           </div>
 
           <div class="modal-footer">
@@ -96,6 +96,27 @@
             </button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- Modal Detalles -->
+    <div class="modal-overlay" v-if="showDetailsModal" @click.self="closeDetails">
+      <div class="modal-content glass-panel details-modal">
+        <div class="modal-header">
+          <h2>{{ selectedNews?.titulo }}</h2>
+          <button class="btn-close" @click="closeDetails"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+          <div class="details-meta">
+            <span class="badge" :class="selectedNews?.tipo">{{ selectedNews?.tipo }}</span>
+          </div>
+          
+          <p class="details-desc">{{ selectedNews?.contenido || selectedNews?.descripcion }}</p>
+
+          <div v-if="selectedNews?.imagen_portada" class="details-image">
+            <img :src="getImageUrl(selectedNews.imagen_portada)" alt="Imagen de la noticia" />
+          </div>
+        </div>
       </div>
     </div>
 
@@ -113,13 +134,13 @@ export default {
       loading: true,
       saving: false,
       showModal: false,
+      showDetailsModal: false,
+      selectedNews: null,
       form: {
         titulo: '',
         tipo: 'noticia',
-        urgente: false,
         descripcion: '',
-        imagenes: [],
-        pdf: null
+        imagenes: []
       }
     }
   },
@@ -130,39 +151,48 @@ export default {
     async fetchNoticias() {
       this.loading = true
       try {
-        this.noticias = await getMisNoticias()
+        const res = await getMisNoticias()
+        this.noticias = res.data ? res.data : (Array.isArray(res) ? res : [])
       } catch (e) {
         console.error(e)
       } finally {
         this.loading = false
       }
     },
+    getImageUrl(path) {
+      if (!path) return '';
+      if (path.startsWith('http')) return path;
+      return import.meta.env.VITE_API_URL.replace('/api', '') + '/storage/' + path;
+    },
     openCreateModal() {
-      this.form = { titulo: '', tipo: 'noticia', urgente: false, descripcion: '', imagenes: [], pdf: null }
+      this.form = { titulo: '', tipo: 'noticia', descripcion: '', imagenes: [] }
       this.showModal = true
     },
     closeModal() {
       this.showModal = false
     },
+    openDetails(noticia) {
+      this.selectedNews = noticia;
+      this.showDetailsModal = true;
+    },
+    closeDetails() {
+      this.showDetailsModal = false;
+      this.selectedNews = null;
+    },
     handleFileUpload(e) {
       this.form.imagenes = Array.from(e.target.files)
-    },
-    handlePdfUpload(e) {
-      if (e.target.files.length > 0) this.form.pdf = e.target.files[0]
     },
     async submitNoticia() {
       this.saving = true
       try {
         const fd = new FormData()
-        Object.keys(this.form).forEach(key => {
-          if (key === 'imagenes') {
-            this.form.imagenes.forEach(file => fd.append('imagenes[]', file))
-          } else if (key === 'pdf') {
-            if (this.form.pdf) fd.append('pdf', this.form.pdf)
-          } else {
-            fd.append(key, this.form[key])
-          }
-        })
+        fd.append('titulo', this.form.titulo)
+        fd.append('tipo', this.form.tipo)
+        fd.append('contenido', this.form.descripcion)
+        
+        if (this.form.imagenes && this.form.imagenes.length) {
+          this.form.imagenes.forEach(file => fd.append('imagenes[]', file))
+        }
         
         await createNoticia(fd)
         this.closeModal()
@@ -205,51 +235,87 @@ export default {
 .glass-panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
 
 .news-list { display: flex; flex-direction: column; gap: 1rem; }
-.news-card { padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; transition: transform 0.2s ease; }
-.news-card:hover { transform: translateX(4px); }
-.news-card.is-urgent { border-left: 4px solid #EF4444; }
+.list-item { 
+  display: flex; 
+  gap: 1.5rem; 
+  padding: 1rem; 
+  cursor: pointer; 
+  transition: transform 0.2s, box-shadow 0.2s; 
+  background: var(--bg-card);
+  align-items: flex-start;
+}
+.list-item:hover { transform: translateX(4px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
 
-.news-meta { display: flex; gap: 0.75rem; align-items: center; }
-.badge { padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: 600; text-transform: uppercase; font-size: 0.7rem; }
-.badge.noticia { background: var(--badge-sports-bg); color: var(--badge-sports-text); }
-.badge.anuncio { background: var(--badge-social-bg); color: var(--badge-social-text); }
-.badge-urgent { background: #EF4444; color: white; padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: bold; font-size: 0.7rem; display: flex; align-items: center; gap: 0.3rem; }
+.item-image {
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-layout);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.item-image img { width: 100%; height: 100%; object-fit: cover; }
+.placeholder-icon { font-size: 3rem; color: var(--text-secondary); opacity: 0.5; }
 
-.news-title { font-size: 1.25rem; color: var(--text-main); margin: 0; }
-.news-desc { font-size: 0.9rem; color: var(--text-secondary); margin: 0; line-height: 1.5; }
+.item-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.item-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem; }
+.item-title { font-size: 1.25rem; color: var(--text-main); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.news-footer { display: flex; justify-content: flex-end; border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 0.5rem; }
-.actions { display: flex; gap: 0.5rem; }
-.btn-icon { background: var(--bg-layout); border: none; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
-.text-blue { color: #60A5FA; } .text-red { color: #F87171; }
-.btn-icon:hover { background: var(--hover-bg); }
+.item-desc { 
+  font-size: 0.95rem; 
+  color: var(--text-secondary); 
+  margin: 0; 
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+}
+
+.item-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.badge { padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; }
+.badge.noticia { background: var(--badge-sports-bg, rgba(59, 130, 246, 0.1)); color: var(--badge-sports-text, #3B82F6); }
+.badge.anuncio { background: var(--badge-social-bg, rgba(245, 158, 11, 0.1)); color: var(--badge-social-text, #F59E0B); }
+
+.btn-icon { background: var(--bg-layout); border: none; width: 36px; height: 36px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.text-red { color: #F87171; }
+.btn-icon:hover { background: var(--hover-bg, rgba(0,0,0,0.05)); }
 
 /* Modal Styles */
-.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 100; }
-.modal-content { width: 100%; max-width: 600px; padding: 0; display: flex; flex-direction: column; }
-.modal-header { padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: flex; z-index: 9999; padding: 2rem 1rem; overflow-y: auto; }
+.modal-content { width: 100%; max-width: 600px; max-height: 90vh; margin: auto; overflow-y: auto; display: flex; flex-direction: column; background: var(--bg-card); border-radius: 12px; }
+.modal-header { padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--bg-card); z-index: 10; }
 .modal-header h2 { margin: 0; color: var(--text-main); font-size: 1.25rem; }
 .btn-close { background: none; border: none; color: var(--text-secondary); font-size: 1.25rem; cursor: pointer; }
 .modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+
+/* Form Styles */
 .form-row { display: flex; gap: 1rem; align-items: flex-end; }
 .form-group label { display: block; margin-bottom: 0.4rem; color: var(--text-main); font-size: 0.85rem; font-weight: 500; }
 .coord-select, .coord-input { background: var(--bg-layout); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.6rem 1rem; border-radius: 6px; font-family: inherit; font-size: 0.9rem; width: 100%; box-sizing: border-box;}
 .coord-select:focus, .coord-input:focus { outline: none; border-color: #3B82F6; }
-.w-full { width: 100%; } .w-half { width: 48%; }
+.w-full { width: 100%; }
 .textarea { resize: vertical; min-height: 100px; }
 
 .file-upload-zone { display: flex; gap: 1rem; margin-top: 0.5rem; }
 .file-btn { background: rgba(59, 130, 246, 0.1); color: #60A5FA; padding: 0.6rem 1rem; border-radius: 6px; border: 1px dashed rgba(59, 130, 246, 0.4); cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s; }
-.pdf-btn { background: rgba(239, 68, 68, 0.1); color: #F87171; border-color: rgba(239, 68, 68, 0.4); }
 
-.modal-footer { padding: 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 1rem; }
+.files-preview { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem; background: var(--bg-layout); border-radius: 6px; }
+.file-tag { background: var(--hover-bg); color: var(--text-main); padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.75rem; display: flex; align-items: center; gap: 0.4rem; }
 
-/* Switch Toggle */
-.toggle-container { display: flex; flex-direction: column; align-items: center; }
-.switch { position: relative; display: inline-block; width: 50px; height: 26px; margin-top: 0.5rem; }
-.switch input { opacity: 0; width: 0; height: 0; }
-.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #374151; transition: .4s; border-radius: 34px; }
-.slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
-input:checked + .slider { background-color: #EF4444; }
-input:checked + .slider:before { transform: translateX(24px); }
+.modal-footer { padding: 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 1rem; position: sticky; bottom: 0; background: var(--bg-card); z-index: 10; }
+
+/* Details Modal Styles */
+.details-modal .modal-body { gap: 1.5rem; }
+.details-meta { display: flex; gap: 0.5rem; }
+.details-desc { color: var(--text-main); line-height: 1.6; white-space: pre-wrap; font-size: 1rem; margin: 0; }
+.details-image img { width: 100%; border-radius: 8px; object-fit: contain; max-height: 400px; background: var(--bg-layout); }
 </style>

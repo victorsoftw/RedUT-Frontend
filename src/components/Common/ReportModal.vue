@@ -105,34 +105,30 @@ onMounted(async () => {
   try {
     const response = await api.get('/reports/my')
     const reports = response.data.reports || []
-    
-    // Map the frontend targetType to backend tipo_reporte to check duplicates
+
+    // Frontend targetType -> backend tipo_reporte
     const typeMap = {
-      'user': 'usuario',
-      'post': 'post',
-      'comment': 'comentario',
-      'message': 'mensaje',
-      'global_message': 'global_message',
-      'marketplace_product': 'marketplace_product'
+      'user':        'usuario',
+      'post':        'post',
+      'comment':     'comentario',
+      'message':     'mensaje',
+      'chat_global': 'chat_global',
+      'product':     'producto',
     }
     const backendType = typeMap[props.targetType] || props.targetType
 
     const hasReported = reports.some(r => {
-      if (r.tipo_reporte !== backendType) return false;
-      
-      // Check ID based on type
-      if (r.tipo_reporte === 'usuario' && r.reported_user_id == props.targetId) return true;
-      if (r.tipo_reporte === 'post' && r.post_id == props.targetId) return true;
-      if (r.tipo_reporte === 'comentario' && r.comment_id == props.targetId) return true;
-      if (r.tipo_reporte === 'mensaje' && r.message_id == props.targetId) return true;
-      if (r.tipo_reporte === 'global_message' && r.global_message_id == props.targetId) return true;
-      if (r.tipo_reporte === 'marketplace_product' && r.marketplace_product_id == props.targetId) return true;
-      return false;
+      if (r.tipo_reporte !== backendType) return false
+      if (r.tipo_reporte === 'usuario'    && r.reported_user_id == props.targetId) return true
+      if (r.tipo_reporte === 'post'       && r.post_id          == props.targetId) return true
+      if (r.tipo_reporte === 'comentario' && r.comment_id       == props.targetId) return true
+      if (r.tipo_reporte === 'mensaje'    && r.message_id       == props.targetId) return true
+      if (r.tipo_reporte === 'chat_global'&& r.global_message_id== props.targetId) return true
+      if (r.tipo_reporte === 'producto'   && r.product_id       == props.targetId) return true
+      return false
     })
 
-    if (hasReported) {
-      alreadyReported.value = true
-    }
+    if (hasReported) alreadyReported.value = true
   } catch (error) {
     console.error('Error verificando reportes previos', error)
   }
@@ -140,29 +136,31 @@ onMounted(async () => {
 
 const getTargetTypeName = () => {
   const types = {
-    'user': 'Usuario',
-    'post': 'Publicación',
-    'comment': 'Comentario',
-    'message': 'Mensaje',
-    'global_message': 'Chat Global',
-    'marketplace_product': 'Producto'
+    'user':        'Usuario',
+    'post':        'Publicación',
+    'comment':     'Comentario',
+    'message':     'Mensaje Privado',
+    'chat_global': 'Chat Universitario',
+    'product':     'Producto de Marketplace',
   }
   return types[props.targetType] || 'Contenido'
 }
 
 const reasonsList = computed(() => {
-  // Motivos dependiendo de lo que se reporte
+  // Razones que coinciden exactamente con el enum del backend
   const baseReasons = [
-    { id: 'spam', label: 'Spam o comercial' },
-    { id: 'harassment', label: 'Acoso o bullying' },
-    { id: 'inappropriate', label: 'Contenido inapropiado o explícito' },
-    { id: 'hate_speech', label: 'Lenguaje de odio' }
+    { id: 'spam',              label: 'Spam o contenido comercial' },
+    { id: 'acoso_bullying',    label: 'Acoso o bullying' },
+    { id: 'contenido_sexual',  label: 'Contenido inapropiado o explícito' },
+    { id: 'lenguaje_ofensivo', label: 'Lenguaje de odio u ofensivo' },
+    { id: 'desinformacion',    label: 'Desinformación o noticias falsas' },
+    { id: 'otro',              label: 'Otro motivo' },
   ]
 
   if (props.targetType === 'user') {
     return [
-      { id: 'fake_account', label: 'Cuenta falsa o suplantación' },
-      ...baseReasons
+      { id: 'suplantacion', label: 'Cuenta falsa o suplantación de identidad' },
+      ...baseReasons,
     ]
   }
 
@@ -217,6 +215,7 @@ const handleSubmit = async () => {
   background: var(--bg-card);
   width: 100%;
   max-width: 500px;
+  max-height: 90vh;
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 10px 25px var(--shadow-color);
@@ -236,6 +235,7 @@ const handleSubmit = async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .modal-header h2 {
@@ -270,6 +270,7 @@ const handleSubmit = async () => {
 
 .modal-content {
   padding: 1.5rem;
+  overflow-y: auto;
 }
 
 .help-text {
