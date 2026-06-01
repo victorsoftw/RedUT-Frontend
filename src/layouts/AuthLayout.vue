@@ -43,7 +43,7 @@
       <!-- COLUMNA DERECHA: Información -->
       <div class="auth-info-section">
         <div class="info-content">
-          <img src="../assets/logo_RedUT2.png" alt="UT de la Costa" class="logo-large" />
+          <img src="../assets/Logo_RedUT2.png" alt="UT de la Costa" class="logo-large" />
           
           <h2 class="info-title">¡Bienvenido a RedUT!</h2>
           
