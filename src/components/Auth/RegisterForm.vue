@@ -41,13 +41,19 @@
             <span class="info-label">Universidad:</span>
             <span class="info-value">UT de la Costa</span>
           </div>
-          <div class="info-item">
-            <span class="info-label">Dirección académica:</span>
-            <span class="info-value">{{ carreraData?.direccion || 'N/A' }}</span>
+          <div class="info-item" v-if="carreraInfo">
+            <span class="info-label">Dirección Académica:</span>
+            <span class="info-value">{{ carreraInfo.direccion }}</span>
           </div>
-          <div class="info-item">
+          <div class="info-item" v-if="carreraInfo">
             <span class="info-label">Carrera:</span>
-            <span class="info-value">{{ carreraData?.nombre || 'N/A' }} <span class="nivel-badge">{{ vigenciaInfo?.nivelActual || 'TSU' }}</span></span>
+            <span class="info-value highlight-career">
+              {{ vigenciaInfo && vigenciaInfo.nivelActual !== 'TSU' ? carreraInfo.nombre_ing : carreraInfo.nombre_tsu }}
+              <br v-if="vigenciaInfo">
+              <!-- <small v-if="vigenciaInfo" class="level-badge">
+                {{ vigenciaInfo.nivelActual }}
+              </small> -->
+            </span>
           </div>
           <div class="info-item">
             <span class="info-label">Año de ingreso:</span>
@@ -107,47 +113,75 @@
 
     <!-- Modal de verificación de email -->
     <transition name="modal">
-  <div v-if="showVerificationModal" class="modal-overlay" @click="closeModal">
-    <div class="modal-content" @click.stop>
-      <div class="modal-icon">📧</div>
-      <h3>¡Revisa tu correo!</h3>
-      <p>Hemos enviado un enlace de verificación a:</p>
-      <p class="modal-email">{{ form.email }}</p>
-      <p class="modal-hint">Haz clic en el enlace para activar tu cuenta.</p>
-      
-      <!-- Temporizador para reenvío -->
-      <div v-if="canResendEmail" class="resend-section">
-        <p class="resend-text">¿No recibiste el correo?</p>
-        <button 
-          @click="resendVerificationEmail" 
-          class="btn-resend"
-          :disabled="resendingEmail"
-        >
-          {{ resendingEmail ? 'Reenviando...' : '📬 Reenviar correo' }}
-        </button>
-      </div>
-      
-      <!-- Contador para reenvío -->
-      <div v-else class="countdown-section">
-        <p class="countdown-text">
-          Podrás reenviar el correo en {{ resendCountdown }} segundos
-        </p>
-      </div>
+      <div v-if="showVerificationModal" class="modal-overlay" @click="closeModal">
+        <div class="modal-content" @click.stop>
+          <div class="modal-icon">📧</div>
+          <h3>¡Revisa tu correo!</h3>
+          <p>Hemos enviado un enlace de verificación a:</p>
+          <p class="modal-email">{{ form.email }}</p>
+          
+          <!-- Información académica detectada del backend 
+          <div v-if="preview" class="info-box" style="margin: 1.5rem 0; text-align: left; background: rgba(0, 180, 157, 0.1); border: 1px solid rgba(0, 180, 157, 0.3);">
+            <h4 style="color: #4ade80; margin-top: 0;">📋 Información Académica Registrada:</h4>
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-label">Universidad:</span>
+                <span class="info-value">{{ preview.universidad || 'UT de la Costa' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Dirección académica:</span>
+                <span class="info-value">{{ preview.direccion || 'N/A' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Carrera:</span>
+                <span class="info-value">{{ preview.carrera || 'N/A' }} <span class="nivel-badge" v-if="preview.nivel">{{ preview.nivel }}</span></span>
+              </div>
+              <div class="info-item" v-if="preview.tipo_plan">
+                <span class="info-label">Plan de estudios:</span>
+                <span class="info-value">{{ preview.tipo_plan }}</span>
+              </div>
+              <div class="info-item" v-if="preview.graduacion">
+                <span class="info-label">Graduación estimada:</span>
+                <span class="info-value graduation-date">🎓 {{ preview.graduacion }}</span>
+              </div>
+            </div>
+          </div>-->
+          
+          <p class="modal-hint">Haz clic en el enlace para activar tu cuenta.</p>
+          
+          <!-- Temporizador para reenvío -->
+          <div v-if="canResendEmail" class="resend-section">
+            <p class="resend-text">¿No recibiste el correo?</p>
+            <button 
+              @click="resendVerificationEmail" 
+              class="btn-resend"
+              :disabled="resendingEmail"
+            >
+              {{ resendingEmail ? 'Reenviando...' : '📬 Reenviar correo' }}
+            </button>
+          </div>
+          
+          <!-- Contador para reenvío -->
+          <div v-else class="countdown-section">
+            <p class="countdown-text">
+              Podrás reenviar el correo en {{ resendCountdown }} segundos
+            </p>
+          </div>
 
-      <!-- Mensaje de éxito al reenviar -->
-      <div v-if="resendSuccess" class="success-alert">
-        ✅ Correo reenviado exitosamente
-      </div>
+          <!-- Mensaje de éxito al reenviar -->
+          <div v-if="resendSuccess" class="success-alert">
+            ✅ Correo reenviado exitosamente
+          </div>
 
-      <!-- Mensaje de error al reenviar -->
-      <div v-if="resendError" class="error-alert">
-        ❌ {{ resendError }}
-      </div>
+          <!-- Mensaje de error al reenviar -->
+          <div v-if="resendError" class="error-alert">
+            ❌ {{ resendError }}
+          </div>
 
-      <button @click="closeModal" class="btn-modal-ok">Entendido</button>
-    </div>
-  </div>
-</transition>
+          <button @click="closeModal" class="btn-modal-ok">Entendido</button>
+        </div>
+      </div>
+    </transition>
 
   </form>
 </template>
@@ -158,8 +192,8 @@ import {
   validateInstitutionalEmail, 
   parseMatricula, 
   getGoogleAuthUrl,
-  getCarreraInfo,
   calcularVigencia,
+  getCarreraInfo,
   resendVerificationEmail as resendEmail // ✅ Importar correctamente
 } from '../../services/auth'
 
@@ -177,8 +211,9 @@ export default {
       
       // Información de matrícula
       matriculaInfo: null,
-      carreraData: null,
+      carreraInfo: null,
       vigenciaInfo: null,
+      preview: null,
       
       // Validación de email
       emailValid: false,
@@ -204,7 +239,6 @@ export default {
       this.emailError = null
       this.emailValid = false
       this.matriculaInfo = null
-      this.carreraData = null
       this.vigenciaInfo = null
       
       if (!this.form.email) return
@@ -223,18 +257,10 @@ export default {
       }
 
       this.matriculaInfo = data
-
-      // Obtener información de carrera
-      const carrera = getCarreraInfo(data.prefijo)
-      if (!carrera) {
-        this.emailError = `Código de carrera no válido: ${data.prefijo}`
-        return
-      }
-
-      this.carreraData = carrera
+      this.carreraInfo = getCarreraInfo(data.prefijo)
 
       // Calcular vigencia
-      this.vigenciaInfo = calcularVigencia(data.anio_completo)
+      this.vigenciaInfo = calcularVigencia(data.anio_completo, data.prefijo)
 
       if (this.vigenciaInfo.esEgresado) {
         this.emailError = `Estudiante egresado (fecha de egreso: ${this.vigenciaInfo.fechaEgreso}). No puedes registrarte.`
@@ -248,7 +274,7 @@ export default {
       if (this.emailValid) {
         this.emailValid = false
         this.matriculaInfo = null
-        this.carreraData = null
+        this.carreraInfo = null
         this.vigenciaInfo = null
       }
     },
@@ -285,15 +311,10 @@ export default {
           email: this.form.email,
           password: this.form.password,
           password_confirmation: this.form.password_confirmation,
-          carrera_id: this.carreraData.carrera_id,
-          direccion_academica_id: this.carreraData.direccion_academica_id,
-          anio_ingreso: this.matriculaInfo.anio_completo,
-          fecha_ingreso: this.vigenciaInfo.fechaIngreso,
-          fecha_graduacion_esperada: this.vigenciaInfo.fechaEgreso,
-          duracion_plan_meses: this.vigenciaInfo.mesesLimite
         }
 
-        await register(payload)
+        const response = await register(payload)
+        this.preview = response.data.preview
         
         // Mostrar modal de verificación
         this.showVerificationModal = true
@@ -379,8 +400,8 @@ export default {
       }
       this.emailValid = false
       this.matriculaInfo = null
-      this.carreraData = null
       this.vigenciaInfo = null
+      this.preview = null
       
       // ✅ Resetear estados de reenvío
       this.canResendEmail = false
@@ -477,7 +498,7 @@ input::placeholder {
 }
 
 .info-box h4 {
-  color: #03837b;
+  color: white;
   font-size: 1rem;
   margin: 0 0 1rem 0;
   font-weight: 600;

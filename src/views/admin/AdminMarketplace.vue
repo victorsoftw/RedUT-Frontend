@@ -129,6 +129,12 @@ const getAvatar = (user) => {
   return `${base}/storage/${user.foto}`
 }
 const getProductImg = (item) => {
+  if (item.images && item.images.length > 0 && item.images[0].imagen_url) {
+    const path = item.images[0].imagen_url;
+    if (path.startsWith('http')) return path;
+    const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000';
+    return `${base}/storage/${path}`;
+  }
   if (!item.imagen) return '/placeholder-product.svg'
   if (item.imagen.startsWith('http')) return item.imagen
   const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'

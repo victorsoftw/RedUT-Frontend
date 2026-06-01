@@ -9,15 +9,15 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
  * EXPORTADO para uso en otros componentes
  */
 export const CARRERAS_MAP = {
-  'al01': { carrera_id: 9, direccion_academica_id: 2, nombre: 'Administración', direccion: 'Negocios' },
-  'al02': { carrera_id: 1, direccion_academica_id: 1, nombre: 'Agrobiotecnología', direccion: 'Ciencias Agropecuarias' },
-  'al03': { carrera_id: 11, direccion_academica_id: 2, nombre: 'Mercadotecnia', direccion: 'Negocios' },
-  'al04': { carrera_id: 3, direccion_academica_id: 1, nombre: 'Procesos Alimentarios', direccion: 'Ciencias Agropecuarias' },
-  'al05': { carrera_id: 17, direccion_academica_id: 3, nombre: 'Desarrollo de Software', direccion: 'TI' },
-  'al06': { carrera_id: 5, direccion_academica_id: 1, nombre: 'Acuicultura', direccion: 'Ciencias Agropecuarias' },
-  'al07': { carrera_id: 7, direccion_academica_id: 2, nombre: 'Turismo', direccion: 'Negocios' },
-  'al08': { carrera_id: 13, direccion_academica_id: 2, nombre: 'Gastronomía', direccion: 'Negocios' },
-  'al09': { carrera_id: 15, direccion_academica_id: 2, nombre: 'Contaduría', direccion: 'Negocios' },
+  'al01': { carrera_id: 9, direccion_academica_id: 2, nombre_tsu: 'Técnico superior universitario en administración', nombre_ing: 'Licenciatura en gestión del capital humano', direccion: 'DINE', tipo_superior: 'Licenciatura' },
+  'al02': { carrera_id: 1, direccion_academica_id: 1, nombre_tsu: 'Técnico superior universitario en Agrobiotecnología', nombre_ing: 'Ingeniería en Agrobiotecnología', direccion: 'DICA', tipo_superior: 'Ingeniería' },
+  'al03': { carrera_id: 11, direccion_academica_id: 2, nombre_tsu: 'Técnico superior universitario en mercadotecnia', nombre_ing: 'Licenciatura en innovación de negocios y mercadotecnia', direccion: 'DINE', tipo_superior: 'Licenciatura' },
+  'al04': { carrera_id: 3, direccion_academica_id: 1, nombre_tsu: 'Técnico superior universitario en procesos alimentarios', nombre_ing: 'Ingeniería en procesos alimentarios', direccion: 'DICA', tipo_superior: 'Ingeniería' },
+  'al05': { carrera_id: 17, direccion_academica_id: 3, nombre_tsu: 'Técnico superior universitario en desarrollo de software multiplataforma', nombre_ing: 'Ingeniería en Desarrollo y Gestión de Software', direccion: 'DITI', tipo_superior: 'Ingeniería' },
+  'al06': { carrera_id: 5, direccion_academica_id: 1, nombre_tsu: 'Técnico superior universitario en acuicultura', nombre_ing: 'Ingeniería en acuicultura', direccion: 'DICA', tipo_superior: 'Ingeniería' },
+  'al07': { carrera_id: 7, direccion_academica_id: 2, nombre_tsu: 'Técnico superior universitario en turismo', nombre_ing: 'Licenciatura en desarrollo turístico sustentable', direccion: 'DINE', tipo_superior: 'Licenciatura' },
+  'al08': { carrera_id: 13, direccion_academica_id: 2, nombre_tsu: 'Técnico superior universitario en gastronomía', nombre_ing: 'Licenciatura en Gastronomía', direccion: 'DINE', tipo_superior: 'Licenciatura' },
+  'al09': { carrera_id: 15, direccion_academica_id: 2, nombre_tsu: 'Técnico superior universitario en contaduría', nombre_ing: 'Licenciatura en Contaduría', direccion: 'DINE', tipo_superior: 'Licenciatura' },
 }
 
 // ============================================
@@ -257,7 +257,7 @@ export const getCarreraInfo = (prefijo) => {
  * Calcular vigencia del estudiante
  * Determina si aún puede registrarse o ya egresó
  */
-export const calcularVigencia = (anioIngreso) => {
+export const calcularVigencia = (anioIngreso, prefijo = null) => {
   // Los estudiantes siempre entran el 1 de septiembre
   const fechaIngresoStr = `${anioIngreso}-09-01`
   const fechaIngresoObj = new Date(`${anioIngreso}-09-01T00:00:00`)
@@ -279,7 +279,8 @@ export const calcularVigencia = (anioIngreso) => {
   mesesDesdeIngreso -= fechaIngresoObj.getMonth()
   mesesDesdeIngreso += fechaActual.getMonth()
 
-  const nivelActual = mesesDesdeIngreso > 24 ? 'Ingeniería / Licenciatura' : 'TSU'
+  const tipoSuperior = prefijo && CARRERAS_MAP[prefijo] ? CARRERAS_MAP[prefijo].tipo_superior : 'Ingeniería / Licenciatura'
+  const nivelActual = mesesDesdeIngreso > 24 ? tipoSuperior : 'TSU'
 
   return {
     planEstudios,

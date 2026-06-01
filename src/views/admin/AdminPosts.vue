@@ -54,6 +54,10 @@
               </div>
             </div>
             <p class="post-body">{{ truncate(post.texto, 200) }}</p>
+            <div v-if="post.images && post.images.length > 0" class="post-images">
+              <img v-for="img in post.images.slice(0, 3)" :key="img.id" :src="getImageUrl(img.imagen_url)" class="post-thumbnail" />
+              <span v-if="post.images.length > 3" class="more-images">+{{ post.images.length - 3 }}</span>
+            </div>
             <div class="post-stats">
               <span>❤️ {{ post.likes_count || 0 }}</span>
               <span>💬 {{ post.comments_count || 0 }}</span>
@@ -186,6 +190,12 @@ const getAvatar = (user) => {
   const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
   return `${base}/storage/${user.foto}`
 }
+const getImageUrl = (path) => {
+  if (!path) return ''
+  if (path.startsWith('http')) return path
+  const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
+  return `${base}/storage/${path}`
+}
 const truncate = (text, len) => text && text.length > len ? text.slice(0, len) + '…' : (text || '—')
 const formatDate = (d) => d ? new Date(d).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'
 
@@ -262,6 +272,10 @@ onMounted(loadPosts)
 .reason-wrap { display: flex; flex-direction: column; gap: 0.5rem; }
 .reason-wrap label { font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; }
 .reason-input { width: 100%; padding: 0.6rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-layout); color: var(--text-main); font-size: 0.9rem; resize: vertical; min-height: 80px; }
+
+.post-images { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+.post-thumbnail { height: 80px; width: auto; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-color); }
+.more-images { display: flex; align-items: center; justify-content: center; height: 80px; width: 60px; background: var(--bg-layout); border-radius: 8px; color: var(--text-secondary); font-weight: bold; font-size: 0.9rem; }
 
 @media (max-width: 768px) { .admin-posts { padding: 1rem; } .filters-bar { flex-direction: column; } }
 </style>

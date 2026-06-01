@@ -16,18 +16,27 @@
       <div class="form-grid">
         <div class="fg full"><label>Título *</label><input v-model="form.titulo" class="fi" placeholder="Ej: Mantenimiento programado" /></div>
         <div class="fg full"><label>Mensaje *</label><textarea v-model="form.mensaje" class="fi ta" placeholder="Escribe el contenido del mensaje..."></textarea></div>
-        <div class="fg">
-          <label>Destinatarios (RF-357–360)</label>
+        <div class="fg full">
+          <label>Tipo de Notificación</label>
           <select v-model="form.tipo" class="fi">
+            <option value="general">General</option>
+            <option value="urgente">Urgente</option>
+            <option value="mantenimiento">Mantenimiento</option>
+            <option value="academico">Académico</option>
+          </select>
+        </div>
+        <div class="fg full">
+          <label>Destinatarios (RF-357–360)</label>
+          <select v-model="form.destinatarios" class="fi">
             <option value="todos">Todos los usuarios (RF-357)</option>
-            <option value="carrera">Por Carrera (RF-358)</option>
-            <option value="direccion">Por Dirección Académica (RF-359)</option>
+            <option value="por_carrera">Por Carrera (RF-358)</option>
+            <option value="por_direccion">Por Dirección Académica (RF-359)</option>
             <option value="individual">Usuario individual (RF-360)</option>
           </select>
         </div>
-        <div class="fg" v-if="form.tipo==='carrera'"><label>ID de Carrera</label><input v-model="form.carrera_id" type="number" class="fi" /></div>
-        <div class="fg" v-if="form.tipo==='direccion'"><label>ID de Dirección Académica</label><input v-model="form.direccion_academica_id" type="number" class="fi" /></div>
-        <div class="fg" v-if="form.tipo==='individual'"><label>ID de Usuario</label><input v-model="form.user_id" type="number" class="fi" /></div>
+        <div class="fg" v-if="form.destinatarios==='por_carrera'"><label>ID de Carrera</label><input v-model="form.carrera_id" type="number" class="fi" /></div>
+        <div class="fg" v-if="form.destinatarios==='por_direccion'"><label>ID de Dirección Académica</label><input v-model="form.direccion_id" type="number" class="fi" /></div>
+        <div class="fg" v-if="form.destinatarios==='individual'"><label>ID de Usuario</label><input v-model="form.user_id" type="number" class="fi" /></div>
       </div>
       <div v-if="sendMsg" class="msg-banner" :class="sendMsg.type">{{ sendMsg.text }}</div>
       <div class="form-actions">
@@ -86,7 +95,7 @@ import { sendMassNotification, getMassNotificationHistory, getNotificationPrefer
 const tab = ref('send')
 
 // ENVIAR
-const form = ref({ titulo: '', mensaje: '', tipo: 'todos', carrera_id: '', direccion_academica_id: '', user_id: '' })
+const form = ref({ titulo: '', mensaje: '', tipo: 'general', destinatarios: 'todos', carrera_id: '', direccion_id: '', user_id: '' })
 const sending = ref(false)
 const sendMsg = ref(null)
 
@@ -103,7 +112,7 @@ const sendNotification = async () => {
   } finally { sending.value = false }
 }
 const resetForm = () => {
-  form.value = { titulo: '', mensaje: '', tipo: 'todos', carrera_id: '', direccion_academica_id: '', user_id: '' }
+  form.value = { titulo: '', mensaje: '', tipo: 'general', destinatarios: 'todos', carrera_id: '', direccion_id: '', user_id: '' }
 }
 
 // HISTORIAL

@@ -31,6 +31,11 @@
         <span class="nav-text" v-if="!isCollapsed">Carreras</span>
       </router-link>
       
+      <router-link v-if="isSuperAdmin" to="/admin/feedback" class="nav-item">
+        <span class="nav-icon">📬</span>
+        <span class="nav-text" v-if="!isCollapsed">Buzón de Sugerencias</span>
+      </router-link>
+
       <router-link to="/admin/settings" class="nav-item">
         <span class="nav-icon">⚙️</span>
         <span class="nav-text" v-if="!isCollapsed">Configuración</span>
@@ -40,11 +45,26 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
+
 defineProps({
   isCollapsed: {
     type: Boolean,
     default: false
   }
+});
+
+const isSuperAdmin = computed(() => {
+  const userStr = localStorage.getItem('user');
+  if (userStr) {
+    try {
+      const user = JSON.parse(userStr);
+      return Number(user.rol_id) === 1; // 1 is superadmin
+    } catch (e) {
+      return false;
+    }
+  }
+  return false;
 });
 </script>
 

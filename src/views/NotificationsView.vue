@@ -96,6 +96,7 @@ const activeFilter = ref('all')
 
 const filters = [
   { id: 'all',            label: 'Todas',         icon: '🔔' },
+  { id: 'system',         label: 'Sistema',       icon: '⚙️' },
   { id: 'like',           label: 'Reacciones',    icon: '❤️' },
   { id: 'comment',        label: 'Comentarios',   icon: '💬' },
   { id: 'follow',         label: 'Seguidores',    icon: '👤' },
@@ -120,6 +121,7 @@ const typeAliases = {
   'marketplace_review': 'marketplace',
   'report_status': 'report',
   'security_alert': 'report',
+  'mass_notification': 'system',
 }
 
 const getRealType = (notif) => notif.tipo || notif.data?.type || 'system'
@@ -157,6 +159,7 @@ const getIconEmoji = (notif) => {
     'new_follower':         '👤',
     'friendship_unlocked':  '🤝',
     'report_status':        '🚩',
+    'mass_notification':    '📢',
     'system':               '🔔'
   }
   return icons[tipo] || '🔔'
@@ -180,6 +183,7 @@ const getTypeLabel = (notif) => {
     'new_follower':         'Nuevo seguidor',
     'friendship_unlocked':  'Amistad',
     'report_status':        'Estado de reporte',
+    'mass_notification':    'Aviso del Sistema',
     'system':               'Sistema'
   }
   return labels[tipo] || 'Notificación'

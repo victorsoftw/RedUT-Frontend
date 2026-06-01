@@ -32,7 +32,7 @@
             <span class="emoji">📦</span> Mis Productos
           </li>
           <li :class="{ active: filters.category === 'saved' }" @click="setCategory('saved')">
-            <span class="emoji">🖤</span> Guardados
+            <span class="emoji">💾</span> Guardados
           </li>
           <li :class="{ active: filters.category === '1' }" @click="setCategory('1')">
             <span class="emoji">🍔</span> Alimentos y Bebidas

@@ -61,6 +61,10 @@
               <span><i class="fas fa-clock"></i> {{ formatDateTime(item.fecha_inicio || item.fecha) }}</span>
               <span v-if="item.lugar || item.ubicacion"><i class="fas fa-map-marker-alt"></i> {{ item.lugar || item.ubicacion }}</span>
             </div>
+            <div class="item-meta" style="margin-top: 0.25rem; flex-wrap: wrap;">
+              <span v-if="item.images && item.images.length > 1" class="meta-pill"><i class="fas fa-images"></i> {{ item.images.length }} fotos</span>
+              <span v-if="item.attachments && item.attachments.length > 0" class="meta-pill pdf-pill"><i class="fas fa-file-pdf"></i> PDF adjunto</span>
+            </div>
             <p class="item-desc">{{ item.contenido || item.descripcion }}</p>
           </div>
         </div>
@@ -90,14 +94,57 @@
               <span class="info-pill" v-if="selectedItem?.lugar || selectedItem?.ubicacion"><i class="fas fa-map-marker-alt"></i> {{ selectedItem?.lugar || selectedItem?.ubicacion }}</span>
             </template>
           </div>
-          
-          <p class="details-desc">{{ selectedItem?.contenido || selectedItem?.descripcion }}</p>
 
-          <div v-if="selectedItem?.imagen_portada" class="details-image">
+          <!-- Descripcion con expand -->
+          <div class="desc-wrapper">
+            <p class="details-desc" :class="{ 'desc-collapsed': !descExpanded }">{{ selectedItem?.contenido || selectedItem?.descripcion }}</p>
+            <button v-if="isDescLong" class="btn-expand" @click="descExpanded = !descExpanded">
+              {{ descExpanded ? 'Ver menos \u25b2' : 'Ver m\u00e1s \u25bc' }}
+            </button>
+          </div>
+
+          <!-- Galeria de imagenes -->
+          <div v-if="selectedItem?.images && selectedItem.images.length > 0" class="gallery-section">
+            <h4 class="section-title"><i class="fas fa-images"></i> Fotos ({{ selectedItem.images.length }})</h4>
+            <div class="gallery-grid">
+              <img
+                v-for="img in selectedItem.images"
+                :key="img.id"
+                :src="getImageUrl(img.imagen_url)"
+                class="gallery-img"
+                @click="lightboxSrc = getImageUrl(img.imagen_url)"
+                alt="Foto"
+              />
+            </div>
+          </div>
+          <div v-else-if="selectedItem?.imagen_portada" class="details-image">
             <img :src="getImageUrl(selectedItem.imagen_portada)" alt="Imagen adjunta" />
+          </div>
+
+          <!-- PDF adjunto -->
+          <div v-if="selectedItem?.attachments && selectedItem.attachments.length > 0" class="pdf-section">
+            <h4 class="section-title"><i class="fas fa-paperclip"></i> Archivos adjuntos</h4>
+            <a
+              v-for="att in selectedItem.attachments"
+              :key="att.id"
+              :href="getImageUrl(att.archivo_url)"
+              target="_blank"
+              class="pdf-link"
+            >
+              <i class="fas fa-file-pdf"></i>
+              <span>{{ att.nombre_archivo }}</span>
+              <small>{{ att.tamano_mb }} MB</small>
+              <i class="fas fa-external-link-alt pdf-open-icon"></i>
+            </a>
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div class="lightbox-overlay" v-if="lightboxSrc" @click="lightboxSrc = null">
+      <img :src="lightboxSrc" class="lightbox-img" @click.stop />
+      <button class="lightbox-close" @click="lightboxSrc = null"><i class="fas fa-times"></i></button>
     </div>
 
   </div>
@@ -105,13 +152,15 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { getNewsAndEvents } from '@/services/events'
+import { getNewsAndEvents, incrementView } from '@/services/events'
 
 const currentTab = ref('all')
 const loading = ref(true)
 const items = ref([])
 const showDetailsModal = ref(false)
 const selectedItem = ref(null)
+const descExpanded = ref(false)
+const lightboxSrc = ref(null)
 
 const getImageUrl = (path) => {
   if (!path) return '';
@@ -126,7 +175,12 @@ const formatDateTime = (dateStr) => {
 
 const openDetails = (item) => {
   selectedItem.value = item;
+  descExpanded.value = false;
+  lightboxSrc.value = null;
   showDetailsModal.value = true;
+  if (item.id && item.type) {
+    incrementView(item.id, item.type);
+  }
 }
 
 const closeDetails = () => {
@@ -149,13 +203,16 @@ const loadData = async () => {
 
 const filteredItems = computed(() => {
   if (currentTab.value === 'all') return items.value
-  // 'news' o 'events' filter
   return items.value.filter(item => {
-    // Si backend tira news como un `type: 'news'`
     if (currentTab.value === 'news') return item.type === 'news'
     if (currentTab.value === 'events') return item.type === 'event'
     return true
   })
+})
+
+const isDescLong = computed(() => {
+  const text = selectedItem.value?.contenido || selectedItem.value?.descripcion || '';
+  return text.length > 300;
 })
 
 onMounted(() => {
@@ -334,6 +391,38 @@ onMounted(() => {
 .details-modal .modal-body { gap: 1.5rem; }
 .details-meta-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .info-pill { background: var(--bg-layout); color: var(--text-secondary); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; display: flex; align-items: center; gap: 0.3rem; }
-.details-desc { color: var(--text-main); line-height: 1.6; white-space: pre-wrap; font-size: 1rem; margin: 0; }
+.details-desc { color: var(--text-main); line-height: 1.6; white-space: pre-wrap; font-size: 1rem; margin: 0; word-break: break-word; }
 .details-image img { width: 100%; border-radius: 8px; object-fit: contain; max-height: 400px; background: var(--bg-layout); }
+
+/* Desc expand */
+.desc-wrapper { display: flex; flex-direction: column; gap: 0.5rem; }
+.desc-collapsed { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.btn-expand { background: none; border: none; color: #60A5FA; cursor: pointer; font-size: 0.85rem; text-align: left; padding: 0; }
+.btn-expand:hover { text-decoration: underline; }
+
+/* Gallery */
+.section-title { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 0.5rem; }
+.gallery-section { display: flex; flex-direction: column; gap: 0.75rem; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.5rem; }
+.gallery-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; cursor: pointer; transition: transform 0.15s; }
+.gallery-img:hover { transform: scale(1.03); }
+
+/* PDF */
+.pdf-section { display: flex; flex-direction: column; gap: 0.75rem; }
+.pdf-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 8px; text-decoration: none; color: var(--text-main); transition: background 0.2s; }
+.pdf-link:hover { background: rgba(239, 68, 68, 0.15); }
+.pdf-link .fa-file-pdf { color: #F87171; font-size: 1.4rem; flex-shrink: 0; }
+.pdf-link span { flex: 1; font-weight: 500; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdf-link small { color: var(--text-secondary); font-size: 0.75rem; flex-shrink: 0; }
+.pdf-open-icon { color: var(--text-secondary); font-size: 0.75rem; }
+
+/* Meta pills on list */
+.meta-pill { background: rgba(96, 165, 250, 0.1); color: #60A5FA; padding: 0.1rem 0.5rem; border-radius: 4px; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 0.3rem; }
+.pdf-pill { background: rgba(239, 68, 68, 0.1); color: #F87171; }
+
+/* Lightbox */
+.lightbox-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 99999; }
+.lightbox-img { max-width: 90vw; max-height: 90vh; object-fit: contain; border-radius: 8px; }
+.lightbox-close { position: absolute; top: 1.5rem; right: 1.5rem; background: rgba(255,255,255,0.15); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.lightbox-close:hover { background: rgba(255,255,255,0.3); }
 </style>

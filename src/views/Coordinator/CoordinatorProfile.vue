@@ -39,7 +39,7 @@
         </form>
       </div>
 
-      <!-- Columna Derecha: Seguridad y Stats -->
+      <!-- Columna Derecha: Seguridad -->
       <div class="right-col">
         <div class="glass-panel security-card">
           <div class="panel-header">
@@ -62,29 +62,6 @@
               {{ savingPwd ? 'Actualizando...' : 'Actualizar Contraseña' }}
             </button>
           </form>
-        </div>
-
-        <div class="glass-panel history-card">
-          <div class="panel-header">
-            <h3><i class="fas fa-history"></i> Actividad Reciente</h3>
-          </div>
-          <ul class="history-list">
-            <li>
-              <i class="fas fa-check-circle text-green"></i>
-              <span>Has publicado "Torneo de Robótica"</span>
-              <small>Hace 2 días</small>
-            </li>
-            <li>
-              <i class="fas fa-edit text-blue"></i>
-              <span>Actualizaste tu foto de perfil</span>
-              <small>Hace 1 semana</small>
-            </li>
-            <li>
-              <i class="fas fa-sign-in-alt text-gray"></i>
-              <span>Inicio de sesión en Windows</span>
-              <small>Hoy, 09:00 AM</small>
-            </li>
-          </ul>
         </div>
       </div>
     </div>
@@ -162,7 +139,20 @@ export default {
         alert('Contraseña actualizada.')
         this.pwdForm = { current: '', new: '', confirm: '' }
       } catch (e) {
-        alert('Error al cambiar contraseña.')
+        console.error(e)
+        let errorMsg = 'Error al cambiar contraseña.'
+        if (e.response && e.response.data) {
+          if (e.response.data.errors) {
+            const errors = e.response.data.errors
+            const firstError = Object.values(errors)[0]
+            if (firstError && firstError.length) errorMsg = firstError[0]
+          } else if (e.response.data.message) {
+            errorMsg = e.response.data.message
+          } else if (e.response.data.error) {
+            errorMsg = e.response.data.error
+          }
+        }
+        alert(errorMsg)
       } finally {
         this.savingPwd = false
       }
@@ -186,10 +176,10 @@ export default {
 
 .profile-card { padding: 2rem; display: flex; flex-direction: column; align-items: center; }
 .avatar-section { display: flex; flex-direction: column; align-items: center; margin-bottom: 2rem; position: relative; }
-.avatar-circle { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #F59E0B, #d97706); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: bold; color: white; position: relative; border: 4px solid #1F2937; }
+.avatar-circle { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #111827, #000000); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: bold; color: white; position: relative; border: 4px solid #1F2937; }
 .avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-.btn-edit-photo { position: absolute; bottom: 0; right: 0; background: #3B82F6; color: white; border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; border: 3px solid #1F2937; transition: all 0.2s; }
-.btn-edit-photo:hover { background: #2563EB; transform: scale(1.05); }
+.btn-edit-photo { position: absolute; bottom: 0; right: 0; background: #1F2937; color: white; border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; border: 3px solid #111827; transition: all 0.2s; }
+.btn-edit-photo:hover { background: #374151; transform: scale(1.05); }
 
 .profile-name { font-size: 1.4rem; color: var(--text-main); margin: 1rem 0 0.2rem 0; font-weight: 700; }
 .profile-role { color: #F59E0B; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
@@ -213,12 +203,6 @@ export default {
 .password-form { display: flex; flex-direction: column; gap: 1rem; }
 .btn-secondary { background: #f0f2f5; color: #050505; border: 1px solid #e4e6eb; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; align-self: flex-start; transition: all 0.2s; }
 .btn-secondary:hover { background: #e4e6eb; border-color: #bcc0c4; }
-
-.history-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 1.25rem; }
-.history-list li { display: flex; align-items: center; gap: 1rem; color: var(--text-main); font-size: 0.9rem; }
-.history-list li i { font-size: 1.2rem; }
-.history-list li small { margin-left: auto; color: #65676b; font-size: 0.75rem; }
-.text-green { color: #10B981; } .text-blue { color: #3B82F6; } .text-gray { color: #9CA3AF; }
 
 @media (max-width: 768px) {
   .profile-grid { grid-template-columns: 1fr; }

@@ -12,7 +12,7 @@
         <p class="section-note">
           Controla qué información es visible en tu perfil público.<br>
           <em>El @username, universidad, dirección académica y carrera siempre serán visibles.
-          El email y matrícula solo son visibles para administradores aunque estén activados aquí.</em>
+          El email y matrícula siempre seran visibles para administradores aunque estén desactivados aquí.</em>
         </p>
 
         <!-- Nombre completo -->

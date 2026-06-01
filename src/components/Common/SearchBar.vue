@@ -45,8 +45,10 @@
             >
               <div class="result-avatar-wrapper">
                 <img :src="item.foto || '/avatar-default.svg'" class="result-avatar" v-if="item.type === 'user'" />
-                <img :src="item.foto" class="result-avatar" v-else-if="item.type === 'product' && item.foto" />
+                <img :src="item.foto" class="result-avatar" v-else-if="(item.type === 'product' || item.type === 'event' || item.type === 'news') && item.foto" />
                 <div class="result-icon post-icon" v-else-if="item.type === 'post'">📝</div>
+                <div class="result-icon post-icon" v-else-if="item.type === 'event'">📅</div>
+                <div class="result-icon post-icon" v-else-if="item.type === 'news'">📰</div>
                 <div class="result-icon post-icon" v-else-if="item.type === 'product'">🛍</div>
                 <div class="result-icon post-icon" v-else>🔍</div>
               </div>
@@ -55,7 +57,7 @@
                 <span class="result-sub">{{ item.description }}</span>
               </div>
               <span class="result-type-badge" :class="`badge-${item.type}`">
-                {{ item.type === 'user' ? 'Persona' : item.type === 'post' ? 'Post' : 'Marketplace' }}
+                {{ item.type === 'user' ? 'Persona' : item.type === 'post' ? 'Post' : item.type === 'event' ? 'Evento' : item.type === 'news' ? 'Noticia' : 'Marketplace' }}
               </span>
             </div>
           </div>
@@ -95,11 +97,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { quickSearch, getSearchHistory, clearSearchHistory, saveSearchTerm } from '@/services/search'
 
 const router = useRouter()
+const route = useRoute()
 const query = ref('')
 const isFocused = ref(false)
 const showDropdown = ref(false)
@@ -109,6 +112,27 @@ const history = ref([])
 const searchContainerRef = ref(null)
 
 let timeout = null
+
+// Watch route changes to sync search bar input value or clear it
+watch(() => route.path, (newPath) => {
+  showDropdown.value = false
+  isFocused.value = false
+  results.value = []   // ← limpiar resultados al cambiar de ruta
+  clearTimeout(timeout)
+  if (newPath === '/buscar') {
+    query.value = route.query.q || ''
+  } else {
+    query.value = ''
+  }
+}, { immediate: true })
+
+watch(() => route.query.q, (newQ) => {
+  showDropdown.value = false
+  isFocused.value = false
+  if (route.path === '/buscar') {
+    query.value = newQ || ''
+  }
+})
 
 const handleFocus = async () => {
   isFocused.value = true
@@ -133,6 +157,9 @@ const handleInput = () => {
   if (!query.value.trim()) {
     results.value = []
     loading.value = false
+    if (route.path === '/buscar') {
+      router.push('/dashboard')
+    }
     return
   }
   
@@ -164,6 +191,11 @@ const submitSearch = async () => {
 const clearSearch = () => {
   query.value = ''
   results.value = []
+  showDropdown.value = false
+  isFocused.value = false
+  if (route.path === '/buscar') {
+    router.push('/dashboard')
+  }
 }
 
 const clearHistory = async () => {
@@ -461,6 +493,8 @@ onUnmounted(() => {
 .badge-user { background: rgba(52,152,219,0.15); color: #3498db; }
 .badge-post { background: rgba(39,174,96,0.15); color: #27ae60; }
 .badge-product { background: rgba(243,156,18,0.15); color: #f39c12; }
+.badge-event { background: rgba(139,92,246,0.15); color: #8B5CF6; }
+.badge-news { background: rgba(16,185,129,0.15); color: #10B981; }
 
 .empty-state {
   padding: 1rem;

@@ -125,7 +125,7 @@ const filteredUsers = computed(() => {
 }
 
 .modal-container {
-  background: white;
+  background: var(--bg-card, white);
   width: 100%;
   max-width: 450px;
   max-height: 80vh;
@@ -134,11 +134,12 @@ const filteredUsers = computed(() => {
   flex-direction: column;
   overflow: hidden;
   box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  border: 1px solid var(--border-color, #e4e6eb);
 }
 
 .modal-header {
   padding: 1rem;
-  border-bottom: 1px solid #e4e6eb;
+  border-bottom: 1px solid var(--border-color, #e4e6eb);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -147,7 +148,7 @@ const filteredUsers = computed(() => {
 .modal-header h3 {
   margin: 0;
   font-size: 1.2rem;
-  color: #050505;
+  color: var(--text-main, #050505);
 }
 
 .close-btn {
@@ -161,11 +162,11 @@ const filteredUsers = computed(() => {
   align-items: center;
   justify-content: center;
   transition: background 0.2s;
-  color: #65676b;
+  color: var(--text-secondary, #65676b);
 }
 
 .close-btn:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg, #f0f2f5);
 }
 
 .close-btn svg {
@@ -176,7 +177,7 @@ const filteredUsers = computed(() => {
 .tabs {
   display: flex;
   padding: 0.5rem 1rem;
-  border-bottom: 1px solid #e4e6eb;
+  border-bottom: 1px solid var(--border-color, #e4e6eb);
   gap: 0.5rem;
   overflow-x: auto;
 }
@@ -191,16 +192,16 @@ const filteredUsers = computed(() => {
   transition: all 0.2s;
   white-space: nowrap;
   font-weight: 600;
-  color: #65676b;
+  color: var(--text-secondary, #65676b);
 }
 
 .tab-btn:hover {
-  background: #f0f2f5;
+  background: var(--hover-bg, #f0f2f5);
 }
 
 .tab-btn.active {
   background: rgba(0, 180, 157, 0.1);
-  color: #03837b;
+  color: var(--primary-color, #03837b);
 }
 
 .users-list {
@@ -216,7 +217,7 @@ const filteredUsers = computed(() => {
 .users-list.empty {
   align-items: center;
   justify-content: center;
-  color: #65676b;
+  color: var(--text-secondary, #65676b);
 }
 
 .user-item {
@@ -236,7 +237,7 @@ const filteredUsers = computed(() => {
   height: 40px;
   border-radius: 50%;
   object-fit: cover;
-  background: #f0f2f5;
+  background: var(--hover-bg, #f0f2f5);
 }
 
 .user-details {
@@ -246,7 +247,7 @@ const filteredUsers = computed(() => {
 
 .user-name {
   font-weight: 600;
-  color: #050505;
+  color: var(--text-main, #050505);
   text-decoration: none;
   font-size: 0.95rem;
 }
@@ -257,7 +258,7 @@ const filteredUsers = computed(() => {
 
 .user-career {
   font-size: 0.8rem;
-  color: #65676b;
+  color: var(--text-secondary, #65676b);
 }
 
 .reaction-emoji {
@@ -266,8 +267,8 @@ const filteredUsers = computed(() => {
 }
 
 .spinner {
-  border: 3px solid #f0f2f5;
-  border-top: 3px solid #03837b;
+  border: 3px solid var(--hover-bg, #f0f2f5);
+  border-top: 3px solid var(--primary-color, #03837b);
   border-radius: 50%;
   width: 24px;
   height: 24px;
@@ -276,7 +277,7 @@ const filteredUsers = computed(() => {
 }
 .loading-text {
   text-align: center;
-  color: #65676b;
+  color: var(--text-secondary, #65676b);
   font-size: 0.9rem;
 }
 

@@ -5,18 +5,18 @@
       <div class="forgot-icon">🔑</div>
       <h1>¿Olvidaste tu contraseña?</h1>
       <p class="forgot-subtitle">
-        Ingresa tu correo institucional y te enviaremos un enlace para restablecerla.
+        Ingresa tu correo registrado y te enviaremos un enlace para restablecerla.
       </p>
 
       <!-- Formulario -->
       <form v-if="!emailSent" @submit.prevent="handleSubmit" class="forgot-form">
         <div class="form-group">
-          <label for="email">Correo Institucional</label>
+          <label for="email">Correo Electrónico</label>
           <input
             id="email"
             v-model="email"
             type="email"
-            placeholder="al00-000-0000@utdelacosta.edu.mx"
+            placeholder="tu-correo@ejemplo.com"
             required
             :disabled="loading"
             @blur="validateEmail"
@@ -57,7 +57,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { forgotPassword, validateInstitutionalEmail } from '@/services/auth'
+import { forgotPassword } from '@/services/auth'
 
 const email = ref('')
 const emailError = ref(null)
@@ -68,8 +68,9 @@ const emailSent = ref(false)
 const validateEmail = () => {
   emailError.value = null
   if (!email.value) return
-  if (!validateInstitutionalEmail(email.value)) {
-    emailError.value = 'Debe ser un correo institucional válido: al00-000-0000@utdelacosta.edu.mx'
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!emailRegex.test(email.value)) {
+    emailError.value = 'Debe ser un correo electrónico válido'
   }
 }
 

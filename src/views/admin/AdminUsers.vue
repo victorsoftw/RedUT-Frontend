@@ -117,12 +117,12 @@
                     class="action-btn btn-restore"
                     title="Reactivar"
                   >✅</button>
-                  <button
+                  <!--<button
                     v-if="viewMode === 'active'"
                     @click="confirmDelete(user)"
                     class="action-btn btn-delete"
                     title="Eliminar"
-                  >🗑</button>
+                  >🗑</button>-->
                   <button
                     v-if="viewMode === 'trashed'"
                     @click="confirmRestore(user)"
@@ -183,9 +183,6 @@
         <div class="modal-footer">
           <button @click="confirmToggle(selectedUser); selectedUser = null" class="btn-modal-action btn-warn">
             {{ selectedUser.estado === 'activo' ? '🚫 Suspender' : '✅ Reactivar' }}
-          </button>
-          <button @click="verifyEmail(selectedUser.id)" class="btn-modal-action btn-info">
-            📧 Verificar Email
           </button>
           <button @click="selectedUser = null" class="btn-modal-action btn-secondary">Cerrar</button>
         </div>

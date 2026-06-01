@@ -168,7 +168,7 @@ const handleFileSelect = (event) => {
   }
 
   // Validar tamaño (5MB)
-  if (file.size > 5 * 500 * 500) {
+  if (file.size > 5 * 1024 * 1024) {
     error.value = 'La imagen no debe superar los 5MB'
     return
   }

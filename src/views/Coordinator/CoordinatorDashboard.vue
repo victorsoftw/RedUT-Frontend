@@ -21,13 +21,23 @@
     </section>
 
     <div class="dashboard-content">
-      <!-- Sección Gráfica -->
-      <div class="glass-panel chart-panel">
+      <!-- Actividad Reciente -->
+      <div class="glass-panel activity-panel">
         <div class="panel-header">
           <h3>Actividad Reciente</h3>
         </div>
-        <div class="chart-placeholder">
-          <p class="empty-msg">No hay suficientes datos registrados para generar gráficas aún.</p>
+        <div class="activity-list" v-if="stats && stats.actividad_reciente && stats.actividad_reciente.length">
+          <div class="activity-item" v-for="(item, index) in stats.actividad_reciente" :key="index">
+            <div class="activity-icon" :class="item.tipo === 'evento' ? 'evento-icon' : 'noticia-icon'">
+              <i :class="item.tipo === 'evento' ? 'fas fa-calendar-alt' : 'fas fa-bullhorn'"></i>
+            </div>
+            <div class="activity-details">
+              <h4>{{ item.titulo || item.title }}</h4>
+            </div>
+          </div>
+        </div>
+        <div class="empty-msg-box" v-else>
+          <p class="empty-msg">No hay actividad reciente registrada.</p>
         </div>
       </div>
 
@@ -37,7 +47,17 @@
           <h3>Eventos Top</h3>
           <router-link to="/coordinador/eventos" class="link-action">Ver todos</router-link>
         </div>
-        <div class="empty-msg-box">
+        <div class="popular-list" v-if="stats && stats.eventos_top && stats.eventos_top.length">
+          <div class="popular-item" v-for="(evento, index) in stats.eventos_top.slice(0, 5)" :key="index">
+            <div class="popular-img-box">
+              <i class="fas fa-trophy"></i>
+            </div>
+            <div class="popular-details">
+              <h4>{{ evento.titulo || evento.title }}</h4>
+            </div>
+          </div>
+        </div>
+        <div class="empty-msg-box" v-else>
           <p class="empty-msg">Aún no hay eventos populares.</p>
         </div>
       </div>
@@ -62,16 +82,16 @@ export default {
       if (!this.stats) {
         return [
           { label: 'Total Eventos', value: 0, icon: 'fas fa-calendar-alt', color: '#10B981', colorBg: 'rgba(16, 185, 129, 0.15)' },
-          { label: 'Total Noticias', value: 0, icon: 'fas fa-bullhorn', color: '#3B82F6', colorBg: 'rgba(59, 130, 246, 0.15)' },
-          { label: 'Vistas Totales', value: 0, icon: 'fas fa-eye', color: '#F59E0B', colorBg: 'rgba(245, 158, 11, 0.15)' },
-          { label: 'Interacciones', value: 0, icon: 'fas fa-heart', color: '#EF4444', colorBg: 'rgba(239, 68, 68, 0.15)' },
+          { label: 'Total Noticias/Anuncios', value: 0, icon: 'fas fa-bullhorn', color: '#3B82F6', colorBg: 'rgba(59, 130, 246, 0.15)' },
+          { label: 'Vistas en Eventos', value: 0, icon: 'fas fa-eye', color: '#F59E0B', colorBg: 'rgba(245, 158, 11, 0.15)' },
+          { label: 'Vistas en Noticias/Anuncios', value: 0, icon: 'fas fa-eye', color: '#8B5CF6', colorBg: 'rgba(139, 92, 246, 0.15)' },
         ]
       }
       return [
         { label: 'Total Eventos', value: this.stats.total_eventos || 0, icon: 'fas fa-calendar-alt', color: '#10B981', colorBg: 'rgba(16, 185, 129, 0.15)' },
-        { label: 'Total Noticias', value: this.stats.total_noticias || 0, icon: 'fas fa-bullhorn', color: '#3B82F6', colorBg: 'rgba(59, 130, 246, 0.15)' },
-        { label: 'Vistas Totales', value: (this.stats.vistas_eventos || 0) + (this.stats.vistas_noticias || 0), icon: 'fas fa-eye', color: '#F59E0B', colorBg: 'rgba(245, 158, 11, 0.15)' },
-        { label: 'Interacciones', value: (this.stats.interacciones_eventos || 0) + (this.stats.interacciones_noticias || 0), icon: 'fas fa-heart', color: '#EF4444', colorBg: 'rgba(239, 68, 68, 0.15)' },
+        { label: 'Total Noticias/Anuncios', value: this.stats.total_noticias || 0, icon: 'fas fa-bullhorn', color: '#3B82F6', colorBg: 'rgba(59, 130, 246, 0.15)' },
+        { label: 'Vistas en Eventos', value: this.stats.vistas_eventos || 0, icon: 'fas fa-eye', color: '#F59E0B', colorBg: 'rgba(245, 158, 11, 0.15)' },
+        { label: 'Vistas en Noticias/Anuncios', value: this.stats.vistas_noticias || 0, icon: 'fas fa-eye', color: '#8B5CF6', colorBg: 'rgba(139, 92, 246, 0.15)' },
       ]
     }
   },
@@ -79,7 +99,7 @@ export default {
     try {
       const userStr = localStorage.getItem('user')
       if (userStr) {
-        this.userName = JSON.parse(userStr).nombre.split(' ')[0]
+        this.userName = JSON.parse(userStr).nombre?.split(' ')[0] || 'Coordinador'
       }
       this.stats = await getDashboardStats()
     } catch (e) {
@@ -209,50 +229,56 @@ export default {
   text-decoration: underline;
 }
 
-.btn-icon {
-  background: none;
-  border: none;
-  color: #9CA3AF;
-  cursor: pointer;
-  padding: 0.5rem;
-  border-radius: 50%;
-  transition: background-color 0.2s;
-}
-
-.btn-icon:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-/* Gráfico Simulado CSS */
-.chart-placeholder {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  height: 200px;
-  padding-top: 1rem;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.bar-container {
+/* Actividad Reciente */
+.activity-panel {
   display: flex;
   flex-direction: column;
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.activity-item {
+  display: flex;
   align-items: center;
-  justify-content: flex-end;
-  height: 100%;
-  gap: 0.5rem;
-  flex: 1;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
 }
 
-.bar-fill {
-  width: 24px;
-  background: linear-gradient(to top, #F59E0B, #FBBF24);
-  border-radius: 4px 4px 0 0;
-  transition: height 1s ease-out;
+.activity-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
-.bar-label {
-  font-size: 0.7rem;
-  color: #9CA3AF;
+.activity-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.evento-icon {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #10B981;
+}
+
+.noticia-icon {
+  background-color: rgba(59, 130, 246, 0.15);
+  color: #3B82F6;
+}
+
+.activity-details h4 {
+  font-size: 0.95rem;
+  color: #F9FAFB;
+  margin: 0;
+  font-weight: 500;
 }
 
 /* Lista Popular */
@@ -281,8 +307,8 @@ export default {
 .popular-img-box {
   width: 40px;
   height: 40px;
-  background-color: rgba(59, 130, 246, 0.15);
-  color: #3B82F6;
+  background-color: rgba(245, 158, 11, 0.15);
+  color: #F59E0B;
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -293,34 +319,21 @@ export default {
 .popular-details h4 {
   font-size: 0.9rem;
   color: #F9FAFB;
-  margin: 0 0 0.2rem 0;
-  font-weight: 600;
-}
-
-.popular-details p {
-  font-size: 0.75rem;
-  color: #9CA3AF;
   margin: 0;
-}
-
-.popular-stats {
-  margin-left: auto;
-}
-
-.stat-badge {
-  background: rgba(255,255,255,0.05);
-  padding: 0.25rem 0.5rem;
-  border-radius: 12px;
-  font-size: 0.75rem;
   font-weight: 600;
-  color: #F9FAFB;
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
 }
 
-.stat-badge i {
-  color: #F59E0B;
+.empty-msg-box {
+  padding: 1.5rem 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.empty-msg {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin: 0;
 }
 
 @media (max-width: 768px) {

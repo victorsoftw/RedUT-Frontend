@@ -57,15 +57,15 @@ export const deleteNoticia = async (id) => {
 // ============================================
 // NOTA: Usa los endpoints de perfil estándar de Laravel/Sanctum o adáptalo a lo requerido
 export const updatePerfil = async (data) => {
-  const response = await api.put('/user/profile-information', data)
+  const response = await api.put('/coordinator/profile', data)
   return response.data
 }
 
 export const changePassword = async (data) => {
-  const response = await api.put('/user/password', {
+  const response = await api.post('/coordinator/profile/change-password', {
     current_password: data.current,
-    password: data.new,
-    password_confirmation: data.confirm
+    new_password: data.new,
+    new_password_confirmation: data.confirm
   })
   return response.data
 }

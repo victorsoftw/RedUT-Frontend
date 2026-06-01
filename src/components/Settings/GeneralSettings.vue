@@ -54,7 +54,7 @@
         </div>
       </div>
 
-      <!-- Permitir etiquetado -->
+      <!-- Permitir etiquetado 
       <div class="setting-item">
         <div class="setting-info">
           <h3 class="setting-label">Permitir etiquetado</h3>
@@ -66,7 +66,7 @@
             <option value="amigos">Solo amigos</option>
           </select>
         </div>
-      </div>
+      </div> -->
 
       <!-- Zona de peligro (movida desde Cuenta) -->
       <div class="danger-zone">

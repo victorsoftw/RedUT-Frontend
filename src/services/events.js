@@ -15,8 +15,8 @@ export const getNewsAndEvents = async (filters = {}) => {
     let events = eventsRes.data?.data || eventsRes.data || [];
     let news = newsRes.data?.data || newsRes.data || [];
     
-    events = events.map(e => ({ ...e, type: 'event', event_date: e.fecha_inicio, title: e.titulo, description: e.descripcion, location: e.lugar, author: e.created_by_user || e.created_by_name || e.created_by, images: e.imagen_portada ? [e.imagen_portada] : [] }));
-    news = news.map(n => ({ ...n, type: 'news', title: n.titulo, description: n.contenido, author: n.created_by_user || n.created_by_name || n.created_by, images: n.imagen_portada ? [n.imagen_portada] : [] }));
+    events = events.map(e => ({ ...e, type: 'event', event_date: e.fecha_inicio, title: e.titulo, description: e.descripcion, location: e.lugar, author: e.created_by_user || e.created_by_name || e.created_by }));
+    news = news.map(n => ({ ...n, type: 'news', title: n.titulo, description: n.contenido, author: n.created_by_user || n.created_by_name || n.created_by }));
     
     const combined = [...events, ...news].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     
@@ -57,4 +57,18 @@ export const commentOnEvent = async (id, text) => {
 export const attendEvent = async (id, status = 'attending') => {
   const response = await api.post(`/events/${id}/attend`, { status })
   return response.data
+}
+
+/**
+ * Incrementar la vista de un evento o noticia
+ */
+export const incrementView = async (id, type) => {
+  // Asumiendo que el backend crea /events/{id}/increment-view y /news/{id}/increment-view
+  const endpoint = type === 'news' ? `/news/${id}/increment-view` : `/events/${id}/increment-view`;
+  try {
+    const response = await api.post(endpoint)
+    return response.data
+  } catch (e) {
+    console.error("Error incrementando vistas", e)
+  }
 }

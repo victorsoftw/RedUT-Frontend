@@ -159,15 +159,15 @@
 
         <!-- Usuarios Más Activos -->
         <div class="top-card">
-          <h3 class="top-title">🏆 Usuarios Más Activos</h3>
-          <div v-if="topActiveUsers.length > 0" class="top-list">
-            <div v-for="(user, i) in topActiveUsers" :key="user.id" class="top-item">
+          <h3 class="top-title">🏆 Estudiantes Más Activos</h3>
+          <div v-if="filteredActiveUsers.length > 0" class="top-list">
+            <div v-for="(user, i) in filteredActiveUsers" :key="user.id" class="top-item">
               <span class="top-pos" :class="`pos-${i+1}`">{{ i + 1 }}</span>
               <div class="top-info">
                 <p class="top-name">{{ user.nombre || user.username }}</p>
                 <p class="top-meta">@{{ user.username }}</p>
               </div>
-              <span class="top-badge">{{ user.posts_count }} posts</span>
+              <span class="top-badge">{{ user.posts_count || user.publicaciones_count || 0 }} posts</span>
             </div>
           </div>
           <p v-else class="empty-top">Sin datos disponibles.</p>
@@ -184,7 +184,7 @@
                 <p class="top-meta">@{{ user.username }}</p>
               </div>
               <router-link :to="`/admin/users`" class="top-badge badge-warn">
-                {{ user.reports_received_count }} reportes
+                {{ user.reportes_count || user.reports_count || user.reports_received_count || 0 }} reportes
               </router-link>
             </div>
           </div>
@@ -206,26 +206,6 @@
           </div>
           <p v-else class="empty-top">Sin datos disponibles.</p>
         </div>
-
-        <!-- Actividad Reciente -->
-        <div class="top-card top-wide">
-          <h3 class="top-title">⚡ Actividad Reciente (últimas 24h)</h3>
-          <div v-if="recentActivity.length > 0" class="activity-list">
-            <div v-for="(act, i) in recentActivity.slice(0, 8)" :key="i" class="activity-item">
-              <span class="activity-dot"></span>
-              <div class="activity-info">
-                <p class="activity-text">
-                  <strong>{{ act.user?.nombre || 'Usuario' }}</strong>
-                  — {{ act.action }}
-                </p>
-                <p class="activity-time">{{ formatRelativeTime(act.created_at) }}</p>
-              </div>
-            </div>
-          </div>
-          <p v-else class="empty-top">Sin actividad reciente registrada.</p>
-          <router-link to="/admin/logs" class="see-all-link">Ver todos los logs →</router-link>
-        </div>
-
       </div>
     </template>
 
@@ -247,8 +227,20 @@ const topCareers = ref([])
 const topActiveUsers = ref([])
 const topReportedUsers = ref([])
 const topPosts = ref([])
-const recentActivity = ref([])
 const realtime = ref({})
+
+const filteredActiveUsers = computed(() => {
+  // Intentar filtrar en el frontend si viene el rol, sino dejar como está.
+  // Es mejor que el backend lo filtre.
+  return topActiveUsers.value.filter(u => {
+    if (u.rol || u.role) {
+      return u.rol === 'estudiante' || u.role === 'student' || u.rol === 'user';
+    }
+    // Si no hay propiedad rol, omitimos a los que se ven claramente como admin en username (heurística)
+    if (u.username && (u.username.includes('admin') || u.username.includes('coord'))) return false;
+    return true;
+  });
+})
 
 const maxGrowthCount = computed(() => {
   if (!charts.value.user_growth?.length) return 1
@@ -267,7 +259,6 @@ const loadStats = async () => {
       topActiveUsers.value = res.data.top_lists?.top_active_users || []
       topReportedUsers.value = res.data.top_lists?.top_reported_users || []
       topPosts.value = res.data.top_lists?.top_popular_posts || []
-      recentActivity.value = res.data.recent_activity?.data || res.data.recent_activity || []
     } else {
       error.value = res.message || 'Error desconocido'
     }

@@ -54,6 +54,9 @@
           <div class="item-meta">
             <span><i class="fas fa-clock"></i> {{ formatDateTime(evento.fecha_inicio || evento.fecha) }}</span>
             <span v-if="evento.lugar || evento.ubicacion"><i class="fas fa-map-marker-alt"></i> {{ evento.lugar || evento.ubicacion }}</span>
+            <span class="views-count" title="Vistas Totales"><i class="fas fa-eye"></i> {{ evento.vistas || 0 }}</span>
+            <span v-if="evento.images && evento.images.length > 1" class="meta-pill"><i class="fas fa-images"></i> {{ evento.images.length }} fotos</span>
+            <span v-if="evento.attachments && evento.attachments.length > 0" class="meta-pill pdf-pill"><i class="fas fa-file-pdf"></i> PDF adjunto</span>
           </div>
           <p class="item-desc">{{ evento.descripcion }}</p>
         </div>
@@ -112,17 +115,39 @@
             <textarea v-model="form.descripcion" required class="coord-input w-full textarea" rows="4" placeholder="Detalles del evento..."></textarea>
           </div>
 
-          <div class="file-upload-zone">
-            <label class="file-btn">
-              <i class="fas fa-images"></i> Añadir Imágenes (Max 20)
-              <input type="file" multiple accept="image/*" @change="handleFileUpload" hidden />
-            </label>
+          <!-- Upload de imágenes -->
+          <div class="upload-section">
+            <label class="upload-label">Imágenes (máx. 20) <span class="upload-hint">— La primera será la portada</span></label>
+            <div class="file-upload-zone">
+              <label class="file-btn">
+                <i class="fas fa-images"></i> Añadir Fotos
+                <input type="file" multiple accept="image/*" @change="handleFileUpload" hidden />
+              </label>
+            </div>
+            <div class="files-preview" v-if="form.imagenes.length > 0">
+              <span class="file-tag" v-for="(img, idx) in form.imagenes" :key="idx">
+                <i class="fas fa-image"></i>
+                {{ idx === 0 ? '⭐ ' : '' }}{{ img.name }}
+                <button type="button" class="remove-file" @click="removeImage(idx)">×</button>
+              </span>
+            </div>
           </div>
-          
-          <div class="files-preview" v-if="form.imagenes.length > 0">
-            <span class="file-tag" v-for="(img, idx) in form.imagenes" :key="idx">
-              <i class="fas fa-image"></i> {{ img.name }}
-            </span>
+
+          <!-- Upload de PDF -->
+          <div class="upload-section">
+            <label class="upload-label">Adjuntar PDF <span class="upload-hint">— Opcional, máx. 20MB</span></label>
+            <div class="file-upload-zone">
+              <label class="file-btn pdf-btn">
+                <i class="fas fa-file-pdf"></i> Seleccionar PDF
+                <input type="file" accept="application/pdf" @change="handlePdfUpload" hidden />
+              </label>
+            </div>
+            <div class="files-preview" v-if="form.adjunto">
+              <span class="file-tag pdf-tag">
+                <i class="fas fa-file-pdf"></i> {{ form.adjunto.name }}
+                <button type="button" class="remove-file" @click="form.adjunto = null">×</button>
+              </span>
+            </div>
           </div>
 
           <div class="modal-footer">
@@ -150,14 +175,58 @@
             <span class="info-pill"><i class="fas fa-clock"></i> {{ formatDateTime(selectedEvent?.fecha_inicio || selectedEvent?.fecha) }}</span>
             <span class="info-pill" v-if="selectedEvent?.lugar || selectedEvent?.ubicacion"><i class="fas fa-map-marker-alt"></i> {{ selectedEvent?.lugar || selectedEvent?.ubicacion }}</span>
           </div>
-          
-          <p class="details-desc">{{ selectedEvent?.descripcion }}</p>
 
-          <div v-if="selectedEvent?.imagen_portada" class="details-image">
+          <!-- Descripción con expand -->
+          <div class="desc-wrapper">
+            <p class="details-desc" :class="{ 'desc-collapsed': !descExpanded }">{{ selectedEvent?.descripcion }}</p>
+            <button v-if="isDescLong" class="btn-expand" @click="descExpanded = !descExpanded">
+              {{ descExpanded ? 'Ver menos ▲' : 'Ver más ▼' }}
+            </button>
+          </div>
+
+          <!-- Galería de imágenes -->
+          <div v-if="selectedEvent?.images && selectedEvent.images.length > 0" class="gallery-section">
+            <h4 class="section-title"><i class="fas fa-images"></i> Fotos ({{ selectedEvent.images.length }})</h4>
+            <div class="gallery-grid">
+              <img
+                v-for="img in selectedEvent.images"
+                :key="img.id"
+                :src="getImageUrl(img.imagen_url)"
+                class="gallery-img"
+                @click="openLightbox(getImageUrl(img.imagen_url))"
+                alt="Foto del evento"
+              />
+            </div>
+          </div>
+          <!-- Portada fallback si no hay galería pero sí imagen_portada -->
+          <div v-else-if="selectedEvent?.imagen_portada" class="details-image">
             <img :src="getImageUrl(selectedEvent.imagen_portada)" alt="Imagen del evento" />
+          </div>
+
+          <!-- Adjunto PDF -->
+          <div v-if="selectedEvent?.attachments && selectedEvent.attachments.length > 0" class="pdf-section">
+            <h4 class="section-title"><i class="fas fa-paperclip"></i> Archivos adjuntos</h4>
+            <a
+              v-for="att in selectedEvent.attachments"
+              :key="att.id"
+              :href="getFileUrl(att.archivo_url)"
+              target="_blank"
+              class="pdf-link"
+            >
+              <i class="fas fa-file-pdf"></i>
+              <span>{{ att.nombre_archivo }}</span>
+              <small>{{ att.tamano_mb }} MB</small>
+              <i class="fas fa-external-link-alt pdf-open-icon"></i>
+            </a>
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div class="lightbox-overlay" v-if="lightboxSrc" @click="lightboxSrc = null">
+      <img :src="lightboxSrc" class="lightbox-img" @click.stop />
+      <button class="lightbox-close" @click="lightboxSrc = null"><i class="fas fa-times"></i></button>
     </div>
 
   </div>
@@ -176,6 +245,8 @@ export default {
       showModal: false,
       showDetailsModal: false,
       selectedEvent: null,
+      descExpanded: false,
+      lightboxSrc: null,
       filterCategory: '',
       filterStatus: '',
       searchQuery: '',
@@ -185,7 +256,8 @@ export default {
         categoria: 'académico',
         ubicacion: '',
         descripcion: '',
-        imagenes: []
+        imagenes: [],
+        adjunto: null
       }
     }
   },
@@ -197,6 +269,9 @@ export default {
         const matchSearch = this.searchQuery ? e.titulo.toLowerCase().includes(this.searchQuery.toLowerCase()) : true;
         return matchCat && matchStat && matchSearch;
       });
+    },
+    isDescLong() {
+      return this.selectedEvent?.descripcion?.length > 300;
     }
   },
   async created() {
@@ -219,12 +294,17 @@ export default {
       if (path.startsWith('http')) return path;
       return import.meta.env.VITE_API_URL.replace('/api', '') + '/storage/' + path;
     },
+    getFileUrl(path) {
+      if (!path) return '';
+      if (path.startsWith('http')) return path;
+      return import.meta.env.VITE_API_URL.replace('/api', '') + '/storage/' + path;
+    },
     formatDateTime(dateStr) {
       if(!dateStr) return 'Por definir'
       return new Intl.DateTimeFormat('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(dateStr))
     },
     openCreateModal() {
-      this.form = { titulo: '', fecha: '', categoria: 'académico', ubicacion: '', descripcion: '', imagenes: [] }
+      this.form = { titulo: '', fecha: '', categoria: 'académico', ubicacion: '', descripcion: '', imagenes: [], adjunto: null }
       this.showModal = true
     },
     closeModal() {
@@ -232,11 +312,15 @@ export default {
     },
     openDetails(evento) {
       this.selectedEvent = evento;
+      this.descExpanded = false;
       this.showDetailsModal = true;
     },
     closeDetails() {
       this.showDetailsModal = false;
       this.selectedEvent = null;
+    },
+    openLightbox(src) {
+      this.lightboxSrc = src;
     },
     handleFileUpload(e) {
       const files = Array.from(e.target.files)
@@ -245,6 +329,17 @@ export default {
         return
       }
       this.form.imagenes = [...this.form.imagenes, ...files]
+      e.target.value = ''
+    },
+    handlePdfUpload(e) {
+      const file = e.target.files[0]
+      if (file) {
+        this.form.adjunto = file
+      }
+      e.target.value = ''
+    },
+    removeImage(idx) {
+      this.form.imagenes.splice(idx, 1)
     },
     async submitEvento() {
       this.saving = true
@@ -255,13 +350,16 @@ export default {
         if (this.form.ubicacion) fd.append('lugar', this.form.ubicacion)
         fd.append('fecha_inicio', this.form.fecha)
         
-        // Remove accent for backend validation
         let cat = this.form.categoria
         if (cat === 'académico') cat = 'academico'
         fd.append('categoria', cat)
         
         if (this.form.imagenes && this.form.imagenes.length) {
           this.form.imagenes.forEach(file => fd.append('imagenes[]', file))
+        }
+
+        if (this.form.adjunto) {
+          fd.append('adjunto', this.form.adjunto)
         }
         
         await createEvento(fd)
@@ -270,15 +368,12 @@ export default {
         
       } catch (e) {
         console.error(e)
-        // Extract validation errors from backend
         let errorMsg = 'Error al crear evento';
-        if (e.response && e.response.data && e.response.data.errors) {
-            const errors = e.response.data.errors;
-            const firstError = Object.values(errors)[0];
-            if (firstError && firstError.length) errorMsg = firstError[0];
-        } else if (e.response && e.response.data && e.response.data.message) {
-            errorMsg = e.response.data.message;
-        }
+        if (e.response?.data?.error) errorMsg = e.response.data.error;
+        else if (e.response?.data?.errors) {
+          const first = Object.values(e.response.data.errors)[0];
+          if (first?.length) errorMsg = first[0];
+        } else if (e.response?.data?.message) errorMsg = e.response.data.message;
         alert(errorMsg)
       } finally {
         this.saving = false
@@ -421,7 +516,19 @@ export default {
 .item-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem; }
 .item-title { font-size: 1.25rem; color: var(--text-main); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.item-meta { display: flex; gap: 1rem; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.5rem; }
+.item-meta { display: flex; gap: 0.75rem; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+
+.meta-pill {
+  background: rgba(96, 165, 250, 0.1);
+  color: #60A5FA;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.pdf-pill { background: rgba(239, 68, 68, 0.1); color: #F87171; }
 
 .item-desc { 
   font-size: 0.95rem; 
@@ -441,24 +548,23 @@ export default {
 }
 
 .badge { padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; }
-.badge.académico, .badge.academico { background: var(--badge-academic-bg, rgba(16, 185, 129, 0.1)); color: var(--badge-academic-text, #10B981); }
-.badge.cultural { background: var(--badge-cultural-bg, rgba(139, 92, 246, 0.1)); color: var(--badge-cultural-text, #8B5CF6); }
-.badge.deportivo { background: var(--badge-sports-bg, rgba(59, 130, 246, 0.1)); color: var(--badge-sports-text, #3B82F6); }
-.badge.social { background: var(--badge-social-bg, rgba(245, 158, 11, 0.1)); color: var(--badge-social-text, #F59E0B); }
+.badge.académico, .badge.academico { background: rgba(16, 185, 129, 0.1); color: #10B981; }
+.badge.cultural { background: rgba(139, 92, 246, 0.1); color: #8B5CF6; }
+.badge.deportivo { background: rgba(59, 130, 246, 0.1); color: #3B82F6; }
+.badge.social { background: rgba(245, 158, 11, 0.1); color: #F59E0B; }
 
 .btn-icon { background: var(--bg-layout); border: none; width: 36px; height: 36px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
 .text-red { color: #F87171; }
 .btn-icon:hover { background: var(--hover-bg, rgba(0,0,0,0.05)); }
 
-/* Modal Styles */
+/* Modal */
 .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: flex; z-index: 9999; padding: 2rem 1rem; overflow-y: auto; }
-.modal-content { width: 100%; max-width: 600px; max-height: 90vh; margin: auto; overflow-y: auto; display: flex; flex-direction: column; background: var(--bg-card); border-radius: 12px; }
+.modal-content { width: 100%; max-width: 640px; max-height: 90vh; margin: auto; overflow-y: auto; display: flex; flex-direction: column; background: var(--bg-card); border-radius: 12px; }
 .modal-header { padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--bg-card); z-index: 10; }
 .modal-header h2 { margin: 0; color: var(--text-main); font-size: 1.25rem; }
 .btn-close { background: none; border: none; color: var(--text-secondary); font-size: 1.25rem; cursor: pointer; }
-.modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
 
-/* Form Styles */
 .form-row { display: flex; gap: 1rem; align-items: flex-end; }
 .form-group label { display: block; margin-bottom: 0.4rem; color: var(--text-main); font-size: 0.85rem; font-weight: 500; }
 .coord-select, .coord-input { background: var(--bg-layout); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.6rem 1rem; border-radius: 6px; font-family: inherit; font-size: 0.9rem; width: 100%; box-sizing: border-box;}
@@ -466,18 +572,68 @@ export default {
 .w-full { width: 100%; } .w-half { width: 48%; }
 .textarea { resize: vertical; min-height: 80px; }
 
-.file-upload-zone { display: flex; gap: 1rem; margin-top: 0.5rem; }
+/* Upload sections */
+.upload-section { display: flex; flex-direction: column; gap: 0.5rem; }
+.upload-label { font-size: 0.85rem; font-weight: 500; color: var(--text-main); }
+.upload-hint { color: var(--text-secondary); font-weight: 400; font-size: 0.8rem; }
+.file-upload-zone { display: flex; gap: 1rem; }
 .file-btn { background: rgba(59, 130, 246, 0.1); color: #60A5FA; padding: 0.6rem 1rem; border-radius: 6px; border: 1px dashed rgba(59, 130, 246, 0.4); cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s; }
+.file-btn:hover { background: rgba(59, 130, 246, 0.2); }
+.pdf-btn { background: rgba(239, 68, 68, 0.1); color: #F87171; border-color: rgba(239, 68, 68, 0.4); }
+.pdf-btn:hover { background: rgba(239, 68, 68, 0.2); }
 
 .files-preview { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem; background: var(--bg-layout); border-radius: 6px; }
-.file-tag { background: var(--hover-bg); color: var(--text-main); padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.75rem; display: flex; align-items: center; gap: 0.4rem; }
+.file-tag { background: rgba(59, 130, 246, 0.1); color: var(--text-main); padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.75rem; display: flex; align-items: center; gap: 0.4rem; }
+.pdf-tag { background: rgba(239, 68, 68, 0.1); color: #F87171; }
+.remove-file { background: none; border: none; cursor: pointer; color: #9CA3AF; font-size: 1rem; line-height: 1; padding: 0 0 0 0.3rem; }
+.remove-file:hover { color: #F87171; }
 
 .modal-footer { padding: 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 1rem; position: sticky; bottom: 0; background: var(--bg-card); z-index: 10; }
 
-/* Details Modal Styles */
+/* Details modal */
 .details-modal .modal-body { gap: 1.5rem; }
 .details-meta-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .info-pill { background: var(--bg-layout); color: var(--text-secondary); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; display: flex; align-items: center; gap: 0.3rem; }
-.details-desc { color: var(--text-main); line-height: 1.6; white-space: pre-wrap; font-size: 1rem; margin: 0; }
+
+/* Description expand */
+.desc-wrapper { display: flex; flex-direction: column; gap: 0.5rem; }
+.details-desc { color: var(--text-main); line-height: 1.6; white-space: pre-wrap; font-size: 1rem; margin: 0; word-break: break-word; }
+.desc-collapsed { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.btn-expand { background: none; border: none; color: #60A5FA; cursor: pointer; font-size: 0.85rem; text-align: left; padding: 0; }
+.btn-expand:hover { text-decoration: underline; }
+
+/* Gallery */
+.section-title { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 0.5rem; }
+.gallery-section { display: flex; flex-direction: column; gap: 0.75rem; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.5rem; }
+.gallery-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; cursor: pointer; transition: transform 0.15s, opacity 0.15s; }
+.gallery-img:hover { transform: scale(1.03); opacity: 0.9; }
+
 .details-image img { width: 100%; border-radius: 8px; object-fit: contain; max-height: 400px; background: var(--bg-layout); }
+
+/* PDF attachment */
+.pdf-section { display: flex; flex-direction: column; gap: 0.75rem; }
+.pdf-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--text-main);
+  transition: background 0.2s;
+}
+.pdf-link:hover { background: rgba(239, 68, 68, 0.15); }
+.pdf-link .fa-file-pdf { color: #F87171; font-size: 1.4rem; flex-shrink: 0; }
+.pdf-link span { flex: 1; font-weight: 500; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdf-link small { color: var(--text-secondary); font-size: 0.75rem; flex-shrink: 0; }
+.pdf-open-icon { color: var(--text-secondary); font-size: 0.75rem; flex-shrink: 0; }
+
+/* Lightbox */
+.lightbox-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 99999; }
+.lightbox-img { max-width: 90vw; max-height: 90vh; object-fit: contain; border-radius: 8px; }
+.lightbox-close { position: absolute; top: 1.5rem; right: 1.5rem; background: rgba(255,255,255,0.15); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.lightbox-close:hover { background: rgba(255,255,255,0.3); }
 </style>

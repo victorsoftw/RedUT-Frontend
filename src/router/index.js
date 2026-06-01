@@ -413,6 +413,12 @@ const routes = [
                 meta: { requiresAuth: true, roles: [1], blockStudent: true }
             },
             {
+                path: 'feedback',
+                name: 'AdminFeedback',
+                component: () => import('@/views/admin/AdminFeedback.vue'),
+                meta: { requiresAuth: true, roles: [1], blockStudent: true }
+            },
+            {
                 path: 'notifications',
                 name: 'AdminNotifications',
                 component: () => import('@/views/admin/AdminNotifications.vue'),

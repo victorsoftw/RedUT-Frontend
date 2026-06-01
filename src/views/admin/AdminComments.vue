@@ -42,7 +42,12 @@
                   </div>
                 </div>
               </td>
-              <td class="comment-text">{{ truncate(comment.texto, 120) }}</td>
+              <td class="comment-text">
+                <div v-if="comment.contenido">{{ truncate(comment.contenido, 120) }}</div>
+                <div v-else-if="comment.texto">{{ truncate(comment.texto, 120) }}</div>
+                <div v-else class="empty-text">—</div>
+                <img v-if="comment.imagen_url" :src="getImageUrl(comment.imagen_url)" class="comment-thumb" />
+              </td>
               <td class="mono-text">#{{ comment.post_id }}</td>
               <td class="date-text">{{ formatDate(comment.created_at) }}</td>
               <td>
@@ -140,7 +145,13 @@ const getAvatar = (user) => {
   const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
   return `${base}/storage/${user.foto}`
 }
-const truncate = (text, len) => text && text.length > len ? text.slice(0, len) + '…' : (text || '—')
+const getImageUrl = (path) => {
+  if (!path) return ''
+  if (path.startsWith('http')) return path
+  const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
+  return `${base}/storage/${path}`
+}
+const truncate = (text, len) => text && text.length > len ? text.slice(0, len) + '…' : text
 const formatDate = (d) => d ? new Date(d).toLocaleDateString('es-MX') : '—'
 
 onMounted(load)
@@ -203,5 +214,7 @@ onMounted(load)
 .btn-modal { padding: 0.55rem 1.25rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
 .btn-danger { background: #e74c3c; color: white; }
 .btn-secondary { background: var(--bg-layout); color: var(--text-main); border: 1px solid var(--border-color); }
+.comment-thumb { height: 60px; border-radius: 8px; object-fit: cover; display: block; margin-top: 0.5rem; border: 1px solid var(--border-color); }
+.empty-text { color: var(--text-secondary); font-style: italic; }
 @media (max-width: 768px) { .admin-comments { padding: 1rem; } }
 </style>

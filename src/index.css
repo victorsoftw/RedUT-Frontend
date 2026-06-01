@@ -34,30 +34,6 @@
   --badge-social-text: #f59e0b;
 }
 
-[data-theme="redut"] {
-  /* Tema RedUT (Verde Identidad) */
-  --bg-layout: #033d3c;
-  --bg-container: rgb(0, 180, 156);
-  --bg-card: #ffffff;
-  --text-main: #050505;
-  --text-secondary: #65676b;
-  --border-color: #e4e6eb;
-  --navbar-bg: #033d3c;
-  --primary-color: #033d3c;
-  --hover-bg: #e8f5f2;
-  --shadow-color: rgba(0, 61, 60, 0.3);
-
-  /* Badges */
-  --badge-academic-bg: rgba(59, 130, 246, 0.2);
-  --badge-academic-text: #2563eb;
-  --badge-cultural-bg: rgba(167, 139, 250, 0.2);
-  --badge-cultural-text: #7c3aed;
-  --badge-sports-bg: rgba(16, 185, 129, 0.2);
-  --badge-sports-text: #059669;
-  --badge-social-bg: rgba(245, 158, 11, 0.2);
-  --badge-social-text: #d97706;
-}
-
 [data-theme="dark"] {
   /* Tema Dark (Premium Verde Oscuro) */
   --bg-layout: #010c0b;

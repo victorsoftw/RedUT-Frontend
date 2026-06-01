@@ -46,10 +46,10 @@
              <span class="stat-label">Universitario:</span>
              <span class="stat-val" :class="{'depleted': anonRemaining.utc === 0}">{{ anonRemaining.utc }}/1</span>
           </div>
-          <div class="stat-item">
+          <!-- <div class="stat-item">
              <span class="stat-label">Global:</span>
              <span class="stat-val" :class="{'depleted': anonRemaining.global === 0}">{{ anonRemaining.global }}/1</span>
-          </div>
+          </div> -->
         </div>
       </div>
     </aside>
@@ -315,12 +315,16 @@ const sendMessage = async () => {
       payload.universidad_id = user.universidad_id || 1
     }
 
+    if (replyingTo.value?.id) {
+      payload.reply_to_message_id = replyingTo.value.id
+    }
+
     let newMsg;
     if (useAnonymous.value) {
-      newMsg = await sendGlobalMessageAnonymous(currentChannel.value, newMessage.value.trim(), replyingTo.value?.id)
+      newMsg = await sendGlobalMessageAnonymous(payload)
       anonRemaining.value[currentChannel.value]--
     } else {
-      newMsg = await sendGlobalMessage(currentChannel.value, newMessage.value.trim(), replyingTo.value?.id)
+      newMsg = await sendGlobalMessage(payload)
     }
     
     messages.value.push(newMsg.message || newMsg)

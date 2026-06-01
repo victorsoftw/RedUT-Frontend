@@ -2,7 +2,7 @@
 <template>
   <div class="admin-chat">
     <div class="page-header">
-      <h1 class="page-title">🌍 Chat Global</h1>
+      <h1 class="page-title">Chat Univeristario</h1>
       <p class="page-subtitle">Modera los mensajes del chat general de la plataforma</p>
     </div>
 
@@ -27,10 +27,18 @@
             <div class="msg-header">
               <strong class="msg-user">{{ msg.user?.nombre || 'Usuario' }}</strong>
               <span class="msg-username">@{{ msg.user?.username }}</span>
+              <span v-if="msg.is_anonymous" class="badge-anonymous" title="Enviado anónimamente">🕵️ Anónimo</span>
+              <span v-if="msg.is_anonymous && msg.user?.matricula" class="msg-matricula">({{ msg.user.matricula }})</span>
               <span class="msg-time">{{ formatDate(msg.created_at) }}</span>
               <span v-if="msg.deleted_at" class="status-pill status-deleted">Eliminado</span>
             </div>
-            <p class="msg-body">{{ msg.mensaje }}</p>
+            <p v-if="msg.contenido" class="msg-body">{{ msg.contenido }}</p>
+            <div v-if="msg.media && msg.media.length > 0" class="msg-media-wrap">
+               <template v-for="m in msg.media" :key="m.id">
+                 <img v-if="m.tipo === 'imagen' || m.tipo === 'image'" :src="getImageUrl(m.media_url)" class="msg-thumbnail" />
+                 <a v-else :href="getImageUrl(m.media_url)" target="_blank" class="msg-attachment">📎 Ver adjunto</a>
+               </template>
+            </div>
           </div>
           <div class="msg-actions">
             <button v-if="!msg.deleted_at" @click="confirmDelete(msg)" class="icon-btn btn-delete-icon" title="Eliminar">🗑</button>
@@ -119,6 +127,12 @@ const getAvatar = (user) => {
   const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
   return `${base}/storage/${user.foto}`
 }
+const getImageUrl = (path) => {
+  if (!path) return ''
+  if (path.startsWith('http')) return path
+  const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
+  return `${base}/storage/${path}`
+}
 const formatDate = (d) => d ? new Date(d).toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
 
 onMounted(load)
@@ -178,5 +192,11 @@ onMounted(load)
 .btn-modal { padding: 0.55rem 1.25rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
 .btn-danger { background: #e74c3c; color: white; }
 .btn-secondary { background: var(--bg-layout); color: var(--text-main); border: 1px solid var(--border-color); }
+.badge-anonymous { background: #34495e; color: white; padding: 0.1rem 0.5rem; border-radius: 12px; font-size: 0.7rem; font-weight: bold; margin-left: 0.5rem; }
+.msg-matricula { color: #e74c3c; font-size: 0.75rem; font-weight: bold; margin-left: 0.25rem; font-family: monospace; }
+.msg-media-wrap { margin-top: 0.5rem; }
+.msg-thumbnail { max-height: 150px; border-radius: 8px; border: 1px solid var(--border-color); object-fit: cover; }
+.msg-attachment { display: inline-block; padding: 0.4rem 0.8rem; background: var(--bg-layout); border: 1px solid var(--border-color); border-radius: 8px; color: var(--primary-color); text-decoration: none; font-size: 0.85rem; font-weight: bold; }
+.msg-attachment:hover { background: var(--hover-bg); }
 @media (max-width: 768px) { .admin-chat { padding: 1rem; } }
 </style>
