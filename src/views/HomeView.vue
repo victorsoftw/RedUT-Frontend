@@ -266,6 +266,7 @@ const handleForgotPassword = () => {
   background: rgba(255, 255, 255, 0.05);
   border-radius: 12px;
   backdrop-filter: blur(10px);
+  transform: translateZ(0);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -338,6 +339,7 @@ const handleForgotPassword = () => {
 .auth-box {
   background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(20px);
+  transform: translateZ(0);
   padding: 2rem;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -401,6 +403,7 @@ const handleForgotPassword = () => {
 .info-card {
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(20px);
+  transform: translateZ(0); /* Fix para bug de pantalla negra en Edge */
   padding: 2rem;
   border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, 0.15);
