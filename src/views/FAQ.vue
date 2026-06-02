@@ -20,19 +20,22 @@ const faqs = [
 
 <style scoped>
 .page-section {
-  max-width: 900px;
+  max-width: 1000px;
   margin: 3rem auto;
   padding: 2rem;
-  color: #c8e6d9;
+  background: #03837b;
+  border-radius: 12px;
+  color: white;
+  line-height: 1.7;
 }
 h1 {
-  color: #03837b;
-  margin-bottom: 2rem;
+  color: white;
+  margin-bottom: 1rem;
 }
 .faq-item {
   margin-bottom: 1.5rem;
 }
 h3 {
-  color: #03837b;
+  color: white;
 }
 </style>

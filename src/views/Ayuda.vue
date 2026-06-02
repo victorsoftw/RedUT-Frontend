@@ -13,18 +13,16 @@
 
 <style scoped>
 .page-section {
-  max-width: 900px;
+  max-width: 1000px;
   margin: 3rem auto;
   padding: 2rem;
-  color: #c8e6d9;
-  line-height: 1.8;
+  background: #03837b;
+  border-radius: 12px;
+  color: white;
+  line-height: 1.7;
 }
 h1 {
-  color: #03837b;
+  color: white;
   margin-bottom: 1rem;
-}
-a {
-  color: #03837b;
-  text-decoration: underline;
 }
 </style>

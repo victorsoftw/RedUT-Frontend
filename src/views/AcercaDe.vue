@@ -14,16 +14,16 @@
 
 <style scoped>
 .page-section {
-  max-width: 900px;
+  max-width: 1000px;
   margin: 3rem auto;
   padding: 2rem;
-  background: rgba(255,255,255,0.05);
+  background: #03837b;
   border-radius: 12px;
-  color: #c8e6d9;
+  color: white;
   line-height: 1.7;
 }
 h1 {
-  color: #03837b;
+  color: white;
   margin-bottom: 1rem;
 }
 </style>
