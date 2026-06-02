@@ -185,7 +185,7 @@ const handleForgotPassword = () => {
   background-image: url('../assets/UTC-aereo.webp');
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
+  /* background-attachment: fixed eliminado: conflicta con compositing layers en prod */
   z-index: -2;
 }
 
@@ -265,8 +265,9 @@ const handleForgotPassword = () => {
   padding: 1.25rem;
   background: rgba(255, 255, 255, 0.05);
   border-radius: 12px;
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  transform: translateZ(0);
+  isolation: isolate;
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -338,8 +339,9 @@ const handleForgotPassword = () => {
 /* Auth Box - más compacto */
 .auth-box {
   background: rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
-  transform: translateZ(0);
+  isolation: isolate;
   padding: 2rem;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -402,8 +404,9 @@ const handleForgotPassword = () => {
 
 .info-card {
   background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
-  transform: translateZ(0); /* Fix para bug de pantalla negra en Edge */
+  isolation: isolate;
   padding: 2rem;
   border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, 0.15);

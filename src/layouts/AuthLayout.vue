@@ -127,8 +127,9 @@ const showRegister = ref(route.path === '/register')
   max-width: 1200px;
   width: 100%;
   background: rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: blur(15px);
   backdrop-filter: blur(15px);
-  transform: translateZ(0); /* Fix Edge bug */
+  isolation: isolate;
   border-radius: 24px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
