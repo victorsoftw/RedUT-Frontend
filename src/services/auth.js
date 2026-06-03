@@ -28,7 +28,7 @@ export const CARRERAS_MAP = {
  * Obtener CSRF Cookie antes de hacer login/register
  */
 export const getCsrfCookie = async () => {
-  const baseUrl = API_URL.replace('/api', '')
+  const baseUrl = API_URL.replace(/\/api$/, '')
   await axios.get(`${baseUrl}/sanctum/csrf-cookie`, {
     withCredentials: true,
     headers: {
