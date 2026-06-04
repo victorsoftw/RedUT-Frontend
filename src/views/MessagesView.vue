@@ -133,11 +133,12 @@
 
         <template v-else>
           <!-- Banner de límite de solicitud (cuando yo soy el emisor) -->
-          <div v-if="activeConversation.is_my_pending_request" class="request-sent-banner">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          <div v-if="activeConversation.is_my_pending_request && showRequestBanner" class="request-warning-banner">
+            <svg viewBox="0 0 24 24" fill="currentColor" class="warning-icon"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
             <p>
-              Esta es una solicitud de mensaje. Tienes oportunidad de enviar {{ Math.max(0, 2 - (activeConversation.sent_messages_count || 0)) }} mensaje(s) más hasta que el usuario acepte.
+              Solo tienes oportunidad de enviar <strong>{{ Math.max(0, 2 - (activeConversation.sent_messages_count || 0)) }} mensaje(s) más</strong> hasta que el usuario acepte.
             </p>
+            <button class="close-banner-btn" @click="showRequestBanner = false">✕</button>
           </div>
 
           <!-- Mensajes -->
@@ -305,7 +306,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import NewChatModal from '@/components/Messages/NewChatModal.vue'
 import EmojiPicker from '@/components/Common/EmojiPicker.vue'
@@ -337,6 +338,13 @@ const replyingToMessage = ref(null)
 const messageToDelete = ref(null)
 const messageToEdit = ref(null)
 const editContent = ref('')
+const showRequestBanner = ref(true)
+
+watch(activeConversation, (newVal) => {
+  if (newVal && newVal.is_my_pending_request) {
+    showRequestBanner.value = true
+  }
+})
 
 let convInterval = null
 let msgInterval = null
@@ -528,7 +536,7 @@ const sendMessage = async () => {
     // Restaurar mensaje si falla el envío
     newMessage.value = messageText
     if (error.response?.status === 403) {
-      alert(error.response.data.message || 'No puedes enviar más de 2 mensajes a usuarios que no sigues mutuamente.')
+      showRequestBanner.value = true
     } else {
       console.error('Error al enviar mensaje:', error)
       alert('Hubo un error al enviar tu mensaje.')
@@ -1731,8 +1739,36 @@ textarea:focus {
   border-radius: 4px;
   cursor: pointer;
 }
-</style>. r e q u e s t - s e n t - b a n n e r   {   b a c k g r o u n d - c o l o r :   r g b a ( 2 5 5 ,   1 5 2 ,   0 ,   0 . 1 ) ;   c o l o r :   # f f 9 8 0 0 ;   p a d d i n g :   0 . 7 5 r e m   1 r e m ;   d i s p l a y :   f l e x ;   a l i g n - i t e m s :   c e n t e r ;   g a p :   0 . 7 5 r e m ;   b o r d e r - b o t t o m :   1 p x   s o l i d   r g b a ( 2 5 5 ,   1 5 2 ,   0 ,   0 . 2 ) ;   f o n t - s i z e :   0 . 8 5 r e m ;   f o n t - w e i g h t :   5 0 0 ;   }   . r e q u e s t - s e n t - b a n n e r   s v g   {   w i d t h :   2 0 p x ;   h e i g h t :   2 0 p x ;   f l e x - s h r i n k :   0 ;   } 
- 
- 
 
-
+.request-warning-banner {
+  background-color: rgba(244, 67, 54, 0.1);
+  color: #f44336;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid rgba(244, 67, 54, 0.2);
+  font-size: 0.85rem;
+  border-radius: 4px;
+  margin: 10px;
+}
+.warning-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.banner-text {
+  flex: 1;
+}
+.close-banner-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+  opacity: 0.7;
+}
+.close-banner-btn:hover {
+  opacity: 1;
+}
+</style>
