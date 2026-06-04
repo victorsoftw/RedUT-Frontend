@@ -162,12 +162,19 @@ const replies = ref(props.comment.replies || [])
 const replyingToUser = ref(null)
 const replyInputRef = ref(null)
 
+const getAvatarUrl = (foto) => {
+  if (!foto) return '/avatar-default.svg'
+  if (foto.startsWith('http')) return foto
+  const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
+  return `${apiUrl}/storage/${foto}`
+}
+
 const userAvatar = computed(() => {
-  return props.comment.user?.foto || '../public/avatar-default.svg'
+  return getAvatarUrl(props.comment.user?.foto)
 })
 
 const getReplyAvatar = (reply) => {
-  return reply.user?.foto || '../public/avatar-default.svg'
+  return getAvatarUrl(reply.user?.foto)
 }
 
 const toggleLike = async () => {

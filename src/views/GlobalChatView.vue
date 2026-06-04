@@ -87,7 +87,7 @@
             <!-- Avatar siempre visible (propio o ajeno) -->
             <img 
               v-if="!msg.is_anonymous" 
-              :src="(isMyMessage(msg) ? currentUser.foto : msg.sender?.foto) || '../public/avatar-default.svg'" 
+              :src="getAvatarUrl(isMyMessage(msg) ? currentUser.foto : msg.sender?.foto)" 
               class="msg-avatar" 
               @click="!isMyMessage(msg) ? goToProfile(msg.sender?.username) : null"
             />
@@ -212,6 +212,13 @@ const activeMsgOptions = ref(null)
 const showReportModal = ref(false)
 const reportMsgId = ref(null)
 const replyingTo = ref(null)
+
+const getAvatarUrl = (foto) => {
+  if (!foto) return '/avatar-default.svg'
+  if (foto.startsWith('http')) return foto
+  const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
+  return `${apiUrl}/storage/${foto}`
+}
 
 const truncate = (text, length) => {
   if (!text) return ''

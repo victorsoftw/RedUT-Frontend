@@ -27,7 +27,7 @@
         class="suggestion-item"
       >
         <img 
-          :src="user.foto || getDefaultAvatar(user.genero)" 
+          :src="getAvatarUrl(user.foto, user.genero)" 
           :alt="getUserName(user)"
           class="suggestion-avatar"
         />
@@ -121,10 +121,15 @@ const getUserName = (user) => {
   return `${nombre} ${apellidos}`.trim() || user.username
 }
 
-const getDefaultAvatar = (genero) => {
-  if (genero === 'masculino') return '/avatar-male.svg'
-  if (genero === 'femenino') return '/avatar-female.svg'
-  return '/avatar-default.svg'
+const getAvatarUrl = (foto, genero) => {
+  if (!foto) {
+    if (genero === 'masculino') return '/avatar-male.svg'
+    if (genero === 'femenino') return '/avatar-female.svg'
+    return '/avatar-default.svg'
+  }
+  if (foto.startsWith('http')) return foto
+  const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
+  return `${apiUrl}/storage/${foto}`
 }
 
 onMounted(() => {

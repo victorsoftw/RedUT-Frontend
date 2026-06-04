@@ -171,8 +171,10 @@ const localReactions = ref({ ...props.post.reactions })
 const localReactionsTotal = ref(props.post.reactions_total || 0)
 
 const authorAvatar = computed(() => {
-  if (!props.post.author.foto) return '../../public/avatar-default.svg'
-  return props.post.author.foto
+  if (!props.post.author.foto) return '/avatar-default.svg'
+  if (props.post.author.foto.startsWith('http')) return props.post.author.foto
+  const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
+  return `${apiUrl}/storage/${props.post.author.foto}`
 })
 
 const getReactionText = () => {

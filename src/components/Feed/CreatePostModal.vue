@@ -143,7 +143,7 @@ onMounted(() => {
 
 // Computed
 const userAvatar = computed(() => {
-  if (!currentUser.value?.foto) return '../public/avatar-default.svg'
+  if (!currentUser.value?.foto) return '/avatar-default.svg'
   if (currentUser.value.foto.startsWith('http')) return currentUser.value.foto
   return `${apiUrl}/storage/${currentUser.value.foto}`
 })
