@@ -254,7 +254,7 @@ const doRevoke = async (id) => {
 const av = (u) => {
   if (!u?.foto) return '/avatar-default.svg'
   if (u.foto.startsWith('http')) return u.foto
-  return `${${import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:8000'}/media/file?path=${u.foto}`
+  return `${import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:8000'}/media/file?path=${u.foto}`
 }
 const fdt = (d) => d ? new Date(d).toLocaleString('es-MX', { day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit' }) : '—'
 onMounted(load)
