@@ -69,7 +69,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getComments, addComment } from '@/services/comments'
+import { getComments, addComment, deleteComment } from '@/services/comments'
 import CommentItem from './CommentItem.vue'
 import EmojiPicker from '../Common/EmojiPicker.vue'
 
@@ -182,8 +182,14 @@ const handleSubmitComment = async () => {
 }
 
 const handleDeleteComment = async (commentId) => {
-  comments.value = comments.value.filter(c => c.id !== commentId)
-  emit('commentDeleted')
+  try {
+    await deleteComment(props.postId, commentId, props.targetType)
+    comments.value = comments.value.filter(c => c.id !== commentId)
+    emit('commentDeleted')
+  } catch (error) {
+    console.error('❌ Error al eliminar comentario:', error)
+    alert('No se pudo eliminar el comentario: ' + (error.response?.data?.message || error.message))
+  }
 }
 
 const handleReplyAdded = () => {

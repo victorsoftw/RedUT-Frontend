@@ -68,16 +68,6 @@
           style="display: none"
         />
 
-        <!-- Información -->
-        <div class="info-box">
-          <p><strong>Requisitos:</strong></p>
-          <ul>
-            <li>Formato: JPG, JPEG, PNG</li>
-            <li>Tamaño máximo: 5MB</li>
-            <li>Recomendado: Imagen cuadrada</li>
-          </ul>
-        </div>
-
         <!-- Error -->
         <p v-if="error" class="error-msg">{{ error }}</p>
 
@@ -426,13 +416,6 @@ const handleDelete = async () => {
   height: 20px;
 }
 
-.info-box {
-  background: var(--hover-bg, #f3f4f6);
-  border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 1rem;
-  border: 1px solid var(--border-color, #e5e7eb);
-}
 
 .info-box p {
   margin: 0 0 0.5rem 0;

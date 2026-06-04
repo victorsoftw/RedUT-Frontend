@@ -14,36 +14,75 @@
     <div v-if="loading" class="loading-state">
       <i class="fas fa-spinner fa-spin"></i> Cargando noticias...
     </div>
-    
-    <div class="news-list" v-else-if="noticias.length > 0">
-      <div class="list-item glass-panel" v-for="noticia in noticias" :key="noticia.id" @click="openDetails(noticia)">
-        
-        <div class="item-image">
-          <img v-if="noticia.imagen_portada" :src="getImageUrl(noticia.imagen_portada)" alt="Portada" />
-          <div v-else class="placeholder-icon"><i class="fas fa-newspaper"></i></div>
-        </div>
 
-        <div class="item-content">
-          <div class="item-header">
+    <div class="news-list" v-else-if="noticias.length > 0">
+      <div class="list-item glass-panel" v-for="noticia in noticias" :key="noticia.id">
+
+        <!-- Cabecera clickeable para expandir -->
+        <div class="item-header" @click="toggleExpand(noticia.id)">
+          <div class="item-title-row">
             <h3 class="item-title">{{ noticia.titulo }}</h3>
-            <span class="badge" :class="noticia.tipo">{{ noticia.tipo }}</span>
+            <div class="header-right">
+              <span class="badge" :class="noticia.tipo">{{ noticia.tipo }}</span>
+              <button class="btn-icon text-red" title="Eliminar" @click.stop="handleDelete(noticia.id)">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
           </div>
-          <div class="item-meta" style="margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.85rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <div class="item-meta">
             <span class="views-count" title="Vistas Totales"><i class="fas fa-eye"></i> {{ noticia.vistas || 0 }}</span>
             <span v-if="noticia.images && noticia.images.length > 1" class="meta-pill"><i class="fas fa-images"></i> {{ noticia.images.length }} fotos</span>
             <span v-if="noticia.attachments && noticia.attachments.length > 0" class="meta-pill pdf-pill"><i class="fas fa-file-pdf"></i> PDF adjunto</span>
           </div>
           <p class="item-desc">{{ noticia.contenido || noticia.descripcion }}</p>
+          <button class="btn-expand-inline">
+            {{ expandedId === noticia.id ? 'Ver menos ▲' : 'Ver más ▼' }}
+          </button>
         </div>
 
-        <div class="item-actions">
-          <button class="btn-icon text-red" title="Eliminar" @click.stop="handleDelete(noticia.id)">
-            <i class="fas fa-trash-alt"></i>
-          </button>
+        <!-- Contenido expandido inline -->
+        <div v-if="expandedId === noticia.id" class="expanded-content">
+          <p class="full-desc">{{ noticia.contenido || noticia.descripcion }}</p>
+
+          <!-- Galería ABAJO del texto -->
+          <div v-if="noticia.images && noticia.images.length > 0" class="gallery-section">
+            <h4 class="section-title"><i class="fas fa-images"></i> Fotos ({{ noticia.images.length }})</h4>
+            <div class="gallery-grid">
+              <img
+                v-for="img in noticia.images"
+                :key="img.id"
+                :src="getImageUrl(img.imagen_url)"
+                class="gallery-img"
+                @click="openLightbox(getImageUrl(img.imagen_url))"
+                alt="Foto de la noticia"
+              />
+            </div>
+          </div>
+          <!-- Portada fallback -->
+          <div v-else-if="noticia.imagen_portada" class="details-image">
+            <img :src="getImageUrl(noticia.imagen_portada)" alt="Imagen de la noticia" />
+          </div>
+
+          <!-- Adjunto PDF -->
+          <div v-if="noticia.attachments && noticia.attachments.length > 0" class="pdf-section">
+            <h4 class="section-title"><i class="fas fa-paperclip"></i> Archivos adjuntos</h4>
+            <a
+              v-for="att in noticia.attachments"
+              :key="att.id"
+              :href="getFileUrl(att.archivo_url)"
+              target="_blank"
+              class="pdf-link"
+            >
+              <i class="fas fa-file-pdf"></i>
+              <span>{{ att.nombre_archivo }}</span>
+              <small>{{ att.tamano_mb }} MB</small>
+              <i class="fas fa-external-link-alt pdf-open-icon"></i>
+            </a>
+          </div>
         </div>
       </div>
     </div>
-    
+
     <div v-else class="empty-state glass-panel" style="text-align: center; padding: 3rem;">
       <i class="fas fa-bullhorn" style="font-size: 3rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
       <h3>No hay anuncios ni noticias</h3>
@@ -58,25 +97,23 @@
           <button class="btn-close" @click="closeModal"><i class="fas fa-times"></i></button>
         </div>
         <form @submit.prevent="submitNoticia" class="modal-body">
-          
+
           <div class="form-group">
             <label>Título principal</label>
             <input type="text" v-model="form.titulo" required class="coord-input w-full" placeholder="Ej. Suspensión de Clases" />
           </div>
 
-          <div class="form-row">
-            <div class="form-group w-full">
-              <label>Tipo de Publicación</label>
-              <select v-model="form.tipo" required class="coord-select w-full">
-                <option value="noticia">Noticia (Informativo)</option>
-                <option value="anuncio">Anuncio (Aviso oficial)</option>
-              </select>
-            </div>
+          <div class="form-group">
+            <label>Tipo de Publicación</label>
+            <select v-model="form.tipo" required class="coord-select w-full">
+              <option value="noticia">Noticia (Informativo)</option>
+              <option value="anuncio">Anuncio (Aviso oficial)</option>
+            </select>
           </div>
 
           <div class="form-group">
             <label>Contenido Completo</label>
-            <textarea v-model="form.descripcion" required class="coord-input w-full textarea" rows="5" placeholder="Redacta la noticia... Puedes incluir URLs y toda la información necesaria."></textarea>
+            <textarea v-model="form.contenido" required class="coord-input w-full textarea" rows="5" placeholder="Redacta la noticia o anuncio con todos los detalles necesarios..."></textarea>
           </div>
 
           <!-- Upload de imágenes -->
@@ -118,70 +155,11 @@
             <button type="button" class="btn-secondary" @click="closeModal">Cancelar</button>
             <button type="submit" class="btn-primary" :disabled="saving">
               <i class="fas fa-paper-plane" v-if="!saving"></i>
-              <i class="fas fa-spinner fa-spin" v-else></i> 
+              <i class="fas fa-spinner fa-spin" v-else></i>
               {{ saving ? 'Enviando...' : 'Publicar Ahora' }}
             </button>
           </div>
         </form>
-      </div>
-    </div>
-
-    <!-- Modal Detalles -->
-    <div class="modal-overlay" v-if="showDetailsModal" @click.self="closeDetails">
-      <div class="modal-content glass-panel details-modal">
-        <div class="modal-header">
-          <h2>{{ selectedNews?.titulo }}</h2>
-          <button class="btn-close" @click="closeDetails"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="modal-body">
-          <div class="details-meta">
-            <span class="badge" :class="selectedNews?.tipo">{{ selectedNews?.tipo }}</span>
-          </div>
-
-          <!-- Descripción con expand -->
-          <div class="desc-wrapper">
-            <p class="details-desc" :class="{ 'desc-collapsed': !descExpanded }">{{ selectedNews?.contenido || selectedNews?.descripcion }}</p>
-            <button v-if="isDescLong" class="btn-expand" @click="descExpanded = !descExpanded">
-              {{ descExpanded ? 'Ver menos ▲' : 'Ver más ▼' }}
-            </button>
-          </div>
-
-          <!-- Galería de imágenes -->
-          <div v-if="selectedNews?.images && selectedNews.images.length > 0" class="gallery-section">
-            <h4 class="section-title"><i class="fas fa-images"></i> Fotos ({{ selectedNews.images.length }})</h4>
-            <div class="gallery-grid">
-              <img
-                v-for="img in selectedNews.images"
-                :key="img.id"
-                :src="getImageUrl(img.imagen_url)"
-                class="gallery-img"
-                @click="openLightbox(getImageUrl(img.imagen_url))"
-                alt="Foto de la noticia"
-              />
-            </div>
-          </div>
-          <!-- Portada fallback -->
-          <div v-else-if="selectedNews?.imagen_portada" class="details-image">
-            <img :src="getImageUrl(selectedNews.imagen_portada)" alt="Imagen de la noticia" />
-          </div>
-
-          <!-- Adjunto PDF -->
-          <div v-if="selectedNews?.attachments && selectedNews.attachments.length > 0" class="pdf-section">
-            <h4 class="section-title"><i class="fas fa-paperclip"></i> Archivos adjuntos</h4>
-            <a
-              v-for="att in selectedNews.attachments"
-              :key="att.id"
-              :href="getFileUrl(att.archivo_url)"
-              target="_blank"
-              class="pdf-link"
-            >
-              <i class="fas fa-file-pdf"></i>
-              <span>{{ att.nombre_archivo }}</span>
-              <small>{{ att.tamano_mb }} MB</small>
-              <i class="fas fa-external-link-alt pdf-open-icon"></i>
-            </a>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -190,7 +168,6 @@
       <img :src="lightboxSrc" class="lightbox-img" @click.stop />
       <button class="lightbox-close" @click="lightboxSrc = null"><i class="fas fa-times"></i></button>
     </div>
-
   </div>
 </template>
 
@@ -205,23 +182,15 @@ export default {
       loading: true,
       saving: false,
       showModal: false,
-      showDetailsModal: false,
-      selectedNews: null,
-      descExpanded: false,
+      expandedId: null,
       lightboxSrc: null,
       form: {
         titulo: '',
         tipo: 'noticia',
-        descripcion: '',
+        contenido: '',
         imagenes: [],
         adjunto: null
       }
-    }
-  },
-  computed: {
-    isDescLong() {
-      const text = this.selectedNews?.contenido || this.selectedNews?.descripcion || '';
-      return text.length > 300;
     }
   },
   async created() {
@@ -249,21 +218,16 @@ export default {
       if (path.startsWith('http')) return path;
       return import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + path;
     },
+    toggleExpand(id) {
+      this.expandedId = this.expandedId === id ? null : id;
+      this.lightboxSrc = null;
+    },
     openCreateModal() {
-      this.form = { titulo: '', tipo: 'noticia', descripcion: '', imagenes: [], adjunto: null }
+      this.form = { titulo: '', tipo: 'noticia', contenido: '', imagenes: [], adjunto: null }
       this.showModal = true
     },
     closeModal() {
       this.showModal = false
-    },
-    openDetails(noticia) {
-      this.selectedNews = noticia;
-      this.descExpanded = false;
-      this.showDetailsModal = true;
-    },
-    closeDetails() {
-      this.showDetailsModal = false;
-      this.selectedNews = null;
     },
     openLightbox(src) {
       this.lightboxSrc = src;
@@ -291,8 +255,8 @@ export default {
         const fd = new FormData()
         fd.append('titulo', this.form.titulo)
         fd.append('tipo', this.form.tipo)
-        fd.append('contenido', this.form.descripcion)
-        
+        fd.append('contenido', this.form.contenido)
+
         if (this.form.imagenes && this.form.imagenes.length) {
           this.form.imagenes.forEach(file => fd.append('imagenes[]', file))
         }
@@ -300,11 +264,11 @@ export default {
         if (this.form.adjunto) {
           fd.append('adjunto', this.form.adjunto)
         }
-        
+
         await createNoticia(fd)
         this.closeModal()
         await this.fetchNoticias()
-        
+
       } catch (e) {
         console.error(e)
         let errorMsg = 'Error al crear noticia';
@@ -322,6 +286,7 @@ export default {
       if (confirm('¿Eliminar esta publicación?')) {
         try {
           await deleteNoticia(id)
+          if (this.expandedId === id) this.expandedId = null;
           await this.fetchNoticias()
         } catch (e) {
           console.error(e)
@@ -348,23 +313,60 @@ export default {
 
 .glass-panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
 
+.loading-state { text-align: center; padding: 2rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.5rem; justify-content: center; }
+
 .news-list { display: flex; flex-direction: column; gap: 1rem; }
-.list-item { display: flex; gap: 1.5rem; padding: 1rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; background: var(--bg-card); align-items: flex-start; }
-.list-item:hover { transform: translateX(4px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
 
-.item-image { width: 120px; height: 120px; flex-shrink: 0; border-radius: 8px; overflow: hidden; background: var(--bg-layout); display: flex; align-items: center; justify-content: center; }
-.item-image img { width: 100%; height: 100%; object-fit: cover; }
-.placeholder-icon { font-size: 3rem; color: var(--text-secondary); opacity: 0.5; }
+/* List item card */
+.list-item { overflow: hidden; transition: box-shadow 0.2s; }
+.list-item:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
 
-.item-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.item-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem; }
-.item-title { font-size: 1.25rem; color: var(--text-main); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-header {
+  padding: 1.25rem 1.5rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.item-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.item-title { font-size: 1.2rem; color: var(--text-main); margin: 0; font-weight: 600; flex: 1; }
+.item-meta { display: flex; gap: 0.75rem; color: var(--text-secondary); font-size: 0.85rem; flex-wrap: wrap; align-items: center; }
+.views-count { display: flex; align-items: center; gap: 0.3rem; }
 
 .meta-pill { background: rgba(96, 165, 250, 0.1); color: #60A5FA; padding: 0.1rem 0.5rem; border-radius: 4px; font-size: 0.75rem; display: flex; align-items: center; gap: 0.3rem; }
 .pdf-pill { background: rgba(239, 68, 68, 0.1); color: #F87171; }
 
-.item-desc { font-size: 0.95rem; color: var(--text-secondary); margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; }
-.item-actions { display: flex; flex-direction: column; gap: 0.5rem; }
+.item-desc { font-size: 0.95rem; color: var(--text-secondary); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; }
+
+.btn-expand-inline { background: none; border: none; color: #3B82F6; font-size: 0.85rem; font-weight: 600; cursor: pointer; padding: 0; text-align: left; }
+.btn-expand-inline:hover { text-decoration: underline; }
+
+/* Expanded content */
+.expanded-content {
+  border-top: 1px solid var(--border-color);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  animation: expandDown 0.2s ease-out;
+}
+@keyframes expandDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+.full-desc { color: var(--text-main); line-height: 1.7; white-space: pre-wrap; font-size: 1rem; margin: 0; word-break: break-word; }
 
 .badge { padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; }
 .badge.noticia { background: rgba(59, 130, 246, 0.1); color: #3B82F6; }
@@ -372,6 +374,7 @@ export default {
 
 .btn-icon { background: var(--bg-layout); border: none; width: 36px; height: 36px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
 .text-red { color: #F87171; }
+.btn-icon:hover { background: var(--hover-bg, rgba(0,0,0,0.05)); }
 
 /* Modal */
 .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: flex; z-index: 9999; padding: 2rem 1rem; overflow-y: auto; }
@@ -381,7 +384,6 @@ export default {
 .btn-close { background: none; border: none; color: var(--text-secondary); font-size: 1.25rem; cursor: pointer; }
 .modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
 
-.form-row { display: flex; gap: 1rem; }
 .form-group label { display: block; margin-bottom: 0.4rem; color: var(--text-main); font-size: 0.85rem; font-weight: 500; }
 .coord-select, .coord-input { background: var(--bg-layout); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.6rem 1rem; border-radius: 6px; font-family: inherit; font-size: 0.9rem; width: 100%; box-sizing: border-box;}
 .coord-select:focus, .coord-input:focus { outline: none; border-color: #3B82F6; }
@@ -402,27 +404,17 @@ export default {
 .pdf-tag { background: rgba(239, 68, 68, 0.1); color: #F87171; }
 .remove-file { background: none; border: none; cursor: pointer; color: #9CA3AF; font-size: 1rem; line-height: 1; padding: 0 0 0 0.3rem; }
 .remove-file:hover { color: #F87171; }
-
 .modal-footer { padding: 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 1rem; position: sticky; bottom: 0; background: var(--bg-card); z-index: 10; }
 
-/* Details modal */
-.details-modal .modal-body { gap: 1.5rem; }
-.details-meta { display: flex; gap: 0.5rem; }
-
-.desc-wrapper { display: flex; flex-direction: column; gap: 0.5rem; }
-.details-desc { color: var(--text-main); line-height: 1.6; white-space: pre-wrap; font-size: 1rem; margin: 0; word-break: break-word; }
-.desc-collapsed { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
-.btn-expand { background: none; border: none; color: #60A5FA; cursor: pointer; font-size: 0.85rem; text-align: left; padding: 0; }
-.btn-expand:hover { text-decoration: underline; }
-
+/* Gallery */
 .section-title { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 0.5rem; }
 .gallery-section { display: flex; flex-direction: column; gap: 0.75rem; }
-.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.5rem; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.5rem; }
 .gallery-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; cursor: pointer; transition: transform 0.15s; }
 .gallery-img:hover { transform: scale(1.03); }
-
 .details-image img { width: 100%; border-radius: 8px; object-fit: contain; max-height: 400px; background: var(--bg-layout); }
 
+/* PDF attachment */
 .pdf-section { display: flex; flex-direction: column; gap: 0.75rem; }
 .pdf-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 8px; text-decoration: none; color: var(--text-main); transition: background 0.2s; }
 .pdf-link:hover { background: rgba(239, 68, 68, 0.15); }
@@ -437,6 +429,3 @@ export default {
 .lightbox-close { position: absolute; top: 1.5rem; right: 1.5rem; background: rgba(255,255,255,0.15); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .lightbox-close:hover { background: rgba(255,255,255,0.3); }
 </style>
-
-
-
