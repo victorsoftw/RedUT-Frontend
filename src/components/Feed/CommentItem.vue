@@ -162,19 +162,24 @@ const replies = ref(props.comment.replies || [])
 const replyingToUser = ref(null)
 const replyInputRef = ref(null)
 
-const getAvatarUrl = (foto) => {
-  if (!foto) return '/avatar-default.svg'
-  if (foto.startsWith('http')) return foto
-  const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
-  return `${apiUrl}/storage/${foto}`
+const getAvatarUrl = (foto, genero) => {
+  if (foto) {
+    if (foto.startsWith('http')) return foto
+    const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
+    return `${apiUrl}/media/file?path=${foto}`
+  }
+  const g = genero?.toLowerCase()
+  if (g === 'masculino') return '/avatar-male.svg'
+  if (g === 'femenino') return '/avatar-female.svg'
+  return '/avatar-default.svg'
 }
 
 const userAvatar = computed(() => {
-  return getAvatarUrl(props.comment.user?.foto)
+  return getAvatarUrl(props.comment.user?.foto, props.comment.user?.genero)
 })
 
 const getReplyAvatar = (reply) => {
-  return getAvatarUrl(reply.user?.foto)
+  return getAvatarUrl(reply.user?.foto, reply.user?.genero)
 }
 
 const toggleLike = async () => {
@@ -567,3 +572,5 @@ const insertEmoji = (emoji) => {
   transform: translateY(-10px);
 }
 </style>
+
+

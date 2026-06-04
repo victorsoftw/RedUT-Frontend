@@ -279,3 +279,6 @@ onMounted(loadPosts)
 
 @media (max-width: 768px) { .admin-posts { padding: 1rem; } .filters-bar { flex-direction: column; } }
 </style>
+
+
+

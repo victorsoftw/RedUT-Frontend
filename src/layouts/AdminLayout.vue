@@ -232,9 +232,14 @@ const userName = computed(() => {
 })
 
 const userAvatar = computed(() => {
-  if (!user.value?.foto) return '/avatar-default.svg'
+  if (!user.value?.foto) {
+    const genero = user.value?.genero
+    if (genero === 'masculino') return '/avatar-male.svg'
+    if (genero === 'femenino') return '/avatar-female.svg'
+    return '/avatar-default.svg'
+  }
   if (user.value.foto.startsWith('http')) return user.value.foto
-  return `${apiUrl}/storage/${user.value.foto}`
+  return `${apiUrl}/media/file?path=${user.value.foto}`
 })
 
 // Métodos
@@ -617,3 +622,6 @@ const closeMenuOnClickOutside = (e) => {
   }
 }
 </style>
+
+
+

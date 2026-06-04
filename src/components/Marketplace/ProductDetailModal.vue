@@ -340,3 +340,6 @@ const deleteItem = async () => {
   .product-details { padding: 1.5rem; }
 }
 </style>
+
+
+

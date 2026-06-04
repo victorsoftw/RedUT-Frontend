@@ -187,3 +187,5 @@ defineEmits(['confirm', 'cancel']);
   background: #d97706;
 }
 </style>
+
+

@@ -274,3 +274,5 @@ const handleProfileUpdated = (updatedProfile) => {
   }
 }
 </style>
+
+

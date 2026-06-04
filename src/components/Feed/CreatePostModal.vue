@@ -145,7 +145,7 @@ onMounted(() => {
 const userAvatar = computed(() => {
   if (!currentUser.value?.foto) return '/avatar-default.svg'
   if (currentUser.value.foto.startsWith('http')) return currentUser.value.foto
-  return `${apiUrl}/storage/${currentUser.value.foto}`
+  return `${apiUrl}/media/file?path=${currentUser.value.foto}`
 })
 
 const canPublish = computed(() => {
@@ -553,3 +553,5 @@ const handlePublish = async () => {
   }
 }
 </style>
+
+

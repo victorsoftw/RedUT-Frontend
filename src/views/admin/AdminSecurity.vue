@@ -296,3 +296,6 @@ onMounted(load)
 .alist{list-style:none;padding:0;margin:0;max-height:300px;overflow-y:auto}
 .alist li{padding:0.5rem 0;border-bottom:1px solid var(--border-color);font-size:0.85rem;color:var(--text-main)}
 </style>
+
+
+

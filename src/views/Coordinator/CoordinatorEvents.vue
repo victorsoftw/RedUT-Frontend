@@ -292,12 +292,12 @@ export default {
     getImageUrl(path) {
       if (!path) return '';
       if (path.startsWith('http')) return path;
-      return import.meta.env.VITE_API_URL.replace('/api', '') + '/storage/' + path;
+      return import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + path;
     },
     getFileUrl(path) {
       if (!path) return '';
       if (path.startsWith('http')) return path;
-      return import.meta.env.VITE_API_URL.replace('/api', '') + '/storage/' + path;
+      return import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + path;
     },
     formatDateTime(dateStr) {
       if(!dateStr) return 'Por definir'
@@ -637,3 +637,6 @@ export default {
 .lightbox-close { position: absolute; top: 1.5rem; right: 1.5rem; background: rgba(255,255,255,0.15); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .lightbox-close:hover { background: rgba(255,255,255,0.3); }
 </style>
+
+
+

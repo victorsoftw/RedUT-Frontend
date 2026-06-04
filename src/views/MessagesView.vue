@@ -1734,3 +1734,5 @@ textarea:focus {
 </style>. r e q u e s t - s e n t - b a n n e r   {   b a c k g r o u n d - c o l o r :   r g b a ( 2 5 5 ,   1 5 2 ,   0 ,   0 . 1 ) ;   c o l o r :   # f f 9 8 0 0 ;   p a d d i n g :   0 . 7 5 r e m   1 r e m ;   d i s p l a y :   f l e x ;   a l i g n - i t e m s :   c e n t e r ;   g a p :   0 . 7 5 r e m ;   b o r d e r - b o t t o m :   1 p x   s o l i d   r g b a ( 2 5 5 ,   1 5 2 ,   0 ,   0 . 2 ) ;   f o n t - s i z e :   0 . 8 5 r e m ;   f o n t - w e i g h t :   5 0 0 ;   }   . r e q u e s t - s e n t - b a n n e r   s v g   {   w i d t h :   2 0 p x ;   h e i g h t :   2 0 p x ;   f l e x - s h r i n k :   0 ;   } 
  
  
+
+

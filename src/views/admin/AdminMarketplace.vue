@@ -203,3 +203,6 @@ onMounted(load)
 .btn-secondary { background: var(--bg-layout); color: var(--text-main); border: 1px solid var(--border-color); }
 @media (max-width: 768px) { .admin-marketplace { padding: 1rem; } }
 </style>
+
+
+

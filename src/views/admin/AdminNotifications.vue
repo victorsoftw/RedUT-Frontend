@@ -219,3 +219,6 @@ onMounted(() => {})
 .pref-item input[type="checkbox"]{width:18px;height:18px;cursor:pointer;accent-color:var(--primary-color)}
 @media(max-width:768px){.form-grid{grid-template-columns:1fr}.tab-bar{flex-wrap:wrap}}
 </style>
+
+
+

@@ -233,3 +233,6 @@ onMounted(load)
 .page-info { color: var(--text-secondary); font-size: 0.9rem; }
 @media (max-width: 768px) { .admin-logs { padding: 1rem; } .filters-bar { flex-direction: column; } }
 </style>
+
+
+

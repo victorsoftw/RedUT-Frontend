@@ -148,7 +148,7 @@ const getUserAvatar = (user) => {
       return user.foto
     }
     const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
-    return `${apiUrl}/storage/${user.foto}`
+    return `${apiUrl}/media/file?path=${user.foto}`
   }
   
   const genero = user.genero?.toLowerCase()
@@ -444,3 +444,6 @@ onMounted(() => {
   }
 }
 </style>
+
+
+

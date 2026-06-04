@@ -166,7 +166,7 @@ const userAvatar = computed(() => {
   const foto = profile.value?.foto
   if (!foto) return '/avatar-default.svg'
   if (foto.startsWith('http')) return foto
-  return `${import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'}/storage/${foto}`
+  return `${import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'}/media/file?path=${foto}`
 })
 
 const fdt = (d) => d ? new Date(d).toLocaleString('es-MX', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'
@@ -224,3 +224,6 @@ onMounted(() => { loadProfile(); loadSessions() })
 @media(max-width:900px){.profile-layout{grid-template-columns:1fr}}
 @media(max-width:600px){.form-grid{grid-template-columns:1fr}}
 </style>
+
+
+

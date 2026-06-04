@@ -112,7 +112,7 @@ export default {
       if (!foto) return ''
       if (foto.startsWith('http://') || foto.startsWith('https://')) return foto
       const baseUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
-      return `${baseUrl}/storage/${foto}`
+      return `${baseUrl}/media/file?path=${foto}`
     },
     async submitProfile() {
       this.savingProfile = true
@@ -208,3 +208,6 @@ export default {
   .profile-grid { grid-template-columns: 1fr; }
 }
 </style>
+
+
+

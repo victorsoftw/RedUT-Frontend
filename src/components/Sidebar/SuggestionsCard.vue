@@ -129,7 +129,7 @@ const getAvatarUrl = (foto, genero) => {
   }
   if (foto.startsWith('http')) return foto
   const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
-  return `${apiUrl}/storage/${foto}`
+  return `${apiUrl}/media/file?path=${foto}`
 }
 
 onMounted(() => {
@@ -359,3 +359,5 @@ onMounted(() => {
   }
 }
 </style>
+
+

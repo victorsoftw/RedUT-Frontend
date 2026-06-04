@@ -219,3 +219,6 @@ input:checked+.slider:before{transform:translateX(26px)}
 .bs{padding:0.55rem 1.25rem;border:1px solid var(--border-color);border-radius:8px;font-weight:600;cursor:pointer;background:var(--bg-layout);color:var(--text-main)}
 @media(max-width:768px){.cards-grid{grid-template-columns:1fr}.maintenance-card{flex-direction:column;align-items:flex-start}}
 </style>
+
+
+

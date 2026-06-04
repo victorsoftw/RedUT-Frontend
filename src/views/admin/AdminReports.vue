@@ -365,3 +365,6 @@ onMounted(load)
 .post-evidence p { margin: 0 0 0.4rem; color: var(--text-main); }
 @media (max-width: 768px) { .admin-reports { padding: 1rem; } .report-grid { grid-template-columns: 1fr; } }
 </style>
+
+
+

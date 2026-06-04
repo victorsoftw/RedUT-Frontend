@@ -254,7 +254,7 @@ const doRevoke = async (id) => {
 const av = (u) => {
   if (!u?.foto) return '/avatar-default.svg'
   if (u.foto.startsWith('http')) return u.foto
-  return `${import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:8000'}/storage/${u.foto}`
+  return `${${import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:8000'}/media/file?path=${u.foto}`
 }
 const fdt = (d) => d ? new Date(d).toLocaleString('es-MX', { day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit' }) : '—'
 onMounted(load)
@@ -330,3 +330,6 @@ onMounted(load)
 .alist{list-style:none;padding:0;margin:0;max-height:260px;overflow-y:auto}
 .alist li{padding:0.5rem 0;border-bottom:1px solid var(--border-color);font-size:0.85rem;color:var(--text-main)}
 </style>
+
+
+

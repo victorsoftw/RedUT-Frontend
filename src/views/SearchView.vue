@@ -158,13 +158,13 @@ const totalResults = computed(() =>
 const getAvatarUrl = (foto) => {
   if (!foto) return '/avatar-default.svg'
   if (foto.startsWith('http')) return foto
-  return import.meta.env.VITE_API_URL.replace('/api', '') + '/storage/' + foto
+  return import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + foto
 }
 
 const getStorageUrl = (path) => {
   if (!path) return ''
   if (path.startsWith('http')) return path
-  return import.meta.env.VITE_API_URL.replace('/api', '') + '/storage/' + path
+  return import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + path
 }
 
 const getProductImg = (p) => {
@@ -355,3 +355,6 @@ onMounted(() => {
   .search-sidebar { width: 100%; position: static; }
 }
 </style>
+
+
+

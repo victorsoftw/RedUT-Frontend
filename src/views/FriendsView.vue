@@ -196,3 +196,5 @@ const activeTab = ref('friends')
   }
 }
 </style>
+
+

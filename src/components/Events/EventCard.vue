@@ -83,7 +83,7 @@ const getPdfUrl = (pdfPath) => {
   if (!pdfPath) return '#'
   if (pdfPath.startsWith('http')) return pdfPath
   const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
-  return `${apiUrl}/storage/${pdfPath}`
+  return `${apiUrl}/media/file?path=${pdfPath}`
 }
 
 const getImageGridClass = () => {
@@ -261,3 +261,6 @@ const getImageGridClass = () => {
   transform: translateY(-10px);
 }
 </style>
+
+
+

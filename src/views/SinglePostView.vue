@@ -140,3 +140,6 @@ watch(() => route.params.id, () => {
   to { transform: rotate(360deg); }
 }
 </style>
+
+
+

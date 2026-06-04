@@ -78,7 +78,7 @@ const getSuggestionAvatar = (suggestion) => {
       return suggestion.foto
     }
     const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
-    return `${apiUrl}/storage/${suggestion.foto}`
+    return `${apiUrl}/media/file?path=${suggestion.foto}`
   }
   
   const genero = suggestion.genero?.toLowerCase()
@@ -270,3 +270,5 @@ onMounted(() => {
   }
 }
 </style>
+
+

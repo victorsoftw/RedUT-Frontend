@@ -100,7 +100,7 @@ const friendAvatar = computed(() => {
       return props.friend.foto
     }
     const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
-    return `${apiUrl}/storage/${props.friend.foto}`
+    return `${apiUrl}/media/file?path=${props.friend.foto}`
   }
   
   const genero = props.friend.genero?.toLowerCase()
@@ -324,3 +324,5 @@ const handleBlock = async () => {
   transform: translateY(-10px);
 }
 </style>
+
+

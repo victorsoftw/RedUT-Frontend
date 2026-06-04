@@ -363,3 +363,6 @@ onMounted(async () => {
 .clear-btn:hover { color: #e74c3c; }
 @media (max-width: 768px) { .admin-sanctions { padding: 1rem; } .form-grid { grid-template-columns: 1fr; } }
 </style>
+
+
+

@@ -518,7 +518,7 @@ const userAvatar = computed(() => {
       return userProfile.value.foto
     }
     const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
-    return `${apiUrl}/storage/${userProfile.value.foto}`
+    return `${apiUrl}/media/file?path=${userProfile.value.foto}`
   }
   if (isOwnProfile.value) {
     const user = JSON.parse(localStorage.getItem('user') || '{}')
@@ -527,7 +527,7 @@ const userAvatar = computed(() => {
         return user.foto
       }
       const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
-      return `${apiUrl}/storage/${user.foto}`
+      return `${apiUrl}/media/file?path=${user.foto}`
     }
   }
   const genero = profileData.value?.genero?.toLowerCase() || 
@@ -1548,3 +1548,5 @@ onUnmounted(() => {
   color: var(--text-secondary);
 }
 </style>
+
+

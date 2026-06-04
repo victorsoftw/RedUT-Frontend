@@ -139,7 +139,7 @@ const currentPhotoUrl = computed(() => {
   }
   
   // Si es ruta relativa, construir URL completa
-  return `${apiUrl}/storage/${user.foto}`
+  return `${apiUrl}/media/file?path=${user.foto}`
 })
 
 // Métodos
@@ -504,3 +504,5 @@ const handleDelete = async () => {
   cursor: not-allowed;
 }
 </style>
+
+

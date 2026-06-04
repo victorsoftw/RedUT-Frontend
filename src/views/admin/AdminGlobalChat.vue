@@ -200,3 +200,6 @@ onMounted(load)
 .msg-attachment:hover { background: var(--hover-bg); }
 @media (max-width: 768px) { .admin-chat { padding: 1rem; } }
 </style>
+
+
+

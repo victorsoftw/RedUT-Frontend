@@ -171,3 +171,6 @@ onMounted(load)
 .proj-lbl{font-size:0.75rem;color:var(--text-secondary);margin:0.2rem 0 0;text-transform:capitalize}
 @media(max-width:768px){.charts-row{grid-template-columns:1fr}.kpi-row{grid-template-columns:1fr 1fr}}
 </style>
+
+
+
