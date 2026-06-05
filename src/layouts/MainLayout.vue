@@ -105,7 +105,10 @@
         </button>
         <nav class="sidebar-nav">
           <RouterLink to="/dashboard" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">🏠</span>
+            <span class="sidebar-icon" style="position: relative;">
+              🏠
+              <span v-if="unread.dashboard" class="nav-badge"></span>
+            </span>
             <span>Inicio</span>
           </RouterLink>
           <RouterLink to="/perfil" class="sidebar-link" @click="closeAllSidebars">
@@ -117,19 +120,31 @@
             <span>Amigos</span>
           </RouterLink>
           <RouterLink to="/mensajes" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">💬</span>
+            <span class="sidebar-icon" style="position: relative;">
+              💬
+              <span v-if="unread.messages" class="nav-badge"></span>
+            </span>
             <span>Mensajes Privados</span>
           </RouterLink>
           <RouterLink to="/chat-global" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">🏛️</span>
+            <span class="sidebar-icon" style="position: relative;">
+              🏛️
+              <span v-if="unread.globalChat" class="nav-badge"></span>
+            </span>
             <span>Chat Universitario</span>
           </RouterLink>
           <RouterLink to="/mercado" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">🛒</span>
+            <span class="sidebar-icon" style="position: relative;">
+              🛒
+              <span v-if="unread.marketplace" class="nav-badge"></span>
+            </span>
             <span>Marketplace</span>
           </RouterLink>
           <RouterLink to="/eventos" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">📅</span>
+            <span class="sidebar-icon" style="position: relative;">
+              📅
+              <span v-if="unread.events" class="nav-badge"></span>
+            </span>
             <span>Noticias y Eventos</span>
           </RouterLink>
           <RouterLink to="/notificaciones" class="sidebar-link" @click="closeAllSidebars">
@@ -179,15 +194,17 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import SearchBar from '@/components/Common/SearchBar.vue'
 import NotificationDropdown from '@/components/Common/NotificationDropdown.vue'
 import { logout } from '../services/auth'
 import SuggestionsCard from '../components/Sidebar/SuggestionsCard.vue'
 import FeedbackModal from '@/components/Common/FeedbackModal.vue'
 import { getNewsAndEvents } from '@/services/events'
+import { useGlobalUnread } from '@/composables/useGlobalUnread'
 
 const router = useRouter()
+const route = useRoute()
 const user = ref(null)
 const showUserMenu = ref(false)
 const showFeedbackModal = ref(false)
@@ -200,6 +217,17 @@ const isMobileView = ref(false)
 const _savedTheme = localStorage.getItem('theme') || 'clean'
 const currentTheme = ref(_savedTheme === 'redut' ? 'clean' : _savedTheme)
 const isLeftSidebarCollapsed = ref(false)
+
+const { unreadState: unread, startPolling, stopPolling, markAsViewed } = useGlobalUnread()
+
+// Watch routes to mark as viewed when entering a section
+watch(() => route.path, (newPath) => {
+  if (newPath === '/dashboard' || newPath === '/') markAsViewed('dashboard')
+  else if (newPath === '/chat-global') markAsViewed('globalChat')
+  else if (newPath === '/mensajes') markAsViewed('messages')
+  else if (newPath === '/mercado') markAsViewed('marketplace')
+  else if (newPath === '/eventos') markAsViewed('events')
+})
 
 const applyTheme = (theme) => {
   document.documentElement.setAttribute('data-theme', theme)
@@ -252,6 +280,14 @@ onMounted(async () => {
   checkMobileView()
   window.addEventListener('resize', checkMobileView)
   window.addEventListener('profile-updated', updateUserData)
+
+  startPolling()
+
+  if (route.path === '/dashboard' || route.path === '/') markAsViewed('dashboard')
+  else if (route.path === '/chat-global') markAsViewed('globalChat')
+  else if (route.path === '/mensajes') markAsViewed('messages')
+  else if (route.path === '/mercado') markAsViewed('marketplace')
+  else if (route.path === '/eventos') markAsViewed('events')
 
   try {
     const events = await getNewsAndEvents()
@@ -373,6 +409,7 @@ onMounted(() => {
 onUnmounted(() => {
   document.removeEventListener('click', closeMenuOnClickOutside)
   window.removeEventListener('resize', checkMobileView)
+  stopPolling()
 })
 </script>
 
@@ -717,7 +754,25 @@ onUnmounted(() => {
 .sidebar-right {
   position: sticky;
   top: 70px;
-  height: fit-content;
+  height: calc(100vh - 70px);
+  overflow-y: auto;
+}
+
+.sidebar-right::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-right::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-right::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.1);
+  border-radius: 4px;
+}
+
+[data-theme='dark'] .sidebar-right::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.1);
 }
 
 .widget {
@@ -792,6 +847,18 @@ onUnmounted(() => {
   background-color: #e41e3f;
   border-radius: 50%;
   border: 2px solid #033d3c;
+  animation: pulse-badge 2s infinite;
+}
+
+.nav-badge {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  width: 10px;
+  height: 10px;
+  background-color: #e41e3f;
+  border-radius: 50%;
+  border: 2px solid var(--bg-card);
   animation: pulse-badge 2s infinite;
 }
 
