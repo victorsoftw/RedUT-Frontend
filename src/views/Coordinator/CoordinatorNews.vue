@@ -236,8 +236,8 @@ export default {
     getImageUrl(path) {
       if (!path) return '';
       if (path.startsWith('http')) return path;
-      const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000';
-      return apiUrl + '/media/file?path=' + path;
+      const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/api$/, '') || 'http://localhost:8000';
+      return apiUrl + '/media/file?path=' + encodeURI(path);
     },
     getAuthorAvatar(author) {
       if (!author || !author.foto) return '/avatar-default.svg';

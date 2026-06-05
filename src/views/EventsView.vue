@@ -48,14 +48,13 @@
                 <img :src="getAuthorAvatar(item.author)" @error="$event.target.src='/avatar-default.svg'" class="author-avatar-small" alt="author" />
                 <div class="author-details">
                   <span class="author-name">{{ item.author.nombre }} {{ item.author.apellidos }}</span>
-                  <span class="author-email">{{ item.author.email || item.author.correo }}</span>
                 </div>
               </div>
               <div class="item-meta" v-if="item.type === 'event'">
                 <span><i class="fas fa-clock"></i> {{ formatDateTime(item.fecha_inicio || item.fecha) }}</span>
                 <span v-if="item.lugar || item.ubicacion"><i class="fas fa-map-marker-alt"></i> {{ item.lugar || item.ubicacion }}</span>
               </div>
-              <p class="item-desc">{{ item.contenido || item.descripcion }}</p>
+              <p class="item-desc" :class="{ 'expanded': expandedId === (item.id + '-' + item.type) }">{{ item.contenido || item.descripcion }}</p>
             </div>
           </div>
 
@@ -137,8 +136,8 @@ const viewedThisSession = new Set()
 const getImageUrl = (path) => {
   if (!path) return '';
   if (path.startsWith('http')) return path;
-  const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000';
-  return apiUrl + '/media/file?path=' + path;
+  const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/api$/, '') || 'http://localhost:8000';
+  return apiUrl + '/media/file?path=' + encodeURI(path);
 }
 
 const getAuthorAvatar = (author) => {
@@ -299,6 +298,11 @@ onMounted(() => {
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 1.5;
+}
+
+.item-desc.expanded {
+  display: block;
+  -webkit-line-clamp: unset;
 }
 
 /* Badge */
