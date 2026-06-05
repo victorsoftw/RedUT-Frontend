@@ -46,7 +46,10 @@
           
           <!-- Menú de usuario -->
           <div class="user-menu" @click="toggleUserMenu">
-            <img :src="userAvatar" alt="Usuario" class="user-avatar" />
+            <div class="avatar-wrapper">
+              <img :src="userAvatar" alt="Usuario" class="user-avatar" />
+              <div v-if="authStore.user?.is_online" class="online-indicator"></div>
+            </div>
             <span class="user-name">{{ userName }}</span>
             <svg class="dropdown-icon" viewBox="0 0 24 24" fill="currentColor">
               <path d="M7 10l5 5 5-5z"/>
@@ -82,6 +85,7 @@
     <!-- Botón Menú Derecho Flotante (Móvil) -->
     <button class="mobile-floating-btn" @click="toggleRightSidebar" v-show="isMobileView && !isRightSidebarOpen">
       <span>💡</span>
+      <span v-if="hasUnseenEvents" class="foco-badge"></span>
     </button>
 
     <!-- Overlay oscuro para menús en móvil -->
@@ -190,6 +194,7 @@ const showUserMenu = ref(false)
 const showFeedbackModal = ref(false)
 const upcomingEvents = ref([])
 const notificationsCount = ref(0)
+const hasUnseenEvents = ref(false)
 const isLeftSidebarOpen = ref(false)
 const isRightSidebarOpen = ref(false)
 const isMobileView = ref(false)
@@ -252,6 +257,15 @@ onMounted(async () => {
   try {
     const events = await getNewsAndEvents()
     upcomingEvents.value = events.slice(0, 3)
+
+    const lastViewed = localStorage.getItem('last_events_viewed')
+    if (events.length > 0) {
+      // Usar la fecha del evento más reciente (el primero)
+      const latestEventDate = new Date(events[0].created_at || events[0].event_date).getTime()
+      if (!lastViewed || latestEventDate > parseInt(lastViewed)) {
+        hasUnseenEvents.value = true
+      }
+    }
   } catch (e) {
     console.error(e)
   }
@@ -313,7 +327,13 @@ const carreraName = computed(() => {
 // Métodos
 const toggleUserMenu = () => { showUserMenu.value = !showUserMenu.value }
 const toggleLeftSidebar = () => { isLeftSidebarOpen.value = !isLeftSidebarOpen.value }
-const toggleRightSidebar = () => { isRightSidebarOpen.value = !isRightSidebarOpen.value }
+const toggleRightSidebar = () => { 
+  isRightSidebarOpen.value = !isRightSidebarOpen.value
+  if (isRightSidebarOpen.value) {
+    hasUnseenEvents.value = false
+    localStorage.setItem('last_events_viewed', Date.now().toString())
+  }
+}
 const closeAllSidebars = () => { 
   if(isMobileView.value) {
     isLeftSidebarOpen.value = false; 
@@ -487,10 +507,31 @@ onUnmounted(() => {
 }
 
 .user-avatar {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   object-fit: cover;
+}
+
+.avatar-wrapper {
+  position: relative;
+  display: flex;
+}
+
+.online-indicator {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  background-color: #10B981;
+  border: 2px solid white;
+  border-radius: 50%;
+  z-index: 2;
+}
+
+[data-theme='dark'] .online-indicator {
+  border-color: #1E293B;
 }
 
 .user-name {
@@ -741,6 +782,18 @@ onUnmounted(() => {
   cursor: pointer;
   box-shadow: -2px 0 5px rgba(0,0,0,0.2);
   font-size: 1.5rem;
+}
+
+.foco-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 12px;
+  height: 12px;
+  background-color: #e41e3f;
+  border-radius: 50%;
+  border: 2px solid #033d3c;
+  animation: pulse-badge 2s infinite;
 }
 
 .mobile-overlay {

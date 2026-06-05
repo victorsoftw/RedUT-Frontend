@@ -176,6 +176,8 @@ const handleNotificationClick = async (notif) => {
     route = notif.data?.username ? `/perfil/${notif.data.username}` : (notif.data?.sender_id ? `/perfil/${notif.data.sender_id}` : '/amigos')
   } else if (tipo === 'report_status' || tipo === 'security_alert') {
     route = '/settings'
+  } else if (tipo === 'new_event' || tipo === 'new_news') {
+    route = '/eventos'
   } else if (tipo.startsWith('marketplace')) {
     route = '/mercado'
   } else if (['post_like', 'post_reaction', 'post_mention', 'new_comment', 'new_reply', 'comment_like'].includes(tipo)) {

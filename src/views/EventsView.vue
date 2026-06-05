@@ -44,6 +44,13 @@
                 <h3 class="item-title">{{ item.titulo }}</h3>
                 <span class="badge" :class="(item.tipo || item.categoria || '').toLowerCase()">{{ item.tipo || item.categoria }}</span>
               </div>
+              <div class="item-author" v-if="item.author">
+                <img :src="getAuthorAvatar(item.author)" class="author-avatar-small" alt="author" />
+                <div class="author-details">
+                  <span class="author-name">{{ item.author.nombre }} {{ item.author.apellidos }}</span>
+                  <span class="author-email">{{ item.author.email || item.author.correo }}</span>
+                </div>
+              </div>
               <div class="item-meta" v-if="item.type === 'event'">
                 <span><i class="fas fa-clock"></i> {{ formatDateTime(item.fecha_inicio || item.fecha) }}</span>
                 <span v-if="item.lugar || item.ubicacion"><i class="fas fa-map-marker-alt"></i> {{ item.lugar || item.ubicacion }}</span>
@@ -91,6 +98,9 @@
                 <i class="fas fa-external-link-alt pdf-open-icon"></i>
               </a>
             </div>
+
+            <!-- Interacciones (Reacciones y Comentarios) -->
+            <EventInteractions :item="item" />
           </div>
         </div>
       </div>
@@ -114,6 +124,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { getNewsAndEvents, incrementView } from '@/services/events'
+import EventInteractions from '@/components/Events/EventInteractions.vue'
 
 const currentTab = ref('all')
 const loading = ref(true)
@@ -127,6 +138,12 @@ const getImageUrl = (path) => {
   if (!path) return '';
   if (path.startsWith('http')) return path;
   return import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + encodeURIComponent(path);
+}
+
+const getAuthorAvatar = (author) => {
+  if (!author || !author.foto) return '/avatar-default.svg';
+  if (author.foto.startsWith('http')) return author.foto;
+  return import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + encodeURIComponent(author.foto);
 }
 
 const formatDateTime = (dateStr) => {
@@ -263,7 +280,13 @@ onMounted(() => {
 
 .item-title { font-size: 1.1rem; color: var(--text-main); margin: 0; font-weight: 600; flex: 1; }
 
-.item-meta { display: flex; gap: 1rem; color: var(--text-secondary); font-size: 0.82rem; flex-wrap: wrap; }
+.item-author { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
+.author-avatar-small { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+.author-details { display: flex; flex-direction: column; }
+.author-name { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
+.author-email { font-size: 0.75rem; color: var(--text-secondary); }
+
+.item-meta { display: flex; gap: 1rem; color: var(--text-secondary); font-size: 0.82rem; flex-wrap: wrap; margin-top: 0.25rem; }
 
 .item-desc {
   font-size: 0.92rem;

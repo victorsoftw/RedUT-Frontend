@@ -26,7 +26,7 @@
         <p class="section-note">Configuración de privacidad general</p>
       </div>
 
-      <!-- Cuenta privada -->
+      <!-- Cuenta privada
       <div class="setting-item">
         <div class="setting-info">
           <h3 class="setting-label">Cuenta privada</h3>
@@ -38,9 +38,9 @@
             <span class="toggle-slider"></span>
           </label>
         </div>
-      </div>
+      </div> -->
 
-      <!-- Permitir solicitudes de mensaje -->
+      <!-- Permitir solicitudes de mensaje 
       <div class="setting-item">
         <div class="setting-info">
           <h3 class="setting-label">Permitir solicitudes de mensaje</h3>
@@ -52,7 +52,7 @@
             <span class="toggle-slider"></span>
           </label>
         </div>
-      </div>
+      </div> -->
 
       <!-- Permitir etiquetado 
       <div class="setting-item">

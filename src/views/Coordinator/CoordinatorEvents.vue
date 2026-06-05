@@ -60,6 +60,13 @@
                 </button>
               </div>
             </div>
+            <div class="item-author" v-if="evento.author">
+              <img :src="getImageUrl(evento.author.foto)" class="author-avatar-small" alt="author" />
+              <div class="author-details">
+                <span class="author-name">{{ evento.author.nombre }} {{ evento.author.apellidos }}</span>
+                <span class="author-email">{{ evento.author.email || evento.author.correo }}</span>
+              </div>
+            </div>
             <div class="item-meta">
               <span><i class="fas fa-clock"></i> {{ formatDateTime(evento.fecha_inicio || evento.fecha) }}</span>
               <span v-if="evento.lugar || evento.ubicacion"><i class="fas fa-map-marker-alt"></i> {{ evento.lugar || evento.ubicacion }}</span>
@@ -93,24 +100,26 @@
             <img :src="getImageUrl(evento.imagen_portada)" alt="Imagen del evento" @click.stop="openLightbox(getImageUrl(evento.imagen_portada))" />
           </div>
 
-          <!-- Adjunto PDF -->
-          <div v-if="evento.attachments && evento.attachments.length > 0" class="pdf-section">
-            <h4 class="section-title"><i class="fas fa-paperclip"></i> Archivos adjuntos</h4>
-            <a
-              v-for="att in evento.attachments"
-              :key="att.id"
-              :href="getFileUrl(att.archivo_url)"
-              target="_blank"
-              class="pdf-link"
-              @click.stop
-            >
-              <i class="fas fa-file-pdf"></i>
-              <span>{{ att.nombre_archivo }}</span>
-              <small>{{ att.tamano_mb }} MB</small>
-              <i class="fas fa-external-link-alt pdf-open-icon"></i>
-            </a>
+            <!-- Adjunto PDF -->
+            <div v-if="evento.attachments && evento.attachments.length > 0" class="pdf-section">
+              <h4 class="section-title"><i class="fas fa-paperclip"></i> Archivos adjuntos</h4>
+              <a
+                v-for="att in evento.attachments"
+                :key="att.id"
+                :href="getFileUrl(att.archivo_url)"
+                target="_blank"
+                class="pdf-link"
+                @click.stop
+              >
+                <i class="fas fa-file-pdf"></i>
+                <span>{{ att.nombre_archivo }}</span>
+                <small>{{ att.tamano_mb }} MB</small>
+                <i class="fas fa-external-link-alt pdf-open-icon"></i>
+              </a>
+            </div>
+
+            <EventInteractions :item="evento" :can-react="false" />
           </div>
-        </div>
       </div>
     </div>
 
@@ -217,9 +226,13 @@
 
 <script>
 import { getMisEventos, createEvento, deleteEvento } from '@/services/coordinator'
+import EventInteractions from '@/components/Events/EventInteractions.vue'
 
 export default {
   name: 'CoordinatorEvents',
+  components: {
+    EventInteractions
+  },
   data() {
     return {
       eventos: [],
@@ -261,7 +274,12 @@ export default {
       this.loading = true
       try {
         const res = await getMisEventos()
-        this.eventos = res.data ? res.data : (Array.isArray(res) ? res : [])
+        let items = res.data ? res.data : (Array.isArray(res) ? res : [])
+        this.eventos = items.map(e => ({
+          ...e,
+          type: 'event',
+          author: e.created_by
+        }))
       } catch (e) {
         console.error(e)
       } finally {
@@ -454,7 +472,14 @@ export default {
 }
 
 .item-title { font-size: 1.2rem; color: var(--text-main); margin: 0; font-weight: 600; flex: 1; }
-.item-meta { display: flex; gap: 0.75rem; color: var(--text-secondary); font-size: 0.85rem; flex-wrap: wrap; }
+
+.item-author { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
+.author-avatar-small { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+.author-details { display: flex; flex-direction: column; }
+.author-name { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
+.author-email { font-size: 0.75rem; color: var(--text-secondary); }
+
+.item-meta { display: flex; gap: 0.75rem; color: var(--text-secondary); font-size: 0.85rem; flex-wrap: wrap; margin-top: 0.25rem; }
 .views-count { display: flex; align-items: center; gap: 0.3rem; }
 
 .meta-pill { background: rgba(96, 165, 250, 0.1); color: #60A5FA; padding: 0.1rem 0.5rem; border-radius: 4px; font-size: 0.75rem; display: flex; align-items: center; gap: 0.3rem; }
