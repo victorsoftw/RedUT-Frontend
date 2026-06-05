@@ -266,11 +266,12 @@ const loadMessages = async () => {
   try {
     const data = await getGlobalMessages(currentChannel.value)
     messages.value = data.messages || []
-    scrollToBottom()
   } catch (error) {
     console.error('Error loading global messages', error)
   } finally {
     loading.value = false
+    await nextTick()
+    scrollToBottom()
   }
 }
 

@@ -179,7 +179,7 @@
                   <p v-if="message.editado" class="edited-label">(editado)</p>
                   
                   <div class="bubble-footer">
-                    <span class="bubble-time">{{ message.created_at }}</span>
+                    <span class="bubble-time">{{ formatTime(message.created_at) }}</span>
                     <svg v-if="message.is_mine && message.leido" viewBox="0 0 16 15" class="check-icon read">
                       <path d="M15.01 3.316l-.478-.372a.365.365 0 0 0-.51.063L8.666 9.88a.32.32 0 0 1-.484.032l-.358-.325a.319.319 0 0 0-.484.032l-.378.48a.418.418 0 0 0 .036.54l1.32 1.267a.32.32 0 0 0 .484-.034l6.272-8.048a.366.366 0 0 0-.064-.512zm-4.1 0l-.478-.372a.365.365 0 0 0-.51.063L4.566 9.88a.32.32 0 0 1-.484.032L1.891 7.769a.366.366 0 0 0-.515.006l-.423.433a.364.364 0 0 0 .006.514l3.258 3.185c.143.14.361.125.484-.033l6.272-8.048a.365.365 0 0 0-.063-.51z"/>
                     </svg>
@@ -339,6 +339,23 @@ const messageToDelete = ref(null)
 const messageToEdit = ref(null)
 const editContent = ref('')
 const showRequestBanner = ref(true)
+const editingMessage = ref(null)
+
+const formatTime = (dateStr) => {
+  if (!dateStr) return '';
+  if (!dateStr.includes('T') && dateStr.length <= 5) return dateStr;
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    return new Intl.DateTimeFormat('es-MX', { hour: '2-digit', minute: '2-digit' }).format(d);
+  } catch (e) {
+    return dateStr;
+  }
+}
+
+const currentUserId = computed(() => {
+  return conversations.value.filter(c => c.is_request).length
+})
 
 watch(activeConversation, (newVal) => {
   if (newVal && newVal.is_my_pending_request) {
@@ -452,6 +469,11 @@ const isAtBottom = () => {
   return scrollHeight - scrollTop - clientHeight < 100
 }
 
+const scrollToBottom = () => {
+  if (!messagesArea.value) return
+  messagesArea.value.scrollTop = messagesArea.value.scrollHeight
+}
+
 // Abrir o crear conversación con un usuario por su ID
 const openConversationWithUser = async (userId) => {
   try {
@@ -486,12 +508,12 @@ const loadMessages = async () => {
   loadingMessages.value = true
   try {
     messages.value = await getMessages(activeConversation.value.id)
-    await nextTick()
-    scrollToBottom()
   } catch (error) {
     console.error('Error al cargar mensajes:', error)
   } finally {
     loadingMessages.value = false
+    await nextTick()
+    scrollToBottom()
   }
 }
 
