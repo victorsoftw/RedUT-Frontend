@@ -7,7 +7,7 @@
       <p>Entérate de las últimas noticias y eventos de la institución</p>
     </div>
 
-    <!-- Pestañas de filtrado (Todo | Noticias | Eventos) -->
+    <!-- Pestañas de filtrado -->
     <div class="tabs-container">
       <button class="tab-btn" :class="{ active: currentTab === 'all' }" @click="currentTab = 'all'">Todo</button>
       <button class="tab-btn" :class="{ active: currentTab === 'news' }" @click="currentTab = 'news'">Noticias</button>
@@ -29,31 +29,33 @@
           v-for="item in filteredItems"
           :key="item.id + '-' + item.type"
         >
-          <!-- Cabecera del card -->
+          <!-- Cabecera clickeable: thumbnail izq + info der -->
           <div class="item-header" @click="toggleExpand(item)">
-            <div class="item-title-row">
-              <h3 class="item-title">{{ item.titulo }}</h3>
-              <span class="badge" :class="item.tipo || item.categoria">{{ item.tipo || item.categoria }}</span>
+            <!-- Miniatura de portada (solo si tiene imagen Y está colapsado) -->
+            <img
+              v-if="(item.imagen_portada || (item.images && item.images.length > 0)) && expandedId !== (item.id + '-' + item.type)"
+              :src="getImageUrl(item.imagen_portada || item.images[0]?.imagen_url)"
+              class="item-thumb"
+              alt="portada"
+            />
+
+            <div class="item-body">
+              <div class="item-title-row">
+                <h3 class="item-title">{{ item.titulo }}</h3>
+                <span class="badge" :class="(item.tipo || item.categoria || '').toLowerCase()">{{ item.tipo || item.categoria }}</span>
+              </div>
+              <div class="item-meta" v-if="item.type === 'event'">
+                <span><i class="fas fa-clock"></i> {{ formatDateTime(item.fecha_inicio || item.fecha) }}</span>
+                <span v-if="item.lugar || item.ubicacion"><i class="fas fa-map-marker-alt"></i> {{ item.lugar || item.ubicacion }}</span>
+              </div>
+              <p class="item-desc">{{ item.contenido || item.descripcion }}</p>
             </div>
-            <div class="item-meta" v-if="item.type === 'event'">
-              <span><i class="fas fa-clock"></i> {{ formatDateTime(item.fecha_inicio || item.fecha) }}</span>
-              <span v-if="item.lugar || item.ubicacion"><i class="fas fa-map-marker-alt"></i> {{ item.lugar || item.ubicacion }}</span>
-            </div>
-            <div class="item-meta" v-if="item.images && item.images.length > 1">
-              <span class="meta-pill"><i class="fas fa-images"></i> {{ item.images.length }} fotos</span>
-              <span v-if="item.attachments && item.attachments.length > 0" class="meta-pill pdf-pill"><i class="fas fa-file-pdf"></i> PDF adjunto</span>
-            </div>
-            <p class="item-desc">{{ item.contenido || item.descripcion }}</p>
-            <button class="btn-expand-inline">
-              {{ expandedId === (item.id + '-' + item.type) ? 'Ver menos ▲' : 'Ver más ▼' }}
-            </button>
           </div>
 
-          <!-- Contenido expandido inline -->
+          <!-- Contenido expandido inline (sin repetir texto) -->
           <div v-if="expandedId === (item.id + '-' + item.type)" class="expanded-content">
-            <p class="full-desc">{{ item.contenido || item.descripcion }}</p>
 
-            <!-- Galería de imágenes (abajo del texto) -->
+            <!-- Galería completa -->
             <div v-if="item.images && item.images.length > 0" class="gallery-section">
               <h4 class="section-title"><i class="fas fa-images"></i> Fotos ({{ item.images.length }})</h4>
               <div class="gallery-grid">
@@ -62,13 +64,14 @@
                   :key="img.id"
                   :src="getImageUrl(img.imagen_url)"
                   class="gallery-img"
-                  @click="lightboxSrc = getImageUrl(img.imagen_url)"
+                  @click.stop="lightboxSrc = getImageUrl(img.imagen_url)"
                   alt="Foto"
                 />
               </div>
             </div>
+            <!-- Portada sola si no hay galería -->
             <div v-else-if="item.imagen_portada" class="details-image">
-              <img :src="getImageUrl(item.imagen_portada)" alt="Imagen adjunta" />
+              <img :src="getImageUrl(item.imagen_portada)" alt="Imagen adjunta" @click.stop="lightboxSrc = getImageUrl(item.imagen_portada)" />
             </div>
 
             <!-- PDF adjunto -->
@@ -80,6 +83,7 @@
                 :href="getImageUrl(att.archivo_url)"
                 target="_blank"
                 class="pdf-link"
+                @click.stop
               >
                 <i class="fas fa-file-pdf"></i>
                 <span>{{ att.nombre_archivo }}</span>
@@ -116,15 +120,17 @@ const loading = ref(true)
 const items = ref([])
 const expandedId = ref(null)
 const lightboxSrc = ref(null)
+// Track views already sent in this session to avoid double-calls before cache kicks in
+const viewedThisSession = new Set()
 
 const getImageUrl = (path) => {
   if (!path) return '';
   if (path.startsWith('http')) return path;
-  return import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + path;
+  return import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + encodeURIComponent(path);
 }
 
 const formatDateTime = (dateStr) => {
-  if(!dateStr) return 'Por definir'
+  if (!dateStr) return 'Por definir'
   return new Intl.DateTimeFormat('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(dateStr))
 }
 
@@ -135,7 +141,9 @@ const toggleExpand = (item) => {
   } else {
     expandedId.value = key;
     lightboxSrc.value = null;
-    if (item.id && item.type) {
+    // Contar vista solo si no la hemos contado ya en esta sesión
+    if (item.id && item.type && !viewedThisSession.has(key)) {
+      viewedThisSession.add(key);
       incrementView(item.id, item.type);
     }
   }
@@ -145,7 +153,7 @@ const loadData = async () => {
   loading.value = true
   try {
     const data = await getNewsAndEvents()
-    items.value = data.data || data || []
+    items.value = Array.isArray(data) ? data : (data.data || [])
   } catch (error) {
     console.error('Error fetching university feed', error)
   } finally {
@@ -183,18 +191,8 @@ onMounted(() => {
   text-align: center;
   border: 1px solid var(--border-color);
 }
-
-.events-header h2 {
-  margin: 0 0 0.5rem 0;
-  font-size: 1.8rem;
-  color: var(--text-main);
-}
-
-.events-header p {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 1rem;
-}
+.events-header h2 { margin: 0 0 0.5rem 0; font-size: 1.8rem; color: var(--text-main); }
+.events-header p { margin: 0; color: var(--text-secondary); font-size: 1rem; }
 
 .tabs-container {
   background: var(--bg-card);
@@ -206,54 +204,15 @@ onMounted(() => {
   display: flex;
   gap: 0.25rem;
 }
-
-.tab-btn {
-  flex: 1;
-  background: transparent;
-  border: none;
-  padding: 0.75rem;
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--text-secondary);
-  cursor: pointer;
-  border-radius: 8px;
-  transition: all 0.2s;
-}
-
+.tab-btn { flex: 1; background: transparent; border: none; padding: 0.75rem; font-weight: 600; font-size: 0.95rem; color: var(--text-secondary); cursor: pointer; border-radius: 8px; transition: all 0.2s; }
 .tab-btn:hover { background: var(--hover-bg); }
 .tab-btn.active { background: rgba(0, 180, 157, 0.1); color: #03837b; }
 
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 4rem 0;
-  color: var(--text-secondary);
-}
-
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid var(--border-color);
-  border-top-color: var(--primary-color);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 1rem;
-}
-
+.loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 0; color: var(--text-secondary); }
+.spinner { width: 40px; height: 40px; border: 4px solid var(--border-color); border-top-color: var(--primary-color, #03837b); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1rem; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.empty-state {
-  background: var(--bg-card);
-  border-radius: 12px;
-  padding: 4rem 2rem;
-  text-align: center;
-  box-shadow: 0 1px 2px var(--shadow-color);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-color);
-}
-
+.empty-state { background: var(--bg-card); border-radius: 12px; padding: 4rem 2rem; text-align: center; box-shadow: 0 1px 2px var(--shadow-color); color: var(--text-secondary); border: 1px solid var(--border-color); }
 .empty-icon { font-size: 4rem; margin-bottom: 1rem; opacity: 0.8; }
 .empty-state h3 { margin: 0 0 0.5rem 0; color: var(--text-main); }
 
@@ -269,12 +228,30 @@ onMounted(() => {
 }
 .list-item:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
 
+/* Header con thumbnail a la izquierda */
 .item-header {
   padding: 1.25rem 1.5rem;
   cursor: pointer;
   display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.item-thumb {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: var(--bg-layout);
+}
+
+.item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .item-title-row {
@@ -284,45 +261,29 @@ onMounted(() => {
   gap: 1rem;
 }
 
-.item-title {
-  font-size: 1.2rem;
-  color: var(--text-main);
-  margin: 0;
-  font-weight: 600;
-  flex: 1;
-}
+.item-title { font-size: 1.1rem; color: var(--text-main); margin: 0; font-weight: 600; flex: 1; }
 
-.item-meta {
-  display: flex;
-  gap: 1rem;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-  flex-wrap: wrap;
-}
+.item-meta { display: flex; gap: 1rem; color: var(--text-secondary); font-size: 0.82rem; flex-wrap: wrap; }
 
 .item-desc {
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   color: var(--text-secondary);
   margin: 0;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 1.5;
 }
 
-.btn-expand-inline {
-  background: none;
-  border: none;
-  color: #03837b;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 0;
-  text-align: left;
-  margin-top: 0.25rem;
-}
-.btn-expand-inline:hover { text-decoration: underline; }
+/* Badge */
+.badge { padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: 600; text-transform: uppercase; font-size: 0.72rem; flex-shrink: 0; white-space: nowrap; }
+.badge.académico, .badge.academico { background: rgba(16, 185, 129, 0.1); color: #10B981; }
+.badge.cultural { background: rgba(139, 92, 246, 0.1); color: #8B5CF6; }
+.badge.deportivo { background: rgba(59, 130, 246, 0.1); color: #3B82F6; }
+.badge.social { background: rgba(245, 158, 11, 0.1); color: #F59E0B; }
+.badge.noticia { background: rgba(59, 130, 246, 0.1); color: #3B82F6; }
+.badge.anuncio { background: rgba(245, 158, 11, 0.1); color: #F59E0B; }
 
 /* Expanded content */
 .expanded-content {
@@ -333,34 +294,15 @@ onMounted(() => {
   gap: 1.25rem;
   animation: expandDown 0.2s ease-out;
 }
-@keyframes expandDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
-
-.full-desc {
-  color: var(--text-main);
-  line-height: 1.7;
-  white-space: pre-wrap;
-  font-size: 1rem;
-  margin: 0;
-  word-break: break-word;
-}
-
-/* Badge */
-.badge { padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; flex-shrink: 0; }
-.badge.académico, .badge.academico { background: rgba(16, 185, 129, 0.1); color: #10B981; }
-.badge.cultural { background: rgba(139, 92, 246, 0.1); color: #8B5CF6; }
-.badge.deportivo { background: rgba(59, 130, 246, 0.1); color: #3B82F6; }
-.badge.social { background: rgba(245, 158, 11, 0.1); color: #F59E0B; }
-.badge.noticia { background: rgba(59, 130, 246, 0.1); color: #3B82F6; }
-.badge.anuncio { background: rgba(245, 158, 11, 0.1); color: #F59E0B; }
+@keyframes expandDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 
 /* Gallery */
-.section-title { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 0.5rem; }
+.section-title { margin: 0; font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 0.5rem; }
 .gallery-section { display: flex; flex-direction: column; gap: 0.75rem; }
-.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.5rem; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.5rem; }
 .gallery-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; cursor: pointer; transition: transform 0.15s; }
 .gallery-img:hover { transform: scale(1.03); }
-
-.details-image img { width: 100%; border-radius: 8px; object-fit: contain; max-height: 400px; background: var(--bg-layout); }
+.details-image img { width: 100%; border-radius: 8px; object-fit: contain; max-height: 400px; background: var(--bg-layout); cursor: pointer; }
 
 /* PDF */
 .pdf-section { display: flex; flex-direction: column; gap: 0.75rem; }

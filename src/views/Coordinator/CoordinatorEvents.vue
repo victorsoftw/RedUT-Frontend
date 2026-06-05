@@ -43,31 +43,36 @@
 
         <!-- Cabecera clickeable para expandir -->
         <div class="item-header" @click="toggleExpand(evento.id)">
-          <div class="item-title-row">
-            <h3 class="item-title">{{ evento.titulo }}</h3>
-            <div class="header-right">
-              <span class="badge" :class="evento.categoria">{{ evento.categoria }}</span>
-              <button class="btn-icon text-red" title="Eliminar" @click.stop="handleDelete(evento.id)">
-                <i class="fas fa-trash-alt"></i>
-              </button>
+          <!-- Thumbnail a la izquierda (solo si colapsado y tiene imagen) -->
+          <img
+            v-if="(evento.imagen_portada || (evento.images && evento.images.length > 0)) && expandedId !== evento.id"
+            :src="getImageUrl(evento.imagen_portada || evento.images[0]?.imagen_url)"
+            class="item-thumb"
+            alt="portada"
+          />
+          <div class="item-body">
+            <div class="item-title-row">
+              <h3 class="item-title">{{ evento.titulo }}</h3>
+              <div class="header-right">
+                <span class="badge" :class="evento.categoria">{{ evento.categoria }}</span>
+                <button class="btn-icon text-red" title="Eliminar" @click.stop="handleDelete(evento.id)">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
             </div>
+            <div class="item-meta">
+              <span><i class="fas fa-clock"></i> {{ formatDateTime(evento.fecha_inicio || evento.fecha) }}</span>
+              <span v-if="evento.lugar || evento.ubicacion"><i class="fas fa-map-marker-alt"></i> {{ evento.lugar || evento.ubicacion }}</span>
+              <span class="views-count" title="Vistas Totales"><i class="fas fa-eye"></i> {{ evento.vistas || 0 }}</span>
+              <span v-if="evento.images && evento.images.length > 1" class="meta-pill"><i class="fas fa-images"></i> {{ evento.images.length }} fotos</span>
+              <span v-if="evento.attachments && evento.attachments.length > 0" class="meta-pill pdf-pill"><i class="fas fa-file-pdf"></i> PDF adjunto</span>
+            </div>
+            <p class="item-desc">{{ evento.descripcion }}</p>
           </div>
-          <div class="item-meta">
-            <span><i class="fas fa-clock"></i> {{ formatDateTime(evento.fecha_inicio || evento.fecha) }}</span>
-            <span v-if="evento.lugar || evento.ubicacion"><i class="fas fa-map-marker-alt"></i> {{ evento.lugar || evento.ubicacion }}</span>
-            <span class="views-count" title="Vistas Totales"><i class="fas fa-eye"></i> {{ evento.vistas || 0 }}</span>
-            <span v-if="evento.images && evento.images.length > 1" class="meta-pill"><i class="fas fa-images"></i> {{ evento.images.length }} fotos</span>
-            <span v-if="evento.attachments && evento.attachments.length > 0" class="meta-pill pdf-pill"><i class="fas fa-file-pdf"></i> PDF adjunto</span>
-          </div>
-          <p class="item-desc">{{ evento.descripcion }}</p>
-          <button class="btn-expand-inline">
-            {{ expandedId === evento.id ? 'Ver menos ▲' : 'Ver más ▼' }}
-          </button>
         </div>
 
-        <!-- Contenido expandido inline -->
+        <!-- Contenido expandido inline (sin repetir texto) -->
         <div v-if="expandedId === evento.id" class="expanded-content">
-          <p class="full-desc">{{ evento.descripcion }}</p>
 
           <!-- Galería de imágenes ABAJO del texto -->
           <div v-if="evento.images && evento.images.length > 0" class="gallery-section">
@@ -78,14 +83,14 @@
                 :key="img.id"
                 :src="getImageUrl(img.imagen_url)"
                 class="gallery-img"
-                @click="openLightbox(getImageUrl(img.imagen_url))"
+                @click.stop="openLightbox(getImageUrl(img.imagen_url))"
                 alt="Foto del evento"
               />
             </div>
           </div>
           <!-- Portada fallback si no hay galería pero sí imagen_portada -->
           <div v-else-if="evento.imagen_portada" class="details-image">
-            <img :src="getImageUrl(evento.imagen_portada)" alt="Imagen del evento" />
+            <img :src="getImageUrl(evento.imagen_portada)" alt="Imagen del evento" @click.stop="openLightbox(getImageUrl(evento.imagen_portada))" />
           </div>
 
           <!-- Adjunto PDF -->
@@ -97,6 +102,7 @@
               :href="getFileUrl(att.archivo_url)"
               target="_blank"
               class="pdf-link"
+              @click.stop
             >
               <i class="fas fa-file-pdf"></i>
               <span>{{ att.nombre_archivo }}</span>
@@ -222,6 +228,7 @@ export default {
       showModal: false,
       expandedId: null,
       lightboxSrc: null,
+      viewedThisSession: new Set(),
       filterCategory: '',
       filterStatus: '',
       searchQuery: '',
@@ -276,8 +283,16 @@ export default {
       return new Intl.DateTimeFormat('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(dateStr))
     },
     toggleExpand(id) {
-      this.expandedId = this.expandedId === id ? null : id;
-      this.lightboxSrc = null;
+      if (this.expandedId === id) {
+        this.expandedId = null;
+      } else {
+        this.expandedId = id;
+        this.lightboxSrc = null;
+        if (!this.viewedThisSession.has(id)) {
+          this.viewedThisSession.add(id);
+          import('@/services/events').then(m => m.incrementView && m.incrementView(id, 'event')).catch(() => {});
+        }
+      }
     },
     openCreateModal() {
       this.form = { titulo: '', fecha: '', categoria: 'académico', ubicacion: '', descripcion: '', imagenes: [], adjunto: null }
@@ -402,8 +417,26 @@ export default {
   padding: 1.25rem 1.5rem;
   cursor: pointer;
   display: flex;
+  flex-direction: row;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.item-thumb {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: var(--bg-layout);
+}
+
+.item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .item-title-row {
@@ -429,8 +462,7 @@ export default {
 
 .item-desc { font-size: 0.95rem; color: var(--text-secondary); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; }
 
-.btn-expand-inline { background: none; border: none; color: #F59E0B; font-size: 0.85rem; font-weight: 600; cursor: pointer; padding: 0; text-align: left; }
-.btn-expand-inline:hover { text-decoration: underline; }
+/* btn-expand-inline removed – click on header expands */
 
 /* Expanded content */
 .expanded-content {
