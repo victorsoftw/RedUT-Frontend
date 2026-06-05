@@ -132,7 +132,8 @@
                 <p>{{ msg.text || msg.contenido }}</p>
               </div>
             </div>
-          </template>
+          </div>
+        </template>
         </div>
       </div>
 
