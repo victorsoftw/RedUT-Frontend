@@ -115,8 +115,10 @@
 
               <!-- Si es una respuesta a otro mensaje -->
               <div v-if="msg.reply_to" class="replied-box">
-                <div class="replied-sender">{{ msg.reply_to.sender_name }}</div>
-                <div class="replied-text">{{ truncate(msg.reply_to.contenido, 50) }}</div>
+                <div class="replied-sender">
+                  {{ msg.reply_to.user || (msg.reply_to.is_anonymous ? 'Alguien Anónimo' : (msg.reply_to.sender?.nombre || msg.reply_to.sender?.username || 'Usuario')) }}
+                </div>
+                <div class="replied-text">{{ truncate(msg.reply_to.text || msg.reply_to.contenido, 50) }}</div>
               </div>
 
               <!-- Mensaje con clase anónima si aplica -->

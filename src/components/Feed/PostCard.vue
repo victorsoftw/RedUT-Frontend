@@ -4,8 +4,8 @@
     
     <!-- Header -->
     <div class="post-header">
-      <router-link :to="`/perfil/${post.author.username}`">
-        <img :src="authorAvatar" alt="Avatar" class="post-avatar" />
+      <router-link :to="`/perfil/${post.author.username}`" @click.prevent="lightboxSrc = authorAvatar">
+        <img :src="authorAvatar" alt="Avatar" class="post-avatar" style="cursor: pointer;" />
       </router-link>
       <div class="post-user-info">
         <router-link :to="`/perfil/${post.author.username}`" class="post-user-name">
@@ -52,6 +52,8 @@
           :src="image.url || image" 
           :alt="`Imagen ${index + 1}`"
           class="post-image"
+          @click="lightboxSrc = image.url || image"
+          style="cursor: pointer;"
         />
       </div>
     </div>
@@ -137,6 +139,14 @@
       />
     </transition>
 
+    <!-- Lightbox -->
+    <Teleport to="body">
+      <div v-if="lightboxSrc" class="lightbox" @click="lightboxSrc = null">
+        <div class="lightbox-close" @click="lightboxSrc = null">✕</div>
+        <img :src="lightboxSrc" alt="Fullscreen Image" @click.stop />
+      </div>
+    </Teleport>
+
   </article>
 </template>
 
@@ -163,6 +173,7 @@ const showComments = ref(false)
 const showReactionPicker = ref(false)
 const showReactionsModal = ref(false)
 const showReportModal = ref(false)
+const lightboxSrc = ref(null)
 const totalComments = ref(props.post.comments_count || 0)
 
 // Estado local de reacciones
@@ -581,6 +592,22 @@ const handleReplyDeleted = () => {
   .post-images.triple {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+.lightbox {
+  position: fixed;
+  top: 0; left: 0; width: 100vw; height: 100vh;
+  background: rgba(0,0,0,0.85);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999;
+}
+.lightbox-close {
+  position: absolute; top: 20px; right: 20px;
+  color: white; font-size: 2rem; cursor: pointer;
+}
+.lightbox img {
+  max-width: 90%; max-height: 90%;
+  object-fit: contain; border-radius: 8px;
 }
 </style>
 

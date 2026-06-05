@@ -48,7 +48,6 @@
           <div class="user-menu" @click="toggleUserMenu">
             <div class="avatar-wrapper">
               <img :src="userAvatar" alt="Usuario" class="user-avatar" />
-              <div v-if="user?.is_online" class="online-indicator"></div>
             </div>
             <span class="user-name">{{ userName }}</span>
             <svg class="dropdown-icon" viewBox="0 0 24 24" fill="currentColor">

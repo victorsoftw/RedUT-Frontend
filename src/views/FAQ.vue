@@ -11,7 +11,7 @@
 
 <script setup>
 const faqs = [
-  { pregunta: '¿Qué es RedUT?', respuesta: 'Es una red social exclusiva para estudiantes y docentes de la Universidad Tecnológica de la Costa.' },
+  { pregunta: '¿Qué es RedUT?', respuesta: 'Es una red social exclusiva para estudiantes activos de la Universidad Tecnológica de la Costa.' },
   { pregunta: '¿Cómo puedo registrarme?', respuesta: 'Puedes hacerlo desde la página principal usando tu correo institucional.' },
   { pregunta: '¿Es gratuita?', respuesta: 'Sí, el uso de RedUT es completamente gratuito.' },
   { pregunta: '¿Puedo eliminar mi cuenta?', respuesta: 'Sí, puedes hacerlo desde tu perfil en la sección “Configuración de cuenta”.' }

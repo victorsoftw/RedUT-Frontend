@@ -285,7 +285,7 @@ const handleForgotPassword = () => {
 .stat-number {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #03837b;
+  color: white;
 }
 
 .stat-label {
@@ -476,7 +476,7 @@ const handleForgotPassword = () => {
 }
 
 .feature-text strong {
-  color: #03837b;
+  color: white;
   font-weight: 600;
 }
 
@@ -539,7 +539,7 @@ const handleForgotPassword = () => {
 .footer-text {
   margin-top: 1.5rem;
   text-align: center;
-  color: #03837b;
+  color: white;
   font-size: 0.8rem;
   font-weight: 500;
 }

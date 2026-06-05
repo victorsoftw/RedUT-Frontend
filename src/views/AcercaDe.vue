@@ -2,12 +2,12 @@
   <section class="page-section">
     <h1>Acerca de RedUT</h1>
     <p>
-      RedUT es una red social universitaria creada por y para estudiantes de la Universidad Tecnológica de la Costa.
-      Su objetivo es conectar a la comunidad universitaria mediante publicaciones, grupos, eventos y actividades.
-    </p>
-    <p>
-      Desarrollada por alumnos del área de Tecnologías de la Información, RedUT busca fomentar la colaboración y el
-      intercambio de conocimientos entre compañeros.
+     RedUT (Red Universidad Tecnológica) es una plataforma web de red social diseñada exclusivamente para estudiantes 
+     de la Universidad Tecnológica de la Costa. Funciona como un espacio digital seguro donde la comunidad universitaria 
+     puede interactuar, compartir contenido, comercializar productos/servicios entre estudiantes y mantenerse informada sobre 
+     eventos universitarios. A diferencia de redes sociales públicas como Facebook o Instagram, RedUT está restringida únicamente 
+     a estudiantes con correo institucional verificado (@utdelacosta.edu.mx), garantizando un ambiente controlado y enfocado en la 
+     comunidad universitaria.
     </p>
   </section>
 </template>

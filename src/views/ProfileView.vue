@@ -31,6 +31,8 @@
                 :src="userAvatar" 
                 alt="Foto de perfil" 
                 class="profile-avatar"
+                @click="lightboxSrc = userAvatar"
+                style="cursor: pointer;"
               />
               <button v-if="isOwnProfile && !previewMode" class="edit-avatar-btn" @click="showPhotoMenu = !showPhotoMenu">
                 <svg viewBox="0 0 24 24" fill="currentColor">
@@ -434,6 +436,14 @@
       :initialTab="followersModalTab"
       @close="showFollowersModal = false"
     />
+
+    <!-- Lightbox -->
+    <Teleport to="body">
+      <div v-if="lightboxSrc" class="lightbox" @click="lightboxSrc = null">
+        <div class="lightbox-close" @click="lightboxSrc = null">✕</div>
+        <img :src="lightboxSrc" alt="Fullscreen Image" @click.stop />
+      </div>
+    </Teleport>
   </div>
 </template>
 <script setup>
@@ -469,6 +479,7 @@ const showFollowersModal = ref(false)
 const followersModalTab = ref('followers')
 const isFollowing = ref(false)
 const amigosMutuos = ref(false)
+const lightboxSrc = ref(null)
 const postsCount = ref(0)
 const followersCount = ref(0)
 const followingCount = ref(0)
@@ -1546,6 +1557,22 @@ onUnmounted(() => {
 
 .blocked-state-container p {
   color: var(--text-secondary);
+}
+
+.lightbox {
+  position: fixed;
+  top: 0; left: 0; width: 100vw; height: 100vh;
+  background: rgba(0,0,0,0.85);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999;
+}
+.lightbox-close {
+  position: absolute; top: 20px; right: 20px;
+  color: white; font-size: 2rem; cursor: pointer;
+}
+.lightbox img {
+  max-width: 90%; max-height: 90%;
+  object-fit: contain; border-radius: 8px;
 }
 </style>
 

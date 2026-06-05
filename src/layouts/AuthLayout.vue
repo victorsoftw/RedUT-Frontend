@@ -183,7 +183,7 @@ const showRegister = ref(route.path === '/register')
 }
 
 .toggle-text a {
-  color: #03837b;
+  color: white;
   cursor: pointer;
   text-decoration: none;
   font-weight: 600;
@@ -296,7 +296,7 @@ const showRegister = ref(route.path === '/register')
 
 .initiative-text {
   text-align: center;
-  color: #03837b;
+  color: white;
   font-size: 0.9rem;
   margin-top: 1.5rem;
 }

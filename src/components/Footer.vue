@@ -186,7 +186,7 @@ const gmailComposeUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=la.redut.
 
 .footer-credits {
   color: #03837b;
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-weight: 500;
 }
 
