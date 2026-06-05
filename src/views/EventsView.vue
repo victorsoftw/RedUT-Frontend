@@ -137,8 +137,8 @@ const viewedThisSession = new Set()
 const getImageUrl = (path) => {
   if (!path) return '';
   if (path.startsWith('http')) return path;
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
-  return apiUrl.replace('/api', '') + '/media/file?path=' + encodeURIComponent(path);
+  const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000';
+  return apiUrl + '/media/file?path=' + path;
 }
 
 const getAuthorAvatar = (author) => {
