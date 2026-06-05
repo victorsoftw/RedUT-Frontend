@@ -78,12 +78,18 @@
         </div>
         
         <div v-else class="message-feed">
-          <div 
-            v-for="msg in messages" 
-            :key="msg.id" 
-            class="message-bubble-wrapper"
-            :class="{ 'is-mine': isMyMessage(msg) }"
-          >
+          <template v-for="msg in groupedMessages" :key="msg.type === 'divider' ? msg.id : msg.id">
+            
+            <!-- Divisor de fecha -->
+            <div v-if="msg.type === 'divider'" class="date-divider">
+              <span>{{ msg.dateLabel }}</span>
+            </div>
+
+            <div 
+              v-else
+              class="message-bubble-wrapper"
+              :class="{ 'is-mine': isMyMessage(msg) }"
+            >
             <!-- Avatar siempre visible (propio o ajeno) -->
             <img 
               v-if="!msg.is_anonymous" 
@@ -126,7 +132,7 @@
                 <p>{{ msg.text || msg.contenido }}</p>
               </div>
             </div>
-          </div>
+          </template>
         </div>
       </div>
 
@@ -203,6 +209,41 @@ const router = useRouter()
 const currentUser = ref(JSON.parse(localStorage.getItem('user') || '{}'))
 const currentChannel = ref('utc') // 'utc' o 'global'
 const messages = ref([])
+
+const groupedMessages = computed(() => {
+  const groups = [];
+  let currentDate = null;
+
+  messages.value.forEach(msg => {
+    let dStr;
+    try {
+      const d = new Date(msg.created_at);
+      if(isNaN(d.getTime())) {
+         dStr = msg.created_at_full ? msg.created_at_full.split(' ')[0] : 'Desconocido';
+      } else {
+         const today = new Date();
+         const isToday = d.getDate() === today.getDate() && d.getMonth() === today.getMonth() && d.getFullYear() === today.getFullYear();
+         const yesterday = new Date(today);
+         yesterday.setDate(yesterday.getDate() - 1);
+         const isYesterday = d.getDate() === yesterday.getDate() && d.getMonth() === yesterday.getMonth() && d.getFullYear() === yesterday.getFullYear();
+         
+         if (isToday) dStr = 'Hoy';
+         else if (isYesterday) dStr = 'Ayer';
+         else dStr = new Intl.DateTimeFormat('es-MX', { year: 'numeric', month: 'long', day: 'numeric' }).format(d);
+      }
+    } catch(e) {
+      dStr = 'Desconocido';
+    }
+
+    if (dStr !== currentDate) {
+      groups.push({ type: 'divider', dateLabel: dStr, id: 'divider-' + dStr });
+      currentDate = dStr;
+    }
+    groups.push({ type: 'message', ...msg });
+  });
+  return groups;
+});
+
 const loading = ref(true)
 const sending = ref(false)
 const showSidebar = ref(false)
@@ -465,6 +506,23 @@ onUnmounted(() => {
 }
 
 /* Scrollbar */
+.date-divider {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0;
+  width: 100%;
+}
+
+.date-divider span {
+  background: var(--bg-layout);
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
 ::-webkit-scrollbar {
   width: 6px;
 }

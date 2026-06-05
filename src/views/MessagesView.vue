@@ -148,47 +148,51 @@
             </div>
             
             <div v-else class="messages-list">
-              <div
-                v-for="message in messages"
-                :key="message.id"
-                :class="['message-bubble', { mine: message.is_mine }]"
-              >
-                <div class="bubble-content" :class="{ 'has-media': message.media_url }">
-                  <div class="message-actions">
-                    <button class="msg-action-btn dots-btn" @click.stop="toggleMessageOptions(message.id)">
-                      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-                    </button>
-                    <div v-if="activeMessageOptions === message.id" class="message-options-menu">
-                      <button class="msg-menu-item" @click="handleReplyMsg(message)">Responder</button>
-                      <button class="msg-menu-item" @click="handleCopyMsg(message)">Copiar</button>
-                      <button v-if="message.is_mine" class="msg-menu-item" @click="handleEditMsg(message)">Editar</button>
-                      <button v-if="message.is_mine" class="msg-menu-item delete" @click="handleDeleteMsg(message)">Eliminar</button>
-                      <button v-if="!message.is_mine" class="msg-menu-item report" @click="handleReportMsg(message)">Reportar</button>
+              <template v-for="message in groupedMessages" :key="message.type === 'divider' ? message.id : message.id">
+                <div v-if="message.type === 'divider'" class="date-divider">
+                  <span>{{ message.dateLabel }}</span>
+                </div>
+                <div
+                  v-else
+                  :class="['message-bubble', { mine: message.is_mine }]"
+                >
+                  <div class="bubble-content" :class="{ 'has-media': message.media_url }">
+                    <div class="message-actions">
+                      <button class="msg-action-btn dots-btn" @click.stop="toggleMessageOptions(message.id)">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                      </button>
+                      <div v-if="activeMessageOptions === message.id" class="message-options-menu">
+                        <button class="msg-menu-item" @click="handleReplyMsg(message)">Responder</button>
+                        <button class="msg-menu-item" @click="handleCopyMsg(message)">Copiar</button>
+                        <button v-if="message.is_mine" class="msg-menu-item" @click="handleEditMsg(message)">Editar</button>
+                        <button v-if="message.is_mine" class="msg-menu-item delete" @click="handleDeleteMsg(message)">Eliminar</button>
+                        <button v-if="!message.is_mine" class="msg-menu-item report" @click="handleReportMsg(message)">Reportar</button>
+                      </div>
+                    </div>
+                    
+                    <div v-if="message.reply_to" class="replied-box">
+                      <div class="replied-sender">{{ message.reply_to.sender_name }}</div>
+                      <div class="replied-text">{{ truncate(message.reply_to.contenido, 50) }}</div>
+                    </div>
+                    
+                    <img v-if="message.media_url && message.media_type === 'image'" :src="message.media_url" class="message-media" />
+                    <video v-else-if="message.media_url && message.media_type === 'video'" :src="message.media_url" controls class="message-media"></video>
+
+                    <p v-if="message.contenido">{{ message.contenido }}</p>
+                    <p v-if="message.editado" class="edited-label">(editado)</p>
+                    
+                    <div class="bubble-footer">
+                      <span class="bubble-time">{{ formatTime(message.created_at) }}</span>
+                      <svg v-if="message.is_mine && message.leido" viewBox="0 0 16 15" class="check-icon read">
+                        <path d="M15.01 3.316l-.478-.372a.365.365 0 0 0-.51.063L8.666 9.88a.32.32 0 0 1-.484.032l-.358-.325a.319.319 0 0 0-.484.032l-.378.48a.418.418 0 0 0 .036.54l1.32 1.267a.32.32 0 0 0 .484-.034l6.272-8.048a.366.366 0 0 0-.064-.512zm-4.1 0l-.478-.372a.365.365 0 0 0-.51.063L4.566 9.88a.32.32 0 0 1-.484.032L1.891 7.769a.366.366 0 0 0-.515.006l-.423.433a.364.364 0 0 0 .006.514l3.258 3.185c.143.14.361.125.484-.033l6.272-8.048a.365.365 0 0 0-.063-.51z"/>
+                      </svg>
+                      <svg v-else-if="message.is_mine" viewBox="0 0 12 11" class="check-icon">
+                        <path d="M11.1 2.9L9.8 1.7 4.5 7.1 1.4 4 0 5.4l4.5 4.5z"/>
+                      </svg>
                     </div>
                   </div>
-                  
-                  <div v-if="message.reply_to" class="replied-box">
-                    <div class="replied-sender">{{ message.reply_to.sender_name }}</div>
-                    <div class="replied-text">{{ truncate(message.reply_to.contenido, 50) }}</div>
-                  </div>
-                  
-                  <img v-if="message.media_url && message.media_type === 'image'" :src="message.media_url" class="message-media" />
-                  <video v-else-if="message.media_url && message.media_type === 'video'" :src="message.media_url" controls class="message-media"></video>
-
-                  <p v-if="message.contenido">{{ message.contenido }}</p>
-                  <p v-if="message.editado" class="edited-label">(editado)</p>
-                  
-                  <div class="bubble-footer">
-                    <span class="bubble-time">{{ formatTime(message.created_at) }}</span>
-                    <svg v-if="message.is_mine && message.leido" viewBox="0 0 16 15" class="check-icon read">
-                      <path d="M15.01 3.316l-.478-.372a.365.365 0 0 0-.51.063L8.666 9.88a.32.32 0 0 1-.484.032l-.358-.325a.319.319 0 0 0-.484.032l-.378.48a.418.418 0 0 0 .036.54l1.32 1.267a.32.32 0 0 0 .484-.034l6.272-8.048a.366.366 0 0 0-.064-.512zm-4.1 0l-.478-.372a.365.365 0 0 0-.51.063L4.566 9.88a.32.32 0 0 1-.484.032L1.891 7.769a.366.366 0 0 0-.515.006l-.423.433a.364.364 0 0 0 .006.514l3.258 3.185c.143.14.361.125.484-.033l6.272-8.048a.365.365 0 0 0-.063-.51z"/>
-                    </svg>
-                    <svg v-else-if="message.is_mine" viewBox="0 0 12 11" class="check-icon">
-                      <path d="M11.1 2.9L9.8 1.7 4.5 7.1 1.4 4 0 5.4l4.5 4.5z"/>
-                    </svg>
-                  </div>
                 </div>
-              </div>
+              </template>
             </div>
             
             <div v-if="activeConversation.other_user.is_typing" class="typing-indicator-container">
@@ -318,6 +322,41 @@ const route = useRoute()
 const conversations = ref([])
 const activeConversation = ref(null)
 const messages = ref([])
+
+const groupedMessages = computed(() => {
+  const groups = [];
+  let currentDate = null;
+
+  messages.value.forEach(msg => {
+    let dStr;
+    try {
+      const d = new Date(msg.created_at);
+      if(isNaN(d.getTime())) {
+         dStr = msg.created_at_full ? msg.created_at_full.split(' ')[0] : 'Desconocido';
+      } else {
+         const today = new Date();
+         const isToday = d.getDate() === today.getDate() && d.getMonth() === today.getMonth() && d.getFullYear() === today.getFullYear();
+         const yesterday = new Date(today);
+         yesterday.setDate(yesterday.getDate() - 1);
+         const isYesterday = d.getDate() === yesterday.getDate() && d.getMonth() === yesterday.getMonth() && d.getFullYear() === yesterday.getFullYear();
+         
+         if (isToday) dStr = 'Hoy';
+         else if (isYesterday) dStr = 'Ayer';
+         else dStr = new Intl.DateTimeFormat('es-MX', { year: 'numeric', month: 'long', day: 'numeric' }).format(d);
+      }
+    } catch(e) {
+      dStr = 'Desconocido';
+    }
+
+    if (dStr !== currentDate) {
+      groups.push({ type: 'divider', dateLabel: dStr, id: 'divider-' + dStr });
+      currentDate = dStr;
+    }
+    groups.push({ type: 'message', ...msg });
+  });
+  return groups;
+});
+
 const newMessage = ref('')
 const mediaFile = ref(null)
 const loadingConversations = ref(false)
@@ -467,11 +506,6 @@ const isAtBottom = () => {
   if (!messagesArea.value) return true
   const { scrollTop, scrollHeight, clientHeight } = messagesArea.value
   return scrollHeight - scrollTop - clientHeight < 100
-}
-
-const scrollToBottom = () => {
-  if (!messagesArea.value) return
-  messagesArea.value.scrollTop = messagesArea.value.scrollHeight
 }
 
 // Abrir o crear conversación con un usuario por su ID
@@ -1189,6 +1223,23 @@ const truncate = (text, length) => {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+.date-divider {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0;
+}
+
+.date-divider span {
+  background: var(--bg-layout);
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
 .message-bubble {
