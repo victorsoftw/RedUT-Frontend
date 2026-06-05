@@ -45,7 +45,7 @@
                 <span class="badge" :class="(item.tipo || item.categoria || '').toLowerCase()">{{ item.tipo || item.categoria }}</span>
               </div>
               <div class="item-author" v-if="item.author">
-                <img :src="getAuthorAvatar(item.author)" class="author-avatar-small" alt="author" />
+                <img :src="getAuthorAvatar(item.author)" @error="$event.target.src='/avatar-default.svg'" class="author-avatar-small" alt="author" />
                 <div class="author-details">
                   <span class="author-name">{{ item.author.nombre }} {{ item.author.apellidos }}</span>
                   <span class="author-email">{{ item.author.email || item.author.correo }}</span>
@@ -137,13 +137,15 @@ const viewedThisSession = new Set()
 const getImageUrl = (path) => {
   if (!path) return '';
   if (path.startsWith('http')) return path;
-  return import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + encodeURIComponent(path);
+  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+  return apiUrl.replace('/api', '') + '/media/file?path=' + encodeURIComponent(path);
 }
 
 const getAuthorAvatar = (author) => {
   if (!author || !author.foto) return '/avatar-default.svg';
   if (author.foto.startsWith('http')) return author.foto;
-  return import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + encodeURIComponent(author.foto);
+  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+  return apiUrl.replace('/api', '') + '/media/file?path=' + encodeURIComponent(author.foto);
 }
 
 const formatDateTime = (dateStr) => {

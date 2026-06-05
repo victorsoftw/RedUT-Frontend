@@ -19,6 +19,7 @@
           <span class="comment-time">{{ comment.created_at }}</span>
           
           <button 
+            v-if="canReact"
             :class="['action-btn', { liked: isLiked }]" 
             @click="toggleLike"
           >
@@ -94,6 +95,7 @@
                   
                   <!-- ✅ Likes en respuestas -->
                   <button 
+                    v-if="canReact"
                     :class="['action-btn', { liked: reply.user_liked }]" 
                     @click="toggleReplyLike(reply)"
                   >
@@ -147,6 +149,14 @@ const props = defineProps({
   postId: {
     type: Number,
     required: true
+  },
+  canReact: {
+    type: Boolean,
+    default: true
+  },
+  targetType: {
+    type: String,
+    default: 'post'
   }
 })
 
@@ -231,7 +241,7 @@ const handleReplySubmit = async () => {
   if (!replyText.value.trim()) return
 
   try {
-    const response = await addReply(props.postId, props.comment.id, replyText.value)
+    const response = await addReply(props.postId, props.comment.id, replyText.value, props.targetType)
     
     const newReply = response.reply || response
     
@@ -264,7 +274,7 @@ const handleDelete = () => {
 
 const handleReplyDelete = async (replyId) => {
   try {
-    await deleteReply(props.postId, props.comment.id, replyId)
+    await deleteReply(props.postId, props.comment.id, replyId, props.targetType)
     replies.value = replies.value.filter(r => r.id !== replyId)
     emit('replyDeleted')
   } catch (error) {

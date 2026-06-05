@@ -61,7 +61,7 @@
               </div>
             </div>
             <div class="item-author" v-if="evento.author">
-              <img :src="getImageUrl(evento.author.foto)" class="author-avatar-small" alt="author" />
+              <img :src="getAuthorAvatar(evento.author)" @error="$event.target.src='/avatar-default.svg'" class="author-avatar-small" alt="author" />
               <div class="author-details">
                 <span class="author-name">{{ evento.author.nombre }} {{ evento.author.apellidos }}</span>
                 <span class="author-email">{{ evento.author.email || evento.author.correo }}</span>
@@ -289,12 +289,20 @@ export default {
     getImageUrl(path) {
       if (!path) return '';
       if (path.startsWith('http')) return path;
-      return import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + path;
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+      return apiUrl.replace('/api', '') + '/media/file?path=' + encodeURIComponent(path);
+    },
+    getAuthorAvatar(author) {
+      if (!author || !author.foto) return '/avatar-default.svg';
+      if (author.foto.startsWith('http')) return author.foto;
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+      return apiUrl.replace('/api', '') + '/media/file?path=' + encodeURIComponent(author.foto);
     },
     getFileUrl(path) {
       if (!path) return '';
       if (path.startsWith('http')) return path;
-      return import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + path;
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+      return apiUrl.replace('/api', '') + '/media/file?path=' + encodeURIComponent(path);
     },
     formatDateTime(dateStr) {
       if(!dateStr) return 'Por definir'

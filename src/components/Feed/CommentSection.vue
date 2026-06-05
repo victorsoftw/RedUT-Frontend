@@ -44,6 +44,8 @@
         :key="comment.id"
         :comment="comment"
         :post-id="postId"
+        :target-type="targetType"
+        :can-react="canReact"
         @deleted="handleDeleteComment"
         @replied="handleReplyAdded"
         @replyDeleted="handleReplyDeleted"
@@ -81,6 +83,10 @@ const props = defineProps({
   targetType: {
     type: String,
     default: 'post'
+  },
+  canReact: {
+    type: Boolean,
+    default: true
   }
 })
 

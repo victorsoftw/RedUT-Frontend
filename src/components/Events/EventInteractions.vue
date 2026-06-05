@@ -68,6 +68,7 @@
         v-if="showComments"
         :post-id="item.id"
         :target-type="item.type"
+        :can-react="canReact"
         @commented="handleCommented"
         @commentDeleted="handleCommentDeleted"
         @replyAdded="handleReplyAdded"
