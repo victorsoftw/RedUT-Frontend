@@ -60,14 +60,9 @@
         />
 
         <!-- Load more -->
-        <div v-if="hasMorePosts" class="load-more-section">
-          <button @click="loadMorePosts" class="btn-load-more" :disabled="loadingMore">
-            <span v-if="loadingMore">
-              <div class="spinner-small"></div>
-              Cargando...
-            </span>
-            <span v-else>Ver más publicaciones</span>
-          </button>
+        <div v-if="loadingMore" class="load-more-section">
+          <div class="spinner-small"></div>
+          <span>Cargando más publicaciones...</span>
         </div>
       </template>
 
@@ -96,7 +91,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { getPosts, deletePost } from '../services/posts'
 import PostCard from '../components/Feed/PostCard.vue'
 import CreatePostModal from '../components/Feed/CreatePostModal.vue'
@@ -124,7 +119,19 @@ onMounted(async () => {
     }
   }
   await loadPosts()
+  window.addEventListener('scroll', handleScroll)
 })
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
+
+const handleScroll = () => {
+  const bottomOfWindow = window.innerHeight + window.scrollY >= document.documentElement.offsetHeight - 800
+  if (bottomOfWindow && hasMorePosts.value && !loadingMore.value) {
+    loadMorePosts()
+  }
+}
 
 const loadPosts = async () => {
   loading.value = true
@@ -304,6 +311,9 @@ const getEmptyStateMessage = () => {
   padding: 0.3rem;
   margin-bottom: 1.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  position: sticky;
+  top: 70px;
+  z-index: 100;
 }
 
 .filter-btn {
