@@ -92,6 +92,7 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted, onActivated, onDeactivated, computed, nextTick } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
 import { getPosts, deletePost } from '../services/posts'
 import PostCard from '../components/Feed/PostCard.vue'
 import CreatePostModal from '../components/Feed/CreatePostModal.vue'
@@ -139,13 +140,14 @@ onActivated(async () => {
 
 onDeactivated(() => {
   window.removeEventListener('scroll', handleScroll)
-  // Se guarda también aquí por si acaso
+})
+
+onBeforeRouteLeave((to, from, next) => {
   savedScrollPosition.value = window.scrollY
+  next()
 })
 
 const handleScroll = () => {
-  // Guardar la posición en cada scroll
-  savedScrollPosition.value = window.scrollY
   
   const bottomOfWindow = window.innerHeight + window.scrollY >= document.documentElement.offsetHeight - 800
   if (bottomOfWindow && hasMorePosts.value && !loadingMore.value) {
