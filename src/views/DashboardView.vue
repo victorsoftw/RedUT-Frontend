@@ -91,7 +91,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, onActivated, onDeactivated } from 'vue'
 import { getPosts, deletePost } from '../services/posts'
 import PostCard from '../components/Feed/PostCard.vue'
 import CreatePostModal from '../components/Feed/CreatePostModal.vue'
@@ -104,6 +104,9 @@ const showCreatePostModal = ref(false)
 const feedFilter = ref('todos')
 const currentPage = ref(1)
 const hasMorePosts = ref(false)
+const savedScrollPosition = ref(0)
+
+defineOptions({ name: 'DashboardView' })
 
 const userName = computed(() => {
   return currentUser.value?.nombre?.split(' ')[0] || 'Victor'
@@ -124,6 +127,16 @@ onMounted(async () => {
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+})
+
+onActivated(() => {
+  window.addEventListener('scroll', handleScroll)
+  window.scrollTo({ top: savedScrollPosition.value, behavior: 'instant' })
+})
+
+onDeactivated(() => {
+  window.removeEventListener('scroll', handleScroll)
+  savedScrollPosition.value = window.scrollY
 })
 
 const handleScroll = () => {
