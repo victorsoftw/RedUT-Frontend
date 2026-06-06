@@ -91,7 +91,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, onActivated, onDeactivated } from 'vue'
+import { ref, onMounted, onUnmounted, onActivated, onDeactivated, computed, nextTick } from 'vue'
 import { getPosts, deletePost } from '../services/posts'
 import PostCard from '../components/Feed/PostCard.vue'
 import CreatePostModal from '../components/Feed/CreatePostModal.vue'
@@ -129,17 +129,24 @@ onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
 })
 
-onActivated(() => {
+onActivated(async () => {
   window.addEventListener('scroll', handleScroll)
-  window.scrollTo({ top: savedScrollPosition.value, behavior: 'instant' })
+  await nextTick()
+  setTimeout(() => {
+    window.scrollTo({ top: savedScrollPosition.value, behavior: 'instant' })
+  }, 50)
 })
 
 onDeactivated(() => {
   window.removeEventListener('scroll', handleScroll)
+  // Se guarda también aquí por si acaso
   savedScrollPosition.value = window.scrollY
 })
 
 const handleScroll = () => {
+  // Guardar la posición en cada scroll
+  savedScrollPosition.value = window.scrollY
+  
   const bottomOfWindow = window.innerHeight + window.scrollY >= document.documentElement.offsetHeight - 800
   if (bottomOfWindow && hasMorePosts.value && !loadingMore.value) {
     loadMorePosts()

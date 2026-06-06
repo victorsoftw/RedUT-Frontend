@@ -40,7 +40,7 @@ export const useGlobalUnread = () => {
       // 3. Global Chat
       const user = JSON.parse(localStorage.getItem('user') || '{}')
       const channel = 'utc' // Hardcoded for now as default
-      const resGlobal = await api.get(`/global-messages/${channel}?limit=1`)
+      const resGlobal = await api.get(`/global-chat/${channel}?limit=1`)
       if (resGlobal.data?.messages?.length > 0) {
         // Exclude my own messages from triggering the badge
         const latestMsg = resGlobal.data.messages[0]
