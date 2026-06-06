@@ -440,7 +440,7 @@ const router = createRouter({
     scrollBehavior(to, from, savedPosition) {
         if (savedPosition) {
             return savedPosition
-        } else {
+        } else if (to.name !== 'Dashboard') {
             return { top: 0 }
         }
     }

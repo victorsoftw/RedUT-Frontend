@@ -156,11 +156,7 @@
 
       <!-- Contenido principal -->
       <main class="main-content">
-        <router-view v-slot="{ Component }">
-          <keep-alive include="DashboardView">
-            <component :is="Component" />
-          </keep-alive>
-        </router-view>
+        <slot />
       </main>
 
       <!-- Sidebar derecho -->

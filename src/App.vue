@@ -1,7 +1,10 @@
-<!-- frontend/src/App.vue -->
 <template>
   <component :is="layout">
-    <router-view />
+    <router-view v-slot="{ Component }">
+      <keep-alive include="DashboardView">
+        <component :is="Component" />
+      </keep-alive>
+    </router-view>
   </component>
 </template>
 

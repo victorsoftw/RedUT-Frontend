@@ -94,7 +94,7 @@
 
       <!-- Contenido principal -->
       <main class="main-content">
-        <RouterView />
+        <slot />
       </main>
 
     </div>

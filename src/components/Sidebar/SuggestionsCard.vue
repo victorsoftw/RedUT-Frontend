@@ -18,7 +18,7 @@
       <button 
         :class="['filter-btn', { active: filter === 'otras' }]"
         @click="changeFilter('otras')"
-      >Otras</button>
+      >Otras Carreras</button>
     </div>
 
     <p class="card-subtitle">
@@ -89,7 +89,7 @@ const changeFilter = (newFilter) => {
 const loadSuggestions = async () => {
   loading.value = true
   try {
-    const response = await getSuggestions(5, filter.value)
+    const response = await getSuggestions(3, filter.value)
     
     console.log('📥 Response COMPLETO:', response)
     console.log('📥 response.suggestions:', response.suggestions)
@@ -108,8 +108,8 @@ const loadSuggestions = async () => {
     console.log('📋 usersList:', usersList)
     console.log('📋 usersList.length:', usersList.length)
     
-    // Limitar a 5
-    suggestions.value = usersList.slice(0, 5)
+    // Limitar a 3
+    suggestions.value = usersList.slice(0, 3)
     
     console.log('✅ suggestions.value:', suggestions.value)
     console.log('✅ Cantidad final:', suggestions.value.length)
