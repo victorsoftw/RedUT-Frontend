@@ -265,6 +265,18 @@ onUnmounted(() => {
   box-shadow: 0 0 0 3px var(--shadow-color);
 }
 
+.search-input-wrapper.is-focused .search-input {
+  color: var(--text-main);
+}
+
+.search-input-wrapper.is-focused .search-icon {
+  color: var(--text-secondary);
+}
+
+.search-input-wrapper.is-focused .search-input::placeholder {
+  color: var(--text-secondary);
+}
+
 .search-icon {
   width: 18px;
   height: 18px;

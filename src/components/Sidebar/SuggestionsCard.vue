@@ -10,7 +10,20 @@
       </button>
     </div>
     
-    <p class="card-subtitle">Conecta con más estudiantes de tu carrera</p>
+    <div class="filter-controls">
+      <button 
+        :class="['filter-btn', { active: filter === 'carrera' }]"
+        @click="changeFilter('carrera')"
+      >Mi Carrera</button>
+      <button 
+        :class="['filter-btn', { active: filter === 'otras' }]"
+        @click="changeFilter('otras')"
+      >Otras</button>
+    </div>
+
+    <p class="card-subtitle">
+      {{ filter === 'carrera' ? 'Conecta con más estudiantes de tu carrera' : 'Conecta con estudiantes de toda la universidad' }}
+    </p>
 
     <!-- Loading state -->
     <div v-if="loading" class="loading-state">
@@ -66,11 +79,17 @@ import { getSuggestions, followUser } from '../../services/users' // ✅ IMPORTA
 const suggestions = ref([])
 const loading = ref(true)
 const followingIds = ref(new Set())
+const filter = ref('carrera')
+
+const changeFilter = (newFilter) => {
+  filter.value = newFilter
+  loadSuggestions()
+}
 
 const loadSuggestions = async () => {
   loading.value = true
   try {
-    const response = await getSuggestions(5)
+    const response = await getSuggestions(5, filter.value)
     
     console.log('📥 Response COMPLETO:', response)
     console.log('📥 response.suggestions:', response.suggestions)
@@ -201,6 +220,31 @@ onMounted(() => {
   font-size: 0.85rem;
   color: var(--text-secondary);
   margin: 0 0 1rem 0;
+}
+
+.filter-controls {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.filter-controls .filter-btn {
+  flex: 1;
+  padding: 0.4rem;
+  border: 1px solid var(--border-color);
+  background: var(--bg-layout);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-controls .filter-btn.active {
+  background: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
 }
 
 .loading-state {

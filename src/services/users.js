@@ -62,9 +62,9 @@ export const searchUsers = async (query) => {
 /**
  * Obtener sugerencias de usuarios
  */
-export const getSuggestions = async (limit = 5) => {
+export const getSuggestions = async (limit = 5, filter = 'carrera') => {
   const response = await api.get('/users/suggestions', {
-    params: { limit }
+    params: { limit, filter, t: Date.now() }
   })
   return response.data
 }
