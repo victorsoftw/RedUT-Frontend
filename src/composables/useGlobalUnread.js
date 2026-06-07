@@ -57,7 +57,7 @@ export const useGlobalUnread = () => {
       }
 
       // 5. Marketplace
-      const resMarket = await api.get('/products')
+      const resMarket = await api.get('/marketplace')
       if (resMarket.data?.data?.length > 0) {
         unreadState.marketplace = checkIsUnread('marketplace', resMarket.data.data[0].created_at)
       }
