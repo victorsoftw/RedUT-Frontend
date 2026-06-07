@@ -98,8 +98,8 @@
               </a>
             </div>
 
-            <!-- Interacciones (Reacciones y Comentarios) -->
-            <EventInteractions :item="item" />
+            <!-- Interacciones (Reacciones y Comentarios) (Movido a V2) -->
+            <!-- <EventInteractions :item="item" /> -->
           </div>
         </div>
       </div>

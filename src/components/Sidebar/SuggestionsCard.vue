@@ -15,10 +15,10 @@
         :class="['filter-btn', { active: filter === 'carrera' }]"
         @click="changeFilter('carrera')"
       >Mi Carrera</button>
-      <button 
+      <!-- <button 
         :class="['filter-btn', { active: filter === 'otras' }]"
         @click="changeFilter('otras')"
-      >Otras Carreras</button>
+      >Otras Carreras</button> -->
     </div>
 
     <p class="card-subtitle">
