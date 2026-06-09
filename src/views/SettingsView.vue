@@ -10,7 +10,7 @@
           <h1>Configuración</h1>
           <p class="header-subtitle">Administra tu cuenta y preferencias</p>
           <span v-if="memberSince" class="member-since-chip">
-            📅 Miembro desde {{ memberSince }}
+            <Calendar class="w-4 h-4" /> Miembro desde {{ memberSince }}
           </span>
         </div>
       </div>
@@ -23,7 +23,7 @@
           :class="['tab-btn', { active: activeTab === tab.id }]"
           @click="activeTab = tab.id"
         >
-          <span class="tab-icon">{{ tab.icon }}</span>
+          <span class="tab-icon"><component :is="tab.icon" class="w-5 h-5" /></span>
           <span class="tab-label">{{ tab.label }}</span>
         </button>
       </div>
@@ -71,6 +71,7 @@ import SecuritySettings from '../components/Settings/SecuritySettings.vue'
 import NotificationsSettings from '../components/Settings/NotificationsSettings.vue'
 import ReportSettings from '../components/Settings/ReportSettings.vue'
 import { getMyProfile } from '../services/profile'
+import { Settings, Lock, Shield, Bell, Flag, Calendar } from 'lucide-vue-next'
 
 const activeTab = ref('general')
 const userSettings = ref({})
@@ -78,11 +79,11 @@ const userProfile = ref({})
 
 // Tabs: sin "Cuenta" (eliminada según el plan)
 const tabs = [
-  { id: 'general', label: 'General', icon: '⚙️' },
-  { id: 'privacy', label: 'Privacidad', icon: '🔒' },
-  { id: 'security', label: 'Seguridad', icon: '🛡️' },
-  { id: 'notifications', label: 'Notificaciones', icon: '🔔' },
-  { id: 'reports', label: 'Mis Reportes', icon: '🚩' },
+  { id: 'general', label: 'General', icon: Settings },
+  { id: 'privacy', label: 'Privacidad', icon: Lock },
+  { id: 'security', label: 'Seguridad', icon: Shield },
+  { id: 'notifications', label: 'Notificaciones', icon: Bell },
+  { id: 'reports', label: 'Mis Reportes', icon: Flag },
 ]
 
 // "Miembro desde" extraído del perfil (se muestra en el header)
@@ -222,8 +223,15 @@ const handleProfileUpdated = (updatedProfile) => {
 }
 
 .tab-icon {
-  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+
+.w-4 { width: 1rem; }
+.h-4 { height: 1rem; }
+.w-5 { width: 1.25rem; }
+.h-5 { height: 1.25rem; }
 
 .tab-label {
   font-weight: 600;

@@ -40,7 +40,7 @@
             <div class="seller-info">
               <span class="seller-name">{{ product.seller?.nombre || product.seller?.username }}</span>
               <span class="seller-rating">
-                ⭐ {{ product.seller?.rating || 'Nuevo Vendedor' }}
+                <Star class="inline-icon w-4 h-4 text-yellow-500" /> {{ product.seller?.rating || 'Nuevo Vendedor' }}
               </span>
             </div>
             <div class="icon-right">➔</div>
@@ -63,14 +63,14 @@
           <!-- Botones de Acción -->
           <div class="action-buttons" v-if="!isOwnProduct">
             <button class="btn-primary" @click="contactSeller" :disabled="product.estado === 'vendido' || product.status === 'sold'">
-              💬 Enviar Mensaje
+              <MessageCircle class="inline-icon w-5 h-5" /> Enviar Mensaje
             </button>
             <button class="btn-secondary" @click="toggleFavorite">
-              <span v-if="isFavorite">💖 Guardado</span>
-              <span v-else>🤍 Guardar</span>
+              <span v-if="isFavorite"><Heart class="inline-icon w-5 h-5 fill-current text-red-500" /> Guardado</span>
+              <span v-else><Heart class="inline-icon w-5 h-5" /> Guardar</span>
             </button>
             <button class="btn-icon report-btn" @click="reportProduct" title="Reportar">
-              🚩
+              <Flag class="w-5 h-5" />
             </button>
           </div>
           
@@ -106,6 +106,7 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { toggleFavorite as toggleFavApi, deleteProduct, updateProduct } from '@/services/marketplace'
 import ReportModal from '@/components/Common/ReportModal.vue'
+import { Star, MessageCircle, Heart, Flag } from 'lucide-vue-next'
 
 const props = defineProps({
   product: {
@@ -339,6 +340,15 @@ const deleteItem = async () => {
   .product-gallery { height: 350px; flex: none; }
   .product-details { padding: 1.5rem; }
 }
+
+.w-4 { width: 1rem; }
+.h-4 { height: 1rem; }
+.w-5 { width: 1.25rem; }
+.h-5 { height: 1.25rem; }
+.text-yellow-500 { color: #eab308; }
+.text-red-500 { color: #ef4444; }
+.fill-current { fill: currentColor; }
+.inline-icon { display: inline-block; vertical-align: middle; margin-top: -2px; margin-right: 4px; }
 </style>
 
 

@@ -5,7 +5,7 @@
     <!-- Header de página -->
     <div class="page-header">
       <div class="page-header-left">
-        <h1 class="page-title">📊 Dashboard</h1>
+        <h1 class="page-title"><BarChart class="inline-icon w-8 h-8" /> Dashboard</h1>
         <p class="page-subtitle">Panel de estadísticas generales de RedUT</p>
       </div>
       <div class="page-header-right">
@@ -15,8 +15,8 @@
           <option value="90">Últimos 90 días</option>
         </select>
         <button @click="exportPdf" class="btn-export" :disabled="exportLoading">
-          <span v-if="exportLoading">⏳ Generando...</span>
-          <span v-else>📄 Exportar PDF</span>
+          <span v-if="exportLoading"><Hourglass class="inline-icon w-4 h-4" /> Generando...</span>
+          <span v-else><FileText class="inline-icon w-4 h-4" /> Exportar PDF</span>
         </button>
       </div>
     </div>
@@ -29,7 +29,7 @@
 
     <!-- Estado: Error -->
     <div v-else-if="error" class="error-state">
-      <span class="error-icon">⚠️</span>
+      <AlertTriangle class="error-icon w-12 h-12 inline-icon" />
       <h3>Error al cargar estadísticas</h3>
       <p>{{ error }}</p>
       <button @click="loadStats" class="btn-retry">Intentar de nuevo</button>
@@ -41,7 +41,7 @@
       <!-- ====================================== -->
       <div class="kpi-grid">
         <div class="kpi-card kpi-users">
-          <div class="kpi-icon">👥</div>
+          <Users class="kpi-icon w-8 h-8 inline-icon" />
           <div class="kpi-content">
             <p class="kpi-label">Total Usuarios</p>
             <p class="kpi-value">{{ formatNumber(stats.total_users) }}</p>
@@ -51,7 +51,7 @@
         </div>
 
         <div class="kpi-card kpi-posts">
-          <div class="kpi-icon">📝</div>
+          <FileText class="kpi-icon w-8 h-8 inline-icon" />
           <div class="kpi-content">
             <p class="kpi-label">Publicaciones</p>
             <p class="kpi-value">{{ formatNumber(stats.total_posts) }}</p>
@@ -60,7 +60,7 @@
         </div>
 
         <div class="kpi-card kpi-comments">
-          <div class="kpi-icon">💬</div>
+          <MessageCircle class="kpi-icon w-8 h-8 inline-icon" />
           <div class="kpi-content">
             <p class="kpi-label">Comentarios</p>
             <p class="kpi-value">{{ formatNumber(stats.total_comments) }}</p>
@@ -69,7 +69,7 @@
         </div>
 
         <div class="kpi-card kpi-reports" :class="{ 'kpi-alert': stats.pending_reports > 0 }">
-          <div class="kpi-icon">🚩</div>
+          <Flag class="kpi-icon w-8 h-8 inline-icon" />
           <div class="kpi-content">
             <p class="kpi-label">Reportes Pendientes</p>
             <p class="kpi-value">{{ formatNumber(stats.pending_reports) }}</p>
@@ -81,7 +81,7 @@
         </div>
 
         <div class="kpi-card kpi-realtime">
-          <div class="kpi-icon">🟢</div>
+          <Activity class="kpi-icon w-8 h-8 inline-icon" />
           <div class="kpi-content">
             <p class="kpi-label">En Línea Ahora</p>
             <p class="kpi-value">{{ realtime.online_users ?? '—' }}</p>
@@ -91,7 +91,7 @@
         </div>
 
         <div class="kpi-card kpi-today">
-          <div class="kpi-icon">🌅</div>
+          <Sun class="kpi-icon w-8 h-8 inline-icon" />
           <div class="kpi-content">
             <p class="kpi-label">Nuevos Hoy</p>
             <p class="kpi-value">{{ stats.new_users_today }}</p>
@@ -107,7 +107,7 @@
 
         <!-- Gráfica de Crecimiento de Usuarios -->
         <div class="chart-card chart-wide">
-          <h3 class="chart-title">📈 Crecimiento de Usuarios (Últimos {{ selectedDays }} días)</h3>
+          <h3 class="chart-title"><TrendingUp class="inline-icon w-5 h-5" /> Crecimiento de Usuarios (Últimos {{ selectedDays }} días)</h3>
           <div class="bar-chart" v-if="charts.user_growth?.length > 0">
             <div
               v-for="point in charts.user_growth"
@@ -128,7 +128,7 @@
 
         <!-- Distribución por Carrera -->
         <div class="chart-card">
-          <h3 class="chart-title">🎓 Usuarios por Carrera (Top 5)</h3>
+          <h3 class="chart-title"><GraduationCap class="inline-icon w-5 h-5" /> Usuarios por Carrera (Top 5)</h3>
           <div class="donut-list" v-if="topCareers.length > 0">
             <div
               v-for="(career, i) in topCareers.slice(0, 5)"
@@ -159,7 +159,7 @@
 
         <!-- Usuarios Más Activos -->
         <div class="top-card">
-          <h3 class="top-title">🏆 Estudiantes Más Activos</h3>
+          <h3 class="top-title"><Trophy class="inline-icon w-5 h-5" /> Estudiantes Más Activos</h3>
           <div v-if="filteredActiveUsers.length > 0" class="top-list">
             <div v-for="(user, i) in filteredActiveUsers" :key="user.id" class="top-item">
               <span class="top-pos" :class="`pos-${i+1}`">{{ i + 1 }}</span>
@@ -175,7 +175,7 @@
 
         <!-- Usuarios Más Reportados -->
         <div class="top-card">
-          <h3 class="top-title">⚠️ Más Reportados</h3>
+          <h3 class="top-title"><AlertTriangle class="inline-icon w-5 h-5" /> Más Reportados</h3>
           <div v-if="topReportedUsers.length > 0" class="top-list">
             <div v-for="(user, i) in topReportedUsers" :key="user.id" class="top-item">
               <span class="top-pos pos-warn">{{ i + 1 }}</span>
@@ -193,7 +193,7 @@
 
         <!-- Publicaciones Más Populares -->
         <div class="top-card">
-          <h3 class="top-title">🔥 Publicaciones Populares</h3>
+          <h3 class="top-title"><Flame class="inline-icon w-5 h-5" /> Publicaciones Populares</h3>
           <div v-if="topPosts.length > 0" class="top-list">
             <div v-for="(post, i) in topPosts" :key="post.id" class="top-item">
               <span class="top-pos" :class="`pos-${i+1}`">{{ i + 1 }}</span>
@@ -201,7 +201,7 @@
                 <p class="top-name">{{ truncate(post.texto, 50) }}</p>
                 <p class="top-meta">ID #{{ post.id }}</p>
               </div>
-              <span class="top-badge">❤️ {{ post.likes_count }}</span>
+              <span class="top-badge"><Heart class="inline-icon w-3 h-3 fill-current" /> {{ post.likes_count }}</span>
             </div>
           </div>
           <p v-else class="empty-top">Sin datos disponibles.</p>
@@ -215,6 +215,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { getDashboardStats, getRealTimeStats } from '@/services/admin'
+import { BarChart, Hourglass, FileText, AlertTriangle, Users, MessageCircle, Flag, Activity, Sun, TrendingUp, GraduationCap, Trophy, Flame, Heart } from 'lucide-vue-next'
 
 const loading = ref(true)
 const error = ref(null)
@@ -426,7 +427,7 @@ onMounted(() => {
 .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
 .kpi-card.kpi-alert { border-color: #e74c3c; box-shadow: 0 0 0 2px rgba(231,76,60,0.15); }
 
-.kpi-icon { font-size: 2rem; }
+.kpi-icon { display: flex; align-items: center; justify-content: center; margin-bottom: 0.5rem; }
 .kpi-label { font-size: 0.8rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
 .kpi-value { font-size: 2rem; font-weight: 800; color: var(--text-main); margin: 0; line-height: 1; }
 .kpi-sub { font-size: 0.8rem; color: var(--text-secondary); margin: 0; }
@@ -621,6 +622,19 @@ onMounted(() => {
   .btn-export, .kpi-refresh-btn, .see-all-link { display: none; }
   .admin-dashboard { background: white; color: #000; }
 }
+
+.w-4 { width: 1rem; }
+.h-4 { height: 1rem; }
+.w-5 { width: 1.25rem; }
+.h-5 { height: 1.25rem; }
+.w-6 { width: 1.5rem; }
+.h-6 { height: 1.5rem; }
+.w-8 { width: 2rem; }
+.h-8 { height: 2rem; }
+.w-12 { width: 3rem; }
+.h-12 { height: 3rem; }
+.inline-icon { display: inline-block; vertical-align: middle; margin-top: -2px; margin-right: 4px; }
+.fill-current { fill: currentColor; }
 </style>
 
 

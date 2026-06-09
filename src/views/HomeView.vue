@@ -77,7 +77,7 @@
         <div class="right-panel">
           <div class="info-card">
             <div class="logo-container">
-              <img src="../assets/Logo_RedUT2.png" alt="RedUT" class="logo" />
+              <img src="../assets/RU.png" alt="RedUT" class="logo" />
             </div>
             
             <h3 class="card-title">¡Bienvenido a RedUT!</h3>
@@ -125,14 +125,7 @@
               <p class="cta-text">
                 Para comenzar, regístrate a continuación. Si ya te has registrado, puedes iniciar sesión.
               </p>
-              <div class="cta-buttons">
-                <RouterLink to="/register" class="btn-primary-solid">
-                  Registrarse
-                </RouterLink>
-                <RouterLink to="/login" class="btn-secondary-outline">
-                  Iniciar Sesión
-                </RouterLink>
-              </div>
+              
             </div>
 
             <p class="footer-text">
@@ -424,6 +417,7 @@ const handleForgotPassword = () => {
   width: 100px;
   height: auto;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+  border-radius: 70px;
 }
 
 .card-title {
@@ -601,5 +595,3 @@ const handleForgotPassword = () => {
   }
 }
 </style>
-
-

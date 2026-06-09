@@ -10,7 +10,7 @@
       <div class="notif-block">
         <div class="notif-block-header">
           <div class="notif-block-info">
-            <h3 class="setting-label">✉️ Notificaciones por email</h3>
+            <h3 class="setting-label"><Mail class="w-5 h-5 inline-icon" /> Notificaciones por email</h3>
             <p class="setting-description">Recibe notificaciones importantes en tu correo electrónico</p>
           </div>
           <label class="toggle-switch">
@@ -26,7 +26,7 @@
             <label class="checkbox-item">
               <input type="checkbox" v-model="formData.notification_preferences.email_new_device" />
               <div class="checkbox-content">
-                <span class="checkbox-icon">🔐</span>
+                <span class="checkbox-icon"><Lock class="w-6 h-6" /></span>
                 <div>
                   <p class="checkbox-label">Inicio de sesión en nuevo dispositivo</p>
                   <p class="checkbox-description">Te avisamos si alguien inicia sesión desde un dispositivo diferente al tuyo</p>
@@ -37,7 +37,7 @@
             <label class="checkbox-item">
               <input type="checkbox" v-model="formData.notification_preferences.email_report_status" />
               <div class="checkbox-content">
-                <span class="checkbox-icon">📋</span>
+                <span class="checkbox-icon"><ClipboardList class="w-6 h-6" /></span>
                 <div>
                   <p class="checkbox-label">Actualización de estado de mis reportes</p>
                   <p class="checkbox-description">Información sobre el progreso de un reporte que realizaste</p>
@@ -48,7 +48,7 @@
             <label class="checkbox-item">
               <input type="checkbox" v-model="formData.notification_preferences.email_sanction" />
               <div class="checkbox-content">
-                <span class="checkbox-icon">⚖️</span>
+                <span class="checkbox-icon"><Scale class="w-6 h-6" /></span>
                 <div>
                   <p class="checkbox-label">Aviso de sanción recibida</p>
                   <p class="checkbox-description">Notificación si recibes una advertencia o suspensión</p>
@@ -63,7 +63,7 @@
       <div class="notif-block">
         <div class="notif-block-header">
           <div class="notif-block-info">
-            <h3 class="setting-label">🔔 Notificaciones push</h3>
+            <h3 class="setting-label"><Bell class="w-5 h-5 inline-icon" /> Notificaciones push</h3>
             <p class="setting-description">Recibe notificaciones en tiempo real en tu navegador y teléfono (como WhatsApp, Facebook, Instagram)</p>
           </div>
           <label class="toggle-switch">
@@ -79,7 +79,7 @@
             <label class="checkbox-item">
               <input type="checkbox" v-model="formData.notification_preferences.push_likes" />
               <div class="checkbox-content">
-                <span class="checkbox-icon">❤️</span>
+                <span class="checkbox-icon"><Heart class="w-6 h-6" /></span>
                 <div>
                   <p class="checkbox-label">Me gusta en mis publicaciones</p>
                   <p class="checkbox-description">Cuando alguien da me gusta a tus publicaciones</p>
@@ -90,7 +90,7 @@
             <label class="checkbox-item">
               <input type="checkbox" v-model="formData.notification_preferences.push_comments" />
               <div class="checkbox-content">
-                <span class="checkbox-icon">💬</span>
+                <span class="checkbox-icon"><MessageCircle class="w-6 h-6" /></span>
                 <div>
                   <p class="checkbox-label">Comentarios en mis publicaciones</p>
                   <p class="checkbox-description">Cuando alguien comenta en tus publicaciones</p>
@@ -101,7 +101,7 @@
             <label class="checkbox-item">
               <input type="checkbox" v-model="formData.notification_preferences.push_comment_replies" />
               <div class="checkbox-content">
-                <span class="checkbox-icon">↩️</span>
+                <span class="checkbox-icon"><Reply class="w-6 h-6" /></span>
                 <div>
                   <p class="checkbox-label">Respuestas a mis comentarios</p>
                   <p class="checkbox-description">Cuando alguien contesta un comentario tuyo</p>
@@ -112,7 +112,7 @@
             <label class="checkbox-item">
               <input type="checkbox" v-model="formData.notification_preferences.push_comment_likes" />
               <div class="checkbox-content">
-                <span class="checkbox-icon">👍</span>
+                <span class="checkbox-icon"><ThumbsUp class="w-6 h-6" /></span>
                 <div>
                   <p class="checkbox-label">Me gusta en mis comentarios</p>
                   <p class="checkbox-description">Cuando alguien da me gusta a un comentario tuyo</p>
@@ -123,7 +123,7 @@
             <label class="checkbox-item">
               <input type="checkbox" v-model="formData.notification_preferences.push_chat_replies" />
               <div class="checkbox-content">
-                <span class="checkbox-icon">🌍</span>
+                <span class="checkbox-icon"><Globe class="w-6 h-6" /></span>
                 <div>
                   <p class="checkbox-label">Respuestas en el chat universitario</p>
                   <p class="checkbox-description">Cuando alguien te responde en el chat universitario</p>
@@ -134,7 +134,7 @@
             <label class="checkbox-item">
               <input type="checkbox" v-model="formData.notification_preferences.push_messages" />
               <div class="checkbox-content">
-                <span class="checkbox-icon">✉️</span>
+                <span class="checkbox-icon"><MessageSquare class="w-6 h-6" /></span>
                 <div>
                   <p class="checkbox-label">Mensajes directos</p>
                   <p class="checkbox-description">Cuando recibes nuevos mensajes privados</p>
@@ -145,7 +145,7 @@
             <label class="checkbox-item">
               <input type="checkbox" v-model="formData.notification_preferences.push_message_requests" />
               <div class="checkbox-content">
-                <span class="checkbox-icon">📩</span>
+                <span class="checkbox-icon"><Inbox class="w-6 h-6" /></span>
                 <div>
                   <p class="checkbox-label">Solicitudes de mensaje nuevas</p>
                   <p class="checkbox-description">Cuando alguien te envía una solicitud de mensaje</p>
@@ -156,7 +156,7 @@
             <label class="checkbox-item">
               <input type="checkbox" v-model="formData.notification_preferences.push_follows" />
               <div class="checkbox-content">
-                <span class="checkbox-icon">👤</span>
+                <span class="checkbox-icon"><UserPlus class="w-6 h-6" /></span>
                 <div>
                   <p class="checkbox-label">Nuevos seguidores</p>
                   <p class="checkbox-description">Cuando alguien te sigue o envía solicitud de seguimiento</p>
@@ -167,7 +167,7 @@
             <label class="checkbox-item">
               <input type="checkbox" v-model="formData.notification_preferences.push_news" />
               <div class="checkbox-content">
-                <span class="checkbox-icon">📰</span>
+                <span class="checkbox-icon"><Newspaper class="w-6 h-6" /></span>
                 <div>
                   <p class="checkbox-label">Noticias y anuncios</p>
                   <p class="checkbox-description">Cuando el coordinador publica una noticia o anuncio nuevo</p>
@@ -178,7 +178,7 @@
             <label class="checkbox-item">
               <input type="checkbox" v-model="formData.notification_preferences.push_events" />
               <div class="checkbox-content">
-                <span class="checkbox-icon">📅</span>
+                <span class="checkbox-icon"><Calendar class="w-6 h-6" /></span>
                 <div>
                   <p class="checkbox-label">Eventos</p>
                   <p class="checkbox-description">Cuando el coordinador publica un nuevo evento</p>
@@ -208,6 +208,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { updateSettings } from '../../services/settings'
+import { Mail, Lock, ClipboardList, Scale, Bell, Heart, MessageCircle, Reply, ThumbsUp, Globe, MessageSquare, Inbox, UserPlus, Newspaper, Calendar } from 'lucide-vue-next'
 
 const props = defineProps({
   settings: {
@@ -422,9 +423,10 @@ const handleSubmit = async () => {
 }
 
 .checkbox-icon {
-  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  line-height: 1.3;
 }
 
 .checkbox-label {
@@ -566,6 +568,12 @@ const handleSubmit = async () => {
     text-align: center;
   }
 }
+
+.w-5 { width: 1.25rem; }
+.h-5 { height: 1.25rem; }
+.w-6 { width: 1.5rem; }
+.h-6 { height: 1.5rem; }
+.inline-icon { display: inline-block; vertical-align: middle; margin-top: -3px; margin-right: 4px; }
 </style>
 
 

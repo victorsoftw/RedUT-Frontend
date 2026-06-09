@@ -47,11 +47,11 @@
             <transition name="dropdown">
               <div v-if="showUserMenu" class="dropdown-menu">
                 <RouterLink to="/coordinador/perfil" class="dropdown-item" @click="showUserMenu = false">
-                  👤 Mi Perfil
+                  <User class="menu-icon-inline" /> Mi Perfil
                 </RouterLink>
                 <div class="dropdown-divider"></div>
                 <button @click="handleLogout" class="dropdown-item logout-btn">
-                  🚪 Cerrar Sesión
+                  <LogOut class="menu-icon-inline" /> Cerrar Sesión
                 </button>
               </div>
             </transition>
@@ -74,19 +74,19 @@
         </div>
         <nav class="sidebar-nav">
           <RouterLink to="/coordinador/dashboard" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">📊</span>
+            <span class="sidebar-icon"><LayoutDashboard class="lucide-icon" /></span>
             <span>Dashboard</span>
           </RouterLink>
           <RouterLink to="/coordinador/eventos" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">📅</span>
+            <span class="sidebar-icon"><Calendar class="lucide-icon" /></span>
             <span>Gestión de Eventos</span>
           </RouterLink>
           <RouterLink to="/coordinador/noticias" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">📢</span>
+            <span class="sidebar-icon"><Megaphone class="lucide-icon" /></span>
             <span>Noticias y Anuncios</span>
           </RouterLink>
           <RouterLink to="/coordinador/perfil" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">👤</span>
+            <span class="sidebar-icon"><User class="lucide-icon" /></span>
             <span>Mi Perfil</span>
           </RouterLink>
         </nav>
@@ -106,6 +106,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { logout } from '@/services/auth'
+import { User, LogOut, LayoutDashboard, Calendar, Megaphone } from 'lucide-vue-next'
 
 const router = useRouter()
 const user = ref(null)
@@ -336,7 +337,9 @@ onUnmounted(() => {
 }
 
 .dropdown-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.75rem 1rem;
   color: var(--text-main);
   text-decoration: none;
@@ -351,6 +354,12 @@ onUnmounted(() => {
 
 .dropdown-item:hover {
   background: var(--hover-bg);
+}
+
+.menu-icon-inline {
+  width: 18px;
+  height: 18px;
+  opacity: 0.8;
 }
 
 .dropdown-divider {
@@ -425,6 +434,14 @@ onUnmounted(() => {
 
 .sidebar-icon {
   font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lucide-icon {
+  width: 24px;
+  height: 24px;
 }
 
 /* === MAIN CONTENT === */

@@ -157,7 +157,7 @@ import CommentItem from './CommentItem.vue'
 import ReactionPicker from './ReactionPicker.vue'
 import ReactionsModal from './ReactionsModal.vue'
 import ReportModal from '../Common/ReportModal.vue'
-import { reactToPost } from '@/services/posts'
+import { reactToPost, removeReaction } from '@/services/posts'
 
 const props = defineProps({
   post: {
@@ -201,7 +201,8 @@ const getReactionText = () => {
       '😂': 'Me divierte',
       '😮': 'Me asombra',
       '😢': 'Me entristece',
-      '😡': 'Me enoja'
+      '😡': 'Me enoja',
+      '👎': 'No me gusta'
     }
     return reactions[localUserReaction.value] || 'Reaccionar'
   }
@@ -242,8 +243,9 @@ const getAuthorDisplayName = () => {
 }
 
 const handleReaction = async (emoji) => {
+  const oldReaction = localUserReaction.value
   try {
-    const oldReaction = localUserReaction.value
+    const isRemoving = oldReaction === emoji
     
     // Actualizar INMEDIATAMENTE en el frontend
     // Si tenía reacción anterior, restarla
@@ -255,16 +257,22 @@ const handleReaction = async (emoji) => {
       localReactionsTotal.value--
     }
     
-    // Agregar nueva reacción
-    if (!localReactions.value[emoji]) {
-      localReactions.value[emoji] = 0
+    if (isRemoving) {
+      localUserReaction.value = null
+      // Enviar al backend (en background) para quitar la reacción
+      await removeReaction(props.post.id)
+    } else {
+      // Agregar nueva reacción
+      if (!localReactions.value[emoji]) {
+        localReactions.value[emoji] = 0
+      }
+      localReactions.value[emoji]++
+      localReactionsTotal.value++
+      localUserReaction.value = emoji
+      
+      // Enviar al backend (en background)
+      await reactToPost(props.post.id, emoji)
     }
-    localReactions.value[emoji]++
-    localReactionsTotal.value++
-    localUserReaction.value = emoji
-    
-    // Enviar al backend (en background)
-    await reactToPost(props.post.id, emoji)
     
   } catch (error) {
     console.error('Error al reaccionar:', error)
@@ -299,9 +307,12 @@ const handleCommented = () => {
   totalComments.value++
 }
 
-const handleCommentDeleted = () => {
-  if (totalComments.value > 0) {
-    totalComments.value--
+const handleCommentDeleted = (count) => {
+  const numCount = typeof count === 'number' ? count : 1;
+  if (totalComments.value >= numCount) {
+    totalComments.value -= numCount
+  } else {
+    totalComments.value = 0
   }
 }
 

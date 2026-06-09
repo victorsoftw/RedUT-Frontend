@@ -6,7 +6,7 @@
 
     <!-- ===== MIS REPORTES ENVIADOS ===== -->
     <div class="reports-block">
-      <h3 class="block-title">📋 Mis Reportes Enviados</h3>
+      <h3 class="block-title"><ClipboardList class="inline-icon w-6 h-6" /> Mis Reportes Enviados</h3>
       <p class="block-subtitle">Aquí puedes consultar el estado de las quejas y reportes que has enviado a los administradores de RedUT.</p>
 
       <div v-if="loadingReports" class="state-container">
@@ -15,7 +15,7 @@
       </div>
 
       <div v-else-if="reports.length === 0" class="state-container empty">
-        <div class="empty-icon">🛡️</div>
+        <div class="empty-icon"><ShieldAlert class="w-12 h-12" /></div>
         <p>No tienes reportes activos o históricos.</p>
       </div>
 
@@ -24,7 +24,7 @@
           <div class="item-header">
             <span class="item-id">Reporte #{{ report.id }}</span>
             <span :class="['status-badge', getReportStatusClass(report.estado)]">
-              {{ formatReportStatus(report.estado) }}
+              <component :is="getReportStatusIcon(report.estado)" class="inline-icon w-4 h-4" /> {{ formatReportStatusText(report.estado) }}
             </span>
           </div>
 
@@ -40,7 +40,7 @@
           <div class="item-footer">
             <span class="item-date">Enviado el {{ formatDate(report.created_at) }}</span>
             <span v-if="report.resolved_at" class="resolved-date">
-              ✅ Resuelto el {{ formatDate(report.resolved_at) }}
+              <CheckCircle2 class="inline-icon w-4 h-4" /> Resuelto el {{ formatDate(report.resolved_at) }}
             </span>
           </div>
         </div>
@@ -52,7 +52,7 @@
 
     <!-- ===== MIS SANCIONES RECIBIDAS ===== -->
     <div class="reports-block">
-      <h3 class="block-title">⚖️ Mis Sanciones Recibidas</h3>
+      <h3 class="block-title"><Scale class="inline-icon w-6 h-6" /> Mis Sanciones Recibidas</h3>
       <p class="block-subtitle">Aquí puedes consultar las sanciones que has recibido por parte de la moderación de RedUT.</p>
 
       <div v-if="loadingSanctions" class="state-container">
@@ -61,7 +61,7 @@
       </div>
 
       <div v-else-if="sanctions.length === 0" class="state-container empty">
-        <div class="empty-icon">✨</div>
+        <div class="empty-icon"><Sparkles class="w-12 h-12" /></div>
         <p>No tienes sanciones recibidas. ¡Sigue así!</p>
       </div>
 
@@ -74,7 +74,7 @@
           <div class="item-header">
             <span class="item-id">Sanción #{{ sanction.id }}</span>
             <span :class="['status-badge', getSanctionBadge(sanction.tipo)]">
-              {{ formatSanctionType(sanction.tipo) }}
+              <component :is="getSanctionIcon(sanction.tipo)" class="inline-icon w-4 h-4" /> {{ formatSanctionTypeText(sanction.tipo) }}
             </span>
           </div>
 
@@ -99,6 +99,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import api from '@/services/api'
+import { ClipboardList, ShieldAlert, Scale, Sparkles, Clock, Search, CheckCircle2, XCircle, AlertTriangle, Lock } from 'lucide-vue-next'
 
 const loadingReports = ref(true)
 const loadingSanctions = ref(true)
@@ -143,14 +144,24 @@ const loadSanctions = async () => {
   }
 }
 
-const formatReportStatus = (status) => {
+const formatReportStatusText = (status) => {
   const map = {
-    'pendiente': '⏳ Pendiente',
-    'revisado': '🔍 En revisión',
-    'resuelto': '✅ Resuelto',
-    'desestimado': '❌ Desestimado'
+    'pendiente': 'Pendiente',
+    'revisado': 'En revisión',
+    'resuelto': 'Resuelto',
+    'desestimado': 'Desestimado'
   }
   return map[status] || status
+}
+
+const getReportStatusIcon = (status) => {
+  const map = {
+    'pendiente': Clock,
+    'revisado': Search,
+    'resuelto': CheckCircle2,
+    'desestimado': XCircle
+  }
+  return map[status] || Clock
 }
 
 const getReportStatusClass = (status) => {
@@ -175,10 +186,16 @@ const formatReportType = (type) => {
   return map[type] || type
 }
 
-const formatSanctionType = (tipo) => {
-  if (tipo === 'advertencia') return '⚠️ Advertencia'
-  if (tipo === 'suspension_temporal') return '🔒 Suspensión Temporal'
+const formatSanctionTypeText = (tipo) => {
+  if (tipo === 'advertencia') return 'Advertencia'
+  if (tipo === 'suspension_temporal') return 'Suspensión Temporal'
   return tipo
+}
+
+const getSanctionIcon = (tipo) => {
+  if (tipo === 'advertencia') return AlertTriangle
+  if (tipo === 'suspension_temporal') return Lock
+  return AlertTriangle
 }
 
 const getSanctionBadge = (tipo) => {
@@ -279,7 +296,10 @@ const formatDate = (dateString) => {
 }
 
 .empty-icon {
-  font-size: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
   opacity: 0.7;
 }
 
@@ -386,6 +406,15 @@ const formatDate = (dateString) => {
   color: #2e7d32;
   font-weight: 600;
 }
+
+.w-4 { width: 1rem; }
+.h-4 { height: 1rem; }
+.w-6 { width: 1.5rem; }
+.h-6 { height: 1.5rem; }
+.w-12 { width: 3rem; }
+.h-12 { height: 3rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.inline-icon { display: inline-block; vertical-align: middle; margin-top: -3px; margin-right: 2px; }
 </style>
 
 

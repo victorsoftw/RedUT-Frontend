@@ -63,7 +63,7 @@
                 class="file-input"
               />
               <label for="product-photos" class="upload-btn" :class="{ disabled: previews.length >= 4 }">
-                <span>➕ Añadir fotos</span>
+                <span><Plus class="inline-icon w-4 h-4" /> Añadir fotos</span>
               </label>
               
               <div class="previews-grid" v-if="previews.length > 0">
@@ -91,6 +91,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { createProduct } from '@/services/marketplace'
+import { Plus } from 'lucide-vue-next'
 
 const emit = defineEmits(['close', 'created'])
 
@@ -248,6 +249,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
     width: 100%;
   }
 }
+
+.w-4 { width: 1rem; }
+.h-4 { height: 1rem; }
+.inline-icon { display: inline-block; vertical-align: middle; margin-top: -3px; margin-right: 4px; }
 </style>
 
 

@@ -3,7 +3,7 @@
   <div class="notifications-page">
     <div class="page-header">
       <div class="header-left">
-        <h1>🔔 Notificaciones</h1>
+        <h1 style="display: flex; align-items: center; gap: 0.5rem;"><Bell class="w-7 h-7" /> Notificaciones</h1>
         <span v-if="unreadTotal > 0" class="unread-badge">{{ unreadTotal }} sin leer</span>
       </div>
       <button v-if="notifications.length > 0" class="btn-mark-all" @click="handleMarkAllRead">
@@ -20,7 +20,7 @@
         :class="['filter-chip', { active: activeFilter === filter.id }]"
         @click="activeFilter = filter.id"
       >
-        {{ filter.icon }} {{ filter.label }}
+        <component :is="filter.icon" class="w-4 h-4 inline-icon" /> {{ filter.label }}
         <span v-if="filter.id !== 'all' && getCountByType(filter.id) > 0" class="chip-count">{{ getCountByType(filter.id) }}</span>
       </button>
     </div>
@@ -47,7 +47,8 @@
           @click="handleNotificationClick(notif)"
         >
           <div class="notif-icon-wrapper" :class="'bg-' + getRealType(notif)">
-            <span class="notif-emoji">{{ getIconEmoji(notif) }}</span>
+            <span v-if="isEmojiIcon(notif)" class="notif-emoji">{{ getIconEmoji(notif) }}</span>
+            <component v-else :is="getIconComponent(notif)" class="w-6 h-6 notif-icon" />
           </div>
 
           <div class="notif-body">
@@ -77,7 +78,7 @@
 
     <!-- Empty state -->
     <div v-else class="empty-state">
-      <div class="empty-illustration">🔕</div>
+      <div class="empty-illustration"><BellOff class="w-16 h-16 text-gray-400" /></div>
       <h3>Sin notificaciones{{ activeFilter !== 'all' ? ' de este tipo' : '' }}</h3>
       <p>Cuando alguien interactúe contigo o tus publicaciones, te avisaremos aquí.</p>
     </div>
@@ -88,6 +89,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getNotifications, markAsRead, markAllAsRead, deleteNotification } from '@/services/notifications'
+import { Bell, Settings, Heart, MessageSquare, User, Mail, ShoppingBag, Flag, Lock, Megaphone, ThumbsUp, CornerDownRight, HelpCircle, Star, Handshake, AlertTriangle, BellOff } from 'lucide-vue-next'
 
 const router = useRouter()
 const notifications = ref([])
@@ -95,14 +97,14 @@ const loading = ref(true)
 const activeFilter = ref('all')
 
 const filters = [
-  { id: 'all',            label: 'Todas',         icon: '🔔' },
-  { id: 'system',         label: 'Sistema',       icon: '⚙️' },
-  { id: 'like',           label: 'Reacciones',    icon: '❤️' },
-  { id: 'comment',        label: 'Comentarios',   icon: '💬' },
-  { id: 'follow',         label: 'Seguidores',    icon: '👤' },
-  { id: 'message',        label: 'Mensajes',      icon: '📩' },
-  { id: 'marketplace',    label: 'Marketplace',   icon: '🛍️' },
-  { id: 'report',         label: 'Reportes',      icon: '🚩' },
+  { id: 'all',            label: 'Todas',         icon: Bell },
+  { id: 'system',         label: 'Sistema',       icon: Settings },
+  { id: 'like',           label: 'Reacciones',    icon: Heart },
+  { id: 'comment',        label: 'Comentarios',   icon: MessageSquare },
+  { id: 'follow',         label: 'Seguidores',    icon: User },
+  { id: 'message',        label: 'Mensajes',      icon: Mail },
+  { id: 'marketplace',    label: 'Marketplace',   icon: ShoppingBag },
+  { id: 'report',         label: 'Reportes',      icon: Flag },
 ]
 
 const typeAliases = {
@@ -141,28 +143,35 @@ const getCountByType = (filterId) => {
   return notifications.value.filter(n => normalizeType(n) === filterId && !n.leida).length
 }
 
-const getIconEmoji = (notif) => {
+const getIconComponent = (notif) => {
   const tipo = getRealType(notif)
   const icons = {
-    'security_alert':       '🔒',
-    'message_request':      '✉️',
-    'new_message':          '📩',
-    'post_mention':         '📣',
-    'post_like':            '❤️',
-    'post_reaction':        notif.data?.emoji || '❤️',
-    'new_comment':          '💬',
-    'comment_like':         '👍',
-    'new_reply':            '↩️',
-    'marketplace_question': '❓',
-    'marketplace_answer':   '🛍️',
-    'marketplace_review':   '⭐',
-    'new_follower':         '👤',
-    'friendship_unlocked':  '🤝',
-    'report_status':        '🚩',
-    'mass_notification':    '📢',
-    'system':               '🔔'
+    'security_alert':       Lock,
+    'message_request':      Mail,
+    'new_message':          Mail,
+    'post_mention':         Megaphone,
+    'post_like':            Heart,
+    'new_comment':          MessageSquare,
+    'comment_like':         ThumbsUp,
+    'new_reply':            CornerDownRight,
+    'marketplace_question': HelpCircle,
+    'marketplace_answer':   ShoppingBag,
+    'marketplace_review':   Star,
+    'new_follower':         User,
+    'friendship_unlocked':  Handshake,
+    'report_status':        Flag,
+    'mass_notification':    Megaphone,
+    'system':               Bell
   }
-  return icons[tipo] || '🔔'
+  return icons[tipo] || Bell
+}
+
+const isEmojiIcon = (notif) => {
+  return getRealType(notif) === 'post_reaction';
+}
+
+const getIconEmoji = (notif) => {
+  return notif.data?.emoji || '❤️';
 }
 
 const getTypeLabel = (notif) => {

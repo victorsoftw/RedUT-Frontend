@@ -142,9 +142,9 @@ export default {
         console.error('❌ Error en login:', err)
         
         if (err.response?.status === 403) {
-          this.error = 'Debes verificar tu correo electrónico antes de iniciar sesión.'
+          this.error = err.response?.data?.message || 'Debes verificar tu correo electrónico antes de iniciar sesión.'
         } else if (err.response?.status === 401) {
-          this.error = 'Credenciales inválidas. Verifica tu email y contraseña.'
+          this.error = err.response?.data?.message || 'Credenciales inválidas. Verifica tu email y contraseña.'
         } else {
           this.error = err.response?.data?.message || 'Error al iniciar sesión. Intenta nuevamente.'
         }

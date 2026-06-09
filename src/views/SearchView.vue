@@ -7,11 +7,11 @@
       <div class="filter-group">
         <h4>TIPO DE RESULTADO</h4>
         <label class="filter-radio"><input type="radio" v-model="filters.type" value="all" @change="fetchResults"> Todo</label>
-        <label class="filter-radio"><input type="radio" v-model="filters.type" value="users" @change="fetchResults"> 👤 Personas</label>
-        <label class="filter-radio"><input type="radio" v-model="filters.type" value="posts" @change="fetchResults"> 📝 Publicaciones</label>
-        <label class="filter-radio"><input type="radio" v-model="filters.type" value="marketplace" @change="fetchResults"> 🛍 Marketplace</label>
-        <label class="filter-radio"><input type="radio" v-model="filters.type" value="events" @change="fetchResults"> 📅 Eventos</label>
-        <label class="filter-radio"><input type="radio" v-model="filters.type" value="news" @change="fetchResults"> 📰 Noticias y Anuncios</label>
+        <label class="filter-radio"><input type="radio" v-model="filters.type" value="users" @change="fetchResults"> <Users class="w-4 h-4 inline-icon" /> Personas</label>
+        <label class="filter-radio"><input type="radio" v-model="filters.type" value="posts" @change="fetchResults"> <FileText class="w-4 h-4 inline-icon" /> Publicaciones</label>
+        <label class="filter-radio"><input type="radio" v-model="filters.type" value="marketplace" @change="fetchResults"> <ShoppingBag class="w-4 h-4 inline-icon" /> Marketplace</label>
+        <label class="filter-radio"><input type="radio" v-model="filters.type" value="events" @change="fetchResults"> <Calendar class="w-4 h-4 inline-icon" /> Eventos</label>
+        <label class="filter-radio"><input type="radio" v-model="filters.type" value="news" @change="fetchResults"> <Newspaper class="w-4 h-4 inline-icon" /> Noticias y Anuncios</label>
       </div>
 
       <div v-if="filters.type === 'users' || filters.type === 'all'" class="filter-group">
@@ -39,7 +39,7 @@
       </div>
 
       <div v-else-if="totalResults === 0 && query" class="empty-state">
-        <div class="empty-icon">🔍</div>
+        <div class="empty-icon"><Search class="w-12 h-12 text-gray-400" /></div>
         <h3>No encontramos nada</h3>
         <p>Intenta buscar con otras palabras clave o cambia los filtros.</p>
       </div>
@@ -47,7 +47,7 @@
       <div v-else class="results-content">
         <!-- Personas -->
         <div v-if="users.length > 0 && (filters.type === 'all' || filters.type === 'users')" class="results-section">
-          <h3>👤 Personas <span class="section-count">{{ users.length }}</span></h3>
+          <h3><Users class="w-5 h-5 inline-icon" /> Personas <span class="section-count">{{ users.length }}</span></h3>
           <div class="users-grid">
             <div v-for="user in users" :key="user.id" class="user-card" @click="goToProfile(user.username)">
               <img :src="getAvatarUrl(user.foto)" class="user-avatar" />
@@ -62,7 +62,7 @@
 
         <!-- Publicaciones (posts del feed social) -->
         <div v-if="posts.length > 0 && (filters.type === 'all' || filters.type === 'posts')" class="results-section">
-          <h3>📝 Publicaciones <span class="section-count">{{ posts.length }}</span></h3>
+          <h3><FileText class="w-5 h-5 inline-icon" /> Publicaciones <span class="section-count">{{ posts.length }}</span></h3>
           <div class="posts-list">
             <PostCard 
               v-for="post in posts" 
@@ -74,7 +74,7 @@
 
         <!-- Marketplace -->
         <div v-if="products.length > 0 && (filters.type === 'all' || filters.type === 'marketplace')" class="results-section">
-          <h3>🛍 Marketplace <span class="section-count">{{ products.length }}</span></h3>
+          <h3><ShoppingBag class="w-5 h-5 inline-icon" /> Marketplace <span class="section-count">{{ products.length }}</span></h3>
           <div class="products-grid">
             <div v-for="p in products" :key="p.id" class="product-card" @click="router.push('/marketplace')">
               <div class="product-img-wrap">
@@ -92,12 +92,12 @@
 
         <!-- Eventos -->
         <div v-if="events.length > 0 && (filters.type === 'all' || filters.type === 'events')" class="results-section">
-          <h3>📅 Eventos <span class="section-count">{{ events.length }}</span></h3>
+          <h3><Calendar class="w-5 h-5 inline-icon" /> Eventos <span class="section-count">{{ events.length }}</span></h3>
           <div class="events-list">
             <div v-for="ev in events" :key="ev.id" class="event-card" @click="router.push('/noticias-eventos')">
               <div class="event-img-wrap">
                 <img v-if="ev.imagen_portada" :src="getStorageUrl(ev.imagen_portada)" class="event-img" />
-                <div v-else class="event-placeholder">📅</div>
+                <div v-else class="event-placeholder"><Calendar class="w-6 h-6 text-gray-400" /></div>
               </div>
               <div class="event-info">
                 <span class="badge" :class="ev.categoria">{{ ev.categoria }}</span>
@@ -112,12 +112,12 @@
 
         <!-- Noticias y Anuncios -->
         <div v-if="news.length > 0 && (filters.type === 'all' || filters.type === 'news')" class="results-section">
-          <h3>📰 Noticias y Anuncios <span class="section-count">{{ news.length }}</span></h3>
+          <h3><Newspaper class="w-5 h-5 inline-icon" /> Noticias y Anuncios <span class="section-count">{{ news.length }}</span></h3>
           <div class="events-list">
             <div v-for="n in news" :key="n.id" class="event-card" @click="router.push('/noticias-eventos')">
               <div class="event-img-wrap">
                 <img v-if="n.imagen_portada" :src="getStorageUrl(n.imagen_portada)" class="event-img" />
-                <div v-else class="event-placeholder">📰</div>
+                <div v-else class="event-placeholder"><Newspaper class="w-6 h-6 text-gray-400" /></div>
               </div>
               <div class="event-info">
                 <span class="badge" :class="n.tipo">{{ n.tipo }}</span>
@@ -137,6 +137,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { fullSearch } from '@/services/search'
 import PostCard from '@/components/Feed/PostCard.vue'
+import { Search, Users, FileText, ShoppingBag, Calendar, Newspaper } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()

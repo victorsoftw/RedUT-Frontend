@@ -11,7 +11,7 @@
       </div>
       <div class="create-post-actions">
         <button class="action-btn" @click.stop="showCreatePostModal = true">
-          <span class="action-icon">📷</span>
+          <Camera class="action-icon w-5 h-5" />
           <span>Crear Publicación</span>
         </button>
       </div>
@@ -23,21 +23,21 @@
         :class="['filter-btn', { active: feedFilter === 'todos' }]" 
         @click="changeFeedFilter('todos')"
       >
-        <span class="filter-icon">🌐</span>
+        <Globe class="filter-icon w-5 h-5" />
         <span>Todos</span>
       </button>
       <button 
         :class="['filter-btn', { active: feedFilter === 'siguiendo' }]" 
         @click="changeFeedFilter('siguiendo')"
       >
-        <span class="filter-icon">👥</span>
+        <Users class="filter-icon w-5 h-5" />
         <span>Siguiendo</span>
       </button>
       <button 
         :class="['filter-btn', { active: feedFilter === 'mi_carrera' }]" 
         @click="changeFeedFilter('mi_carrera')"
       >
-        <span class="filter-icon">🎓</span>
+        <GraduationCap class="filter-icon w-5 h-5" />
         <span>Mi Carrera</span>
       </button>
     </div>
@@ -68,11 +68,11 @@
 
       <!-- Empty state -->
       <div v-else class="empty-state">
-        <div class="empty-icon">📭</div>
+        <div class="empty-icon"><Mailbox class="w-16 h-16 inline-icon" /></div>
         <h3>No hay publicaciones</h3>
         <p>{{ getEmptyStateMessage() }}</p>
         <button @click="showCreatePostModal = true" class="btn-primary">
-          <span class="btn-icon">✨</span>
+          <Sparkles class="btn-icon w-5 h-5 inline-icon" />
           Crear publicación
         </button>
       </div>
@@ -96,6 +96,7 @@ import { onBeforeRouteLeave } from 'vue-router'
 import { getPosts, deletePost } from '../services/posts'
 import PostCard from '../components/Feed/PostCard.vue'
 import CreatePostModal from '../components/Feed/CreatePostModal.vue'
+import { Camera, Globe, Users, GraduationCap, Mailbox, Sparkles } from 'lucide-vue-next'
 
 const currentUser = ref(null)
 const posts = ref([])
@@ -321,7 +322,9 @@ const getEmptyStateMessage = () => {
 }
 
 .action-icon {
-  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .feed-filters {
@@ -365,7 +368,9 @@ const getEmptyStateMessage = () => {
 }
 
 .filter-icon {
-  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .loading-posts {
@@ -450,9 +455,12 @@ const getEmptyStateMessage = () => {
 }
 
 .empty-icon {
-  font-size: 5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: 1.5rem;
   opacity: 0.8;
+  color: var(--text-secondary);
 }
 
 .empty-state h3 {
@@ -490,7 +498,9 @@ const getEmptyStateMessage = () => {
 }
 
 .btn-icon {
-  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 @media (max-width: 768px) {
@@ -506,6 +516,12 @@ const getEmptyStateMessage = () => {
     display: none;
   }
 }
+
+.w-5 { width: 1.25rem; }
+.h-5 { height: 1.25rem; }
+.w-16 { width: 4rem; }
+.h-16 { height: 4rem; }
+.inline-icon { display: inline-block; vertical-align: middle; margin-top: -2px; margin-right: 4px; }
 </style>
 
 

@@ -20,7 +20,7 @@
 
     <!-- Acciones -->
     <div class="post-actions">
-      <div class="action-wrapper" v-if="canReact">
+      <div class="action-wrapper" v-if="canReactComputed">
         <button 
           :class="['action-button', { reacted: localUserReaction }]" 
           @click="toggleReactionPicker"
@@ -68,7 +68,8 @@
         v-if="showComments"
         :post-id="item.id"
         :target-type="item.type"
-        :can-react="canReact"
+        :can-react="canReactComputed"
+        :can-like-comments="canLikeComments"
         @commented="handleCommented"
         @commentDeleted="handleCommentDeleted"
         @replyAdded="handleReplyAdded"
@@ -79,11 +80,11 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import CommentSection from '../Feed/CommentSection.vue'
 import ReactionPicker from '../Feed/ReactionPicker.vue'
 import ReactionsModal from '../Feed/ReactionsModal.vue'
-import { reactToEvent } from '@/services/events'
+import { reactToEvent, removeReactionFromEvent } from '@/services/events'
 
 const props = defineProps({
   item: {
@@ -97,6 +98,12 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:item'])
+
+const user = JSON.parse(localStorage.getItem('user') || '{}');
+const isCoordinator = user.rol === 'coordinador';
+
+const canReactComputed = computed(() => props.canReact && !isCoordinator);
+const canLikeComments = computed(() => !isCoordinator);
 
 const showComments = ref(false)
 const showReactionPicker = ref(false)
@@ -121,7 +128,8 @@ const getReactionText = () => {
       '😂': 'Me divierte',
       '😮': 'Me asombra',
       '😢': 'Me entristece',
-      '😡': 'Me enoja'
+      '😡': 'Me enoja',
+      '👎': 'No me gusta'
     }
     return reactions[localUserReaction.value] || 'Reaccionar'
   }
@@ -141,8 +149,9 @@ const closeReactionPicker = () => {
 }
 
 const handleReaction = async (emoji) => {
+  const oldReaction = localUserReaction.value
   try {
-    const oldReaction = localUserReaction.value
+    const isRemoving = oldReaction === emoji
     
     // Actualizar INMEDIATAMENTE en el frontend
     if (oldReaction && localReactions.value[oldReaction]) {
@@ -153,19 +162,31 @@ const handleReaction = async (emoji) => {
       localReactionsTotal.value--
     }
     
-    // Agregar nueva reacción
-    if (!localReactions.value[emoji]) {
-      localReactions.value[emoji] = 0
+    if (isRemoving) {
+      localUserReaction.value = null
+      // Enviar al backend
+      await removeReactionFromEvent(props.item.id, props.item.type)
+    } else {
+      // Agregar nueva reacción
+      if (!localReactions.value[emoji]) {
+        localReactions.value[emoji] = 0
+      }
+      localReactions.value[emoji]++
+      localReactionsTotal.value++
+      localUserReaction.value = emoji
+      
+      // Enviar al backend
+      await reactToEvent(props.item.id, props.item.type, emoji)
     }
-    localReactions.value[emoji]++
-    localReactionsTotal.value++
-    localUserReaction.value = emoji
-    
-    // Enviar al backend
-    await reactToEvent(props.item.id, emoji)
     
   } catch (error) {
     console.error('Error al reaccionar:', error)
+    // Revertir si falla
+    if (oldReaction) {
+      localUserReaction.value = oldReaction
+      localReactions.value[oldReaction] = (localReactions.value[oldReaction] || 0) + 1
+      localReactionsTotal.value++
+    }
   }
 }
 
@@ -173,9 +194,12 @@ const handleCommented = () => {
   totalComments.value++
 }
 
-const handleCommentDeleted = () => {
-  if (totalComments.value > 0) {
-    totalComments.value--
+const handleCommentDeleted = (count) => {
+  const numCount = typeof count === 'number' ? count : 1;
+  if (totalComments.value >= numCount) {
+    totalComments.value -= numCount
+  } else {
+    totalComments.value = 0
   }
 }
 

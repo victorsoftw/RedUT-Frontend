@@ -5,13 +5,19 @@
 
       <div class="footer-content">
         <!-- Columna 1 -->
+        <!-- Columna 1 -->
         <div class="footer-column">
           <h4 class="footer-title">RedUT</h4>
           <p class="footer-description">
             Red social universitaria de la Universidad Tecnológica de la Costa
           </p>
-          <div class="footer-logo">
-            <img src="../assets/Logo_RedUT2.png" alt="RedUT" class="footer-logo-img" />
+          <div class="footer-logos">
+            <div class="footer-logo">
+              <img src="../assets/RU.png" alt="RedUT" class="footer-logo-img" />
+            </div>
+            <div class="footer-utc">
+              <img src="../assets/logo_ut.png" alt="UT de la Costa" class="footer-utc-img" />
+            </div>
           </div>
         </div>
 
@@ -100,10 +106,11 @@ const gmailComposeUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=la.redut.
   margin-bottom: 2rem;
 }
 
-.footer-column {
+.footer-logos {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 1rem;
+  margin-top: 1rem;
 }
 
 .footer-title {
@@ -125,6 +132,13 @@ const gmailComposeUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=la.redut.
 
 .footer-logo-img {
   width: 60px;
+  height: auto;
+  opacity: 0.8;
+  border-radius: 60px;
+}
+
+.footer-utc-img{
+  width: 80px;
   height: auto;
   opacity: 0.8;
 }

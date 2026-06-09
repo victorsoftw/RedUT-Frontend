@@ -7,7 +7,7 @@
         <p>Compra, vende e impulsa el comercio dentro de la universidad.</p>
       </div>
       <button class="btn-create" @click="showCreateModal = true">
-        ➕ Publicar Artículo
+        <Plus class="inline-icon w-5 h-5" /> Publicar Artículo
       </button>
     </div>
 
@@ -20,49 +20,49 @@
             <span class="mobile-only toggle-icon">{{ showMobileCats ? '▲' : '▼' }}</span>
           </div>
           <div class="market-search">
-            <span class="search-icon">🔍</span>
+            <Search class="search-icon w-4 h-4" />
             <input type="text" v-model="filters.query" @input="debouncedSearch" placeholder="Buscar en Marketplace..." />
           </div>
         </div>
         <ul class="category-list" :class="{ 'mobile-hidden': !showMobileCats }">
           <li :class="{ active: filters.category === '' }" @click="setCategory('')">
-            <span class="emoji">🛍️</span> Todo
+            <span class="emoji"><ShoppingBag class="w-5 h-5" /></span> Todo
           </li>
           <li :class="{ active: filters.category === 'my-products' }" @click="setCategory('my-products')">
-            <span class="emoji">📦</span> Mis Productos
+            <span class="emoji"><Package class="w-5 h-5" /></span> Mis Productos
           </li>
           <li :class="{ active: filters.category === 'saved' }" @click="setCategory('saved')">
-            <span class="emoji">💾</span> Guardados
+            <span class="emoji"><Bookmark class="w-5 h-5" /></span> Guardados
           </li>
           <li :class="{ active: filters.category === '1' }" @click="setCategory('1')">
-            <span class="emoji">🍔</span> Alimentos y Bebidas
+            <span class="emoji"><Utensils class="w-5 h-5" /></span> Alimentos y Bebidas
           </li>
           <li :class="{ active: filters.category === '2' }" @click="setCategory('2')">
-            <span class="emoji">📚</span> Tutorías y Asesorías
+            <span class="emoji"><BookOpen class="w-5 h-5" /></span> Tutorías y Asesorías
           </li>
           <li :class="{ active: filters.category === '3' }" @click="setCategory('3')">
-            <span class="emoji">✏️</span> Material Escolar / Apuntes
+            <span class="emoji"><Pencil class="w-5 h-5" /></span> Material Escolar / Apuntes
           </li>
           <li :class="{ active: filters.category === '4' }" @click="setCategory('4')">
-            <span class="emoji">💻</span> Electrónica y Software
+            <span class="emoji"><Laptop class="w-5 h-5" /></span> Electrónica y Software
           </li>
           <li :class="{ active: filters.category === '5' }" @click="setCategory('5')">
-            <span class="emoji">👕</span> Ropa y Calzado
+            <span class="emoji"><Shirt class="w-5 h-5" /></span> Ropa y Calzado
           </li>
           <li :class="{ active: filters.category === '6' }" @click="setCategory('6')">
-            <span class="emoji">🔧</span> Servicios Generales
+            <span class="emoji"><Wrench class="w-5 h-5" /></span> Servicios Generales
           </li>
           <li :class="{ active: filters.category === '7' }" @click="setCategory('7')">
-            <span class="emoji">🚗</span> Transporte / Taxis
+            <span class="emoji"><Car class="w-5 h-5" /></span> Transporte / Taxis
           </li>
           <li :class="{ active: filters.category === '8' }" @click="setCategory('8')">
-            <span class="emoji">🏠</span> Hospedaje / Foranéos
+            <span class="emoji"><Home class="w-5 h-5" /></span> Hospedaje / Foranéos
           </li>
           <li :class="{ active: filters.category === '9' }" @click="setCategory('9')">
-            <span class="emoji">🎨</span> Manualidades
+            <span class="emoji"><Palette class="w-5 h-5" /></span> Manualidades
           </li>
           <li :class="{ active: filters.category === '10' }" @click="setCategory('10')">
-            <span class="emoji">📦</span> Otros
+            <span class="emoji"><Package class="w-5 h-5" /></span> Otros
           </li>
         </ul>
       </aside>
@@ -89,7 +89,7 @@
         </div>
 
         <div v-else class="empty-state">
-          <div class="empty-icon">🏪</div>
+          <div class="empty-icon"><Store class="w-16 h-16 inline-icon" /></div>
           <h3>Aún no hay productos</h3>
           <p>Sé el primero en vender algo en esta categoría.</p>
         </div>
@@ -119,6 +119,7 @@ import { ref, onMounted } from 'vue'
 import { getProducts, getMyProducts, getSavedProducts } from '@/services/marketplace'
 import CreateProductModal from '@/components/Marketplace/CreateProductModal.vue'
 import ProductDetailModal from '@/components/Marketplace/ProductDetailModal.vue'
+import { Plus, Search, ShoppingBag, Package, Bookmark, Utensils, BookOpen, Pencil, Laptop, Shirt, Wrench, Car, Home, Palette, Store } from 'lucide-vue-next'
 
 const products = ref([])
 const loading = ref(true)
@@ -327,7 +328,9 @@ onMounted(() => {
 }
 
 .category-list li .emoji {
-  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Main Grid */
@@ -444,6 +447,14 @@ onMounted(() => {
   .product-title { font-size: 0.9rem; }
   .product-location { font-size: 0.75rem; }
 }
+
+.w-4 { width: 1rem; }
+.h-4 { height: 1rem; }
+.w-5 { width: 1.25rem; }
+.h-5 { height: 1.25rem; }
+.w-16 { width: 4rem; }
+.h-16 { height: 4rem; }
+.inline-icon { display: inline-block; vertical-align: middle; margin-top: -2px; margin-right: 4px; }
 </style>
 
 

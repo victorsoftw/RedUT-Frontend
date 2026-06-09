@@ -15,14 +15,14 @@
         :class="['filter-btn', { active: filter === 'carrera' }]"
         @click="changeFilter('carrera')"
       >Mi Carrera</button>
-      <!-- <button 
+      <button 
         :class="['filter-btn', { active: filter === 'otras' }]"
         @click="changeFilter('otras')"
-      >Otras Carreras</button> -->
+      >Otras Carreras</button>
     </div>
 
     <p class="card-subtitle">
-      {{ filter === 'carrera' ? 'Conecta con más estudiantes de tu carrera' : 'Conecta con estudiantes de toda la universidad' }}
+      {{ filter === 'carrera' ? 'Conoce más estudiantes de tu área' : 'Conoce estudiantes de otras carreras' }}
     </p>
 
     <!-- Loading state -->

@@ -38,8 +38,18 @@ export const getEventDetail = async (id) => {
 /**
  * Reaccionar a un evento o noticia
  */
-export const reactToEvent = async (id, emoji) => {
-  const response = await api.post(`/events/${id}/react`, { reaction: emoji })
+export const reactToEvent = async (id, type = 'event', emoji) => {
+  const endpoint = type === 'news' ? `/news/${id}/react` : `/events/${id}/react`;
+  const response = await api.post(endpoint, { reaction: emoji })
+  return response.data
+}
+
+/**
+ * Quitar reacción de un evento o noticia
+ */
+export const removeReactionFromEvent = async (id, type = 'event') => {
+  const endpoint = type === 'news' ? `/news/${id}/react` : `/events/${id}/react`;
+  const response = await api.post(endpoint, { reaction: null })
   return response.data
 }
 

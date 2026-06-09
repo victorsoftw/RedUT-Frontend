@@ -592,6 +592,7 @@ const sendMessage = async () => {
     // Restaurar mensaje si falla el envío
     newMessage.value = messageText
     if (error.response?.status === 403) {
+      alert(error.response.data.message || 'No autorizado para enviar mensajes.');
       showRequestBanner.value = true
     } else {
       console.error('Error al enviar mensaje:', error)

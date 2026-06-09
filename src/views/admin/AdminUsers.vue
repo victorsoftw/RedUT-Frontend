@@ -5,7 +5,7 @@
     <!-- Header -->
     <div class="page-header">
       <div>
-        <h1 class="page-title">👥 Gestión de Estudiantes</h1>
+        <h1 class="page-title"><Users class="inline-icon w-8 h-8" /> Gestión de Estudiantes</h1>
         <p class="page-subtitle">Administra todos los usuarios registrados en la plataforma</p>
       </div>
       <div class="header-tabs">
@@ -17,7 +17,7 @@
     <!-- Filtros y búsqueda -->
     <div class="filters-bar">
       <div class="search-wrap">
-        <span class="search-icon-inner">🔍</span>
+        <span class="search-icon-inner"><Search class="w-4 h-4" /></span>
         <input
           v-model="search"
           @input="debouncedLoad"
@@ -25,7 +25,7 @@
           placeholder="Buscar por nombre, email, username o matrícula..."
           class="search-input"
         />
-        <button v-if="search" @click="clearSearch" class="clear-btn">✕</button>
+        <button v-if="search" @click="clearSearch" class="clear-btn"><X class="w-4 h-4" /></button>
       </div>
       <select v-model="filterStatus" @change="loadUsers" class="filter-select">
         <option value="">Todos los estados</option>
@@ -45,13 +45,13 @@
 
       <!-- Error -->
       <div v-else-if="error" class="table-error">
-        <p>⚠️ {{ error }}</p>
+        <p><AlertTriangle class="inline-icon w-5 h-5" /> {{ error }}</p>
         <button @click="loadUsers" class="btn-retry">Reintentar</button>
       </div>
 
       <!-- Sin resultados -->
       <div v-else-if="users.length === 0" class="table-empty">
-        <span class="empty-icon">👤</span>
+        <UserIcon class="empty-icon w-12 h-12" />
         <p>No se encontraron usuarios con los filtros aplicados.</p>
       </div>
 
@@ -104,37 +104,37 @@
                     @click="openUser(user)"
                     class="action-btn btn-view"
                     title="Ver perfil"
-                  >👁</button>
+                  ><Eye class="w-4 h-4" /></button>
                   <button
                     v-if="viewMode === 'active' && user.estado === 'activo'"
                     @click="confirmToggle(user)"
                     class="action-btn btn-suspend"
                     title="Suspender"
-                  >🚫</button>
+                  ><Ban class="w-4 h-4" /></button>
                   <button
                     v-if="viewMode === 'active' && user.estado === 'suspendido'"
                     @click="confirmToggle(user)"
                     class="action-btn btn-restore"
                     title="Reactivar"
-                  >✅</button>
+                  ><CheckCircle class="w-4 h-4" /></button>
                   <!--<button
                     v-if="viewMode === 'active'"
                     @click="confirmDelete(user)"
                     class="action-btn btn-delete"
                     title="Eliminar"
-                  >🗑</button>-->
+                  ><Trash2 class="w-4 h-4" /></button>-->
                   <button
                     v-if="viewMode === 'trashed'"
                     @click="confirmRestore(user)"
                     class="action-btn btn-restore"
                     title="Restaurar"
-                  >♻️</button>
+                  ><RefreshCcw class="w-4 h-4" /></button>
                   <button
                     v-if="viewMode === 'trashed'"
                     @click="confirmForceDelete(user)"
                     class="action-btn btn-delete"
                     title="Eliminar permanentemente"
-                  >💀</button>
+                  ><XOctagon class="w-4 h-4" /></button>
                 </div>
               </td>
             </tr>
@@ -163,7 +163,7 @@
       <div class="modal-card">
         <div class="modal-header">
           <h3>Perfil de {{ selectedUser.nombre }}</h3>
-          <button @click="selectedUser = null" class="modal-close">✕</button>
+          <button @click="selectedUser = null" class="modal-close"><X class="w-5 h-5" /></button>
         </div>
         <div class="modal-body">
           <div class="profile-preview">
@@ -182,7 +182,9 @@
         </div>
         <div class="modal-footer">
           <button @click="confirmToggle(selectedUser); selectedUser = null" class="btn-modal-action btn-warn">
-            {{ selectedUser.estado === 'activo' ? '🚫 Suspender' : '✅ Reactivar' }}
+            <Ban v-if="selectedUser.estado === 'activo'" class="w-4 h-4 inline-icon" />
+            <CheckCircle v-else class="w-4 h-4 inline-icon" />
+            {{ selectedUser.estado === 'activo' ? ' Suspender' : ' Reactivar' }}
           </button>
           <button @click="selectedUser = null" class="btn-modal-action btn-secondary">Cerrar</button>
         </div>
@@ -194,7 +196,7 @@
       <div class="modal-card modal-sm">
         <div class="modal-header">
           <h3>{{ confirmModal.title }}</h3>
-          <button @click="confirmModal.show = false" class="modal-close">✕</button>
+          <button @click="confirmModal.show = false" class="modal-close"><X class="w-5 h-5" /></button>
         </div>
         <div class="modal-body">
           <p>{{ confirmModal.message }}</p>
@@ -219,6 +221,7 @@ import {
   getUsers, getTrashedUsers, toggleUserStatus,
   deleteUser, restoreUser, forceDeleteUser, verifyUserEmail
 } from '@/services/admin'
+import { Users, Search, X, AlertTriangle, User as UserIcon, Eye, Ban, CheckCircle, Trash2, RefreshCcw, XOctagon } from 'lucide-vue-next'
 
 const users = ref([])
 const loading = ref(true)
@@ -437,7 +440,9 @@ onMounted(loadUsers)
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
-  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  color: var(--text-secondary);
 }
 .search-input {
   width: 100%;
@@ -488,7 +493,7 @@ onMounted(loadUsers)
   gap: 1rem;
   color: var(--text-secondary);
 }
-.empty-icon { font-size: 3rem; }
+.empty-icon { display: flex; justify-content: center; align-items: center; }
 .spinner {
   width: 40px; height: 40px;
   border: 3px solid var(--border-color);
@@ -682,6 +687,16 @@ onMounted(loadUsers)
   .page-header { flex-direction: column; align-items: flex-start; }
   .filters-bar { flex-direction: column; }
 }
+
+.w-4 { width: 1rem; }
+.h-4 { height: 1rem; }
+.w-5 { width: 1.25rem; }
+.h-5 { height: 1.25rem; }
+.w-8 { width: 2rem; }
+.h-8 { height: 2rem; }
+.w-12 { width: 3rem; }
+.h-12 { height: 3rem; }
+.inline-icon { display: inline-block; vertical-align: middle; margin-top: -2px; margin-right: 4px; }
 </style>
 
 

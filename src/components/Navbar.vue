@@ -4,7 +4,7 @@
     <nav class="nav-container">
       <!-- Logo y nombre -->
       <div class="nav-brand">
-        <img src="../assets/Logo_RedUT2.png" alt="RedUT" class="nav-logo" />
+        <img src="../assets/RU.png" alt="RedUT" class="nav-logo" />
         <span class="nav-title">RedUT</span>
       </div>
 
@@ -59,7 +59,7 @@ const goHome = () => router.push('/')
 .nav-brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.50rem;
   cursor: pointer;
 }
 
@@ -67,6 +67,7 @@ const goHome = () => router.push('/')
   width: 50px;
   height: 50px;
   object-fit: contain;
+  border-radius: 50px;
 }
 
 .nav-title {

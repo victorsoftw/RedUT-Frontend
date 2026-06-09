@@ -25,7 +25,8 @@ const reactions = [
   { emoji: '😂', name: 'Me divierte' },
   { emoji: '😮', name: 'Me asombra' },
   { emoji: '😢', name: 'Me entristece' },
-  { emoji: '😡', name: 'Me enoja' }
+  { emoji: '😡', name: 'Me enoja' },
+  { emoji: '👎', name: 'No me gusta' }
 ]
 
 const emit = defineEmits(['react', 'close'])

@@ -9,7 +9,7 @@
     </div>
     <!-- Profile not found -->
     <div v-else-if="profileNotFound" class="error-container">
-      <div class="error-icon">😕</div>
+      <div class="error-icon"><Frown class="w-16 h-16 inline-icon" /></div>
       <h2>Perfil no encontrado</h2>
       <p>El usuario que buscas no existe o ha sido eliminado.</p>
       <button @click="$router.push('/inicio')" class="btn-primary">Volver al inicio</button>
@@ -145,10 +145,10 @@
                 <transition name="dropdown">
                   <div v-if="showMoreMenu" class="more-dropdown">
                     <button class="more-dropdown-item report" @click="handleReportUser">
-                      🚩 Reportar usuario
+                      <Flag class="inline-icon w-4 h-4" /> Reportar usuario
                     </button>
                     <button class="more-dropdown-item block" @click="handleBlockUser">
-                      🚫 Bloquear usuario
+                      <Ban class="inline-icon w-4 h-4" /> Bloquear usuario
                     </button>
                   </div>
                 </transition>
@@ -174,7 +174,7 @@
       
       <!-- ESTADO BLOQUEADO -->
       <div v-if="isBlocked" class="blocked-state-container">
-        <div class="blocked-icon">🚫</div>
+        <div class="blocked-icon"><Ban class="w-16 h-16 inline-icon" /></div>
         <h2>Usuario no disponible</h2>
         <p>No puedes ver el contenido de este usuario.</p>
       </div>
@@ -193,88 +193,88 @@
             
             <!-- NOMBRE COMPLETO - NUEVO -->
             <div class="info-item" v-if="shouldShowField('name') && userName !== 'Usuario'">
-              <span class="info-icon">👤</span>
+              <User class="info-icon w-5 h-5 inline-icon" />
               <div class="info-content">
                 <p class="info-label">
                   Nombre completo
-                  <span v-if="isOwnProfile && !showName && !previewMode" class="privacy-indicator">🔒</span>
+                  <span v-if="isOwnProfile && !showName && !previewMode" class="privacy-indicator"><Lock class="w-3 h-3 inline-icon" /></span>
                 </p>
                 <p class="info-value">{{ userName }}</p>
               </div>
             </div>
             <!-- Email (con privacidad) -->
             <div class="info-item" v-if="shouldShowField('email') && userProfile?.email">
-              <span class="info-icon">📧</span>
+              <Mail class="info-icon w-5 h-5 inline-icon" />
               <div class="info-content">
                 <p class="info-label">
                   Email
-                  <span v-if="isOwnProfile && !showEmail && !previewMode" class="privacy-indicator">🔒</span>
+                  <span v-if="isOwnProfile && !showEmail && !previewMode" class="privacy-indicator"><Lock class="w-3 h-3 inline-icon" /></span>
                 </p>
                 <p class="info-value">{{ userProfile.email }}</p>
               </div>
             </div>
             <!-- Matrícula (con privacidad NUEVA) -->
             <div class="info-item" v-if="shouldShowField('matricula') && userProfile?.matricula">
-              <span class="info-icon">🎓</span>
+              <GraduationCap class="info-icon w-5 h-5 inline-icon" />
               <div class="info-content">
                 <p class="info-label">
                   Matrícula
-                  <span v-if="isOwnProfile && !showMatricula && !previewMode" class="privacy-indicator">🔒</span>
+                  <span v-if="isOwnProfile && !showMatricula && !previewMode" class="privacy-indicator"><Lock class="w-3 h-3 inline-icon" /></span>
                 </p>
                 <p class="info-value">{{ userProfile.matricula }}</p>
               </div>
             </div>
             <!-- Teléfono (con privacidad) -->
             <div class="info-item" v-if="profileData?.telefono && shouldShowField('phone')">
-              <span class="info-icon">📱</span>
+              <Smartphone class="info-icon w-5 h-5 inline-icon" />
               <div class="info-content">
                 <p class="info-label">
                   Teléfono
-                  <span v-if="isOwnProfile && !showPhone && !previewMode" class="privacy-indicator">🔒</span>
+                  <span v-if="isOwnProfile && !showPhone && !previewMode" class="privacy-indicator"><Lock class="w-3 h-3 inline-icon" /></span>
                 </p>
                 <p class="info-value">{{ profileData.telefono }}</p>
               </div>
             </div>
             <!-- Cumpleaños (con privacidad) -->
             <div class="info-item" v-if="profileData?.birthday && shouldShowField('birthday')">
-              <span class="info-icon">🎂</span>
+              <Cake class="info-icon w-5 h-5 inline-icon" />
               <div class="info-content">
                 <p class="info-label">
                   Cumpleaños
-                  <span v-if="isOwnProfile && !showBirthday && !previewMode" class="privacy-indicator">🔒</span>
+                  <span v-if="isOwnProfile && !showBirthday && !previewMode" class="privacy-indicator"><Lock class="w-3 h-3 inline-icon" /></span>
                 </p>
                 <p class="info-value">{{ formatDate(profileData.birthday) }}</p>
               </div>
             </div>
             <!-- Género (con privacidad) -->
             <div class="info-item" v-if="profileData?.genero && shouldShowField('genero')">
-              <span class="info-icon">👤</span>
+              <User class="info-icon w-5 h-5 inline-icon" />
               <div class="info-content">
                 <p class="info-label">
                   Género
-                  <span v-if="isOwnProfile && !showGenero && !previewMode" class="privacy-indicator">🔒</span>
+                  <span v-if="isOwnProfile && !showGenero && !previewMode" class="privacy-indicator"><Lock class="w-3 h-3 inline-icon" /></span>
                 </p>
                 <p class="info-value">{{ formatGenero(profileData.genero) }}</p>
               </div>
             </div>
             <!-- Ubicación (con privacidad) -->
             <div class="info-item" v-if="profileData?.ubicacion && shouldShowField('ubicacion')">
-              <span class="info-icon">📍</span>
+              <MapPin class="info-icon w-5 h-5 inline-icon" />
               <div class="info-content">
                 <p class="info-label">
                   Ubicación
-                  <span v-if="isOwnProfile && !showUbicacion && !previewMode" class="privacy-indicator">🔒</span>
+                  <span v-if="isOwnProfile && !showUbicacion && !previewMode" class="privacy-indicator"><Lock class="w-3 h-3 inline-icon" /></span>
                 </p>
                 <p class="info-value">{{ profileData.ubicacion }}</p>
               </div>
             </div>
             <!-- Website (con privacidad) -->
             <div class="info-item" v-if="profileData?.website && shouldShowField('website')">
-              <span class="info-icon">🌐</span>
+              <Globe class="info-icon w-5 h-5 inline-icon" />
               <div class="info-content">
                 <p class="info-label">
                   Sitio web
-                  <span v-if="isOwnProfile && !showWebsite && !previewMode" class="privacy-indicator">🔒</span>
+                  <span v-if="isOwnProfile && !showWebsite && !previewMode" class="privacy-indicator"><Lock class="w-3 h-3 inline-icon" /></span>
                 </p>
                 <a :href="profileData.website" target="_blank" class="info-link">
                   {{ profileData.website }}
@@ -283,22 +283,22 @@
             </div>
             <!-- Estado sentimental (con privacidad) -->
             <div class="info-item" v-if="sentimentalStatus && shouldShowField('sentimental')">
-              <span class="info-icon">💝</span>
+              <Heart class="info-icon w-5 h-5 inline-icon" />
               <div class="info-content">
                 <p class="info-label">
                   Estado sentimental
-                  <span v-if="isOwnProfile && !showSentimental && !previewMode" class="privacy-indicator">🔒</span>
+                  <span v-if="isOwnProfile && !showSentimental && !previewMode" class="privacy-indicator"><Lock class="w-3 h-3 inline-icon" /></span>
                 </p>
                 <p class="info-value">{{ sentimentalStatus.status }}</p>
               </div>
             </div>
             <!-- Actividad extracurricular (con privacidad) -->
             <div class="info-item" v-if="actividadExtracurricular && shouldShowField('actividad')">
-              <span class="info-icon">🎯</span>
+              <Target class="info-icon w-5 h-5 inline-icon" />
               <div class="info-content">
                 <p class="info-label">
                   Actividad extracurricular
-                  <span v-if="isOwnProfile && !showActividad && !previewMode" class="privacy-indicator">🔒</span>
+                  <span v-if="isOwnProfile && !showActividad && !previewMode" class="privacy-indicator"><Lock class="w-3 h-3 inline-icon" /></span>
                 </p>
                 <p class="info-value">{{ actividadExtracurricular.nombre }}</p>
               </div>
@@ -308,7 +308,7 @@
           <div v-if="profileData?.description && shouldShowField('bio')" class="bio-section">
             <h4>
               Acerca de mí
-              <span v-if="isOwnProfile && !showBio && !previewMode" class="privacy-indicator">🔒</span>
+              <span v-if="isOwnProfile && !showBio && !previewMode" class="privacy-indicator"><Lock class="w-3 h-3 inline-icon" /></span>
             </h4>
             <p class="bio-text">{{ profileData.description }}</p>
           </div>
@@ -318,7 +318,7 @@
           <div class="card-header">
             <h3 class="card-title">
               Hobbies
-              <span v-if="isOwnProfile && !showHobbies && !previewMode" class="privacy-indicator">🔒</span>
+              <span v-if="isOwnProfile && !showHobbies && !previewMode" class="privacy-indicator"><Lock class="w-3 h-3 inline-icon" /></span>
             </h3>
             <button v-if="isOwnProfile && !previewMode" class="btn-icon" @click="showHobbiesModal = true">
               <svg viewBox="0 0 24 24" fill="currentColor">
@@ -340,21 +340,21 @@
           <h3 class="card-title">Estadísticas</h3>
           <div class="stats-grid">
             <div class="stat-item">
-              <span class="stat-icon">📝</span>
+              <FileText class="stat-icon w-6 h-6 inline-icon" />
               <div class="stat-content">
                 <p class="stat-value">{{ postsCount }}</p>
                 <p class="stat-label">Publicaciones</p>
               </div>
             </div>
             <div class="stat-item clickeable" @click="openFollowersModal('followers')">
-              <span class="stat-icon">👥</span>
+              <Users class="stat-icon w-6 h-6 inline-icon" />
               <div class="stat-content">
                 <p class="stat-value">{{ followersCount }}</p>
                 <p class="stat-label">{{ isOwnProfile ? 'Mis seguidores' : `Seguidores de @${userProfile?.username || ''}` }}</p>
               </div>
             </div>
             <div class="stat-item clickeable" @click="openFollowersModal('following')">
-              <span class="stat-icon">➕</span>
+              <UserPlus class="stat-icon w-6 h-6 inline-icon" />
               <div class="stat-content">
                 <p class="stat-value">{{ followingCount }}</p>
                 <p class="stat-label">{{ isOwnProfile ? 'Personas que sigo' : `Personas que sigue` }}</p>
@@ -400,7 +400,7 @@
             </div>
             <!-- Empty state -->
             <div v-else class="empty-state">
-              <div class="empty-icon">📝</div>
+              <div class="empty-icon"><FileText class="w-12 h-12 inline-icon" /></div>
               <h4>{{ isOwnProfile ? 'Aún no has publicado nada' : 'Sin publicaciones' }}</h4>
               <p>{{ isOwnProfile ? 'Comparte tu primera publicación en Inicio' : 'Este usuario aún no ha publicado nada' }}</p>
             </div>
@@ -459,6 +459,7 @@ import HobbiesModal from '../components/Profile/HobbiesModal.vue'
 import FollowersModal from '../components/Profile/FollowersModal.vue'
 import ReportModal from '../components/Common/ReportModal.vue'
 import PostCard from '../components/Feed/PostCard.vue'
+import { Frown, Flag, Ban, Lock, User, Mail, GraduationCap, Smartphone, Cake, MapPin, Globe, Heart, Target, FileText, Users, UserPlus } from 'lucide-vue-next'
 const route = useRoute()
 const router = useRouter()
 const userProfile = ref(null)

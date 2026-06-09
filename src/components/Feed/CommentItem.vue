@@ -16,15 +16,18 @@
         </div>
         
         <div class="comment-actions">
-          <span class="comment-time">{{ comment.created_at }}</span>
+          <span class="comment-time">{{ formatDate(comment.created_at) }}</span>
           
           <button 
-            v-if="canReact"
+            v-if="canLikeComments"
             :class="['action-btn', { liked: isLiked }]" 
             @click="toggleLike"
           >
             Me gusta{{ likesCount > 0 ? ` (${likesCount})` : '' }}
           </button>
+          <span v-else-if="likesCount > 0" class="comment-time" title="Me gusta">
+            👍 {{ likesCount }}
+          </span>
           
           <button class="action-btn" @click="toggleReplyInput">
             Responder
@@ -91,16 +94,19 @@
                 </div>
                 
                 <div class="reply-actions">
-                  <span class="reply-time">{{ reply.created_at }}</span>
+                  <span class="reply-time">{{ formatDate(reply.created_at) }}</span>
                   
                   <!-- ✅ Likes en respuestas -->
                   <button 
-                    v-if="canReact"
+                    v-if="canLikeComments"
                     :class="['action-btn', { liked: reply.user_liked }]" 
                     @click="toggleReplyLike(reply)"
                   >
                     Me gusta{{ reply.likes_count > 0 ? ` (${reply.likes_count})` : '' }}
                   </button>
+                  <span v-else-if="reply.likes_count > 0" class="reply-time" title="Me gusta">
+                    👍 {{ reply.likes_count }}
+                  </span>
 
                   <button class="action-btn" @click="handleReplyToReply(reply.user)">
                     Responder
@@ -157,6 +163,10 @@ const props = defineProps({
   targetType: {
     type: String,
     default: 'post'
+  },
+  canLikeComments: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -190,6 +200,19 @@ const userAvatar = computed(() => {
 
 const getReplyAvatar = (reply) => {
   return getAvatarUrl(reply.user?.foto, reply.user?.genero)
+}
+
+const formatDate = (dateStr) => {
+  if (!dateStr) return ''
+  try {
+    const d = new Date(dateStr)
+    if (isNaN(d.getTime())) return dateStr
+    return new Intl.DateTimeFormat('es-MX', {
+      day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+    }).format(d)
+  } catch(e) {
+    return dateStr
+  }
 }
 
 const toggleLike = async () => {
@@ -246,6 +269,14 @@ const handleReplySubmit = async () => {
     const newReply = response.reply || response
     
     if (newReply && newReply.id) {
+      if (!newReply.user) {
+        try {
+          const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+          newReply.user = currentUser;
+        } catch (e) {
+          console.error(e)
+        }
+      }
       replies.value.push(newReply)
       replyText.value = ''
       showReplyInput.value = false

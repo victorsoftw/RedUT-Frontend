@@ -7,37 +7,37 @@
     
     <nav class="sidebar-nav">
       <router-link to="/admin/dashboard" class="nav-item">
-        <span class="nav-icon">📊</span>
+        <BarChart class="nav-icon w-5 h-5 inline-icon" />
         <span class="nav-text" v-if="!isCollapsed">Dashboard</span>
       </router-link>
       
       <router-link to="/admin/users" class="nav-item">
-        <span class="nav-icon">👥</span>
+        <Users class="nav-icon w-5 h-5 inline-icon" />
         <span class="nav-text" v-if="!isCollapsed">Usuarios</span>
       </router-link>
       
       <router-link to="/admin/posts" class="nav-item">
-        <span class="nav-icon">📝</span>
+        <FileText class="nav-icon w-5 h-5 inline-icon" />
         <span class="nav-text" v-if="!isCollapsed">Publicaciones</span>
       </router-link>
       
       <router-link to="/admin/reports" class="nav-item">
-        <span class="nav-icon">⚠️</span>
+        <AlertTriangle class="nav-icon w-5 h-5 inline-icon" />
         <span class="nav-text" v-if="!isCollapsed">Reportes</span>
       </router-link>
       
       <router-link to="/admin/careers" class="nav-item">
-        <span class="nav-icon">🎓</span>
+        <GraduationCap class="nav-icon w-5 h-5 inline-icon" />
         <span class="nav-text" v-if="!isCollapsed">Carreras</span>
       </router-link>
       
       <router-link v-if="isSuperAdmin" to="/admin/feedback" class="nav-item">
-        <span class="nav-icon">📬</span>
+        <Mail class="nav-icon w-5 h-5 inline-icon" />
         <span class="nav-text" v-if="!isCollapsed">Buzón de Sugerencias</span>
       </router-link>
 
       <router-link to="/admin/settings" class="nav-item">
-        <span class="nav-icon">⚙️</span>
+        <Settings class="nav-icon w-5 h-5 inline-icon" />
         <span class="nav-text" v-if="!isCollapsed">Configuración</span>
       </router-link>
     </nav>
@@ -46,6 +46,7 @@
 
 <script setup>
 import { computed } from 'vue';
+import { BarChart, Users, FileText, AlertTriangle, GraduationCap, Mail, Settings } from 'lucide-vue-next';
 
 defineProps({
   isCollapsed: {
@@ -133,9 +134,9 @@ const isSuperAdmin = computed(() => {
 }
 
 .nav-icon {
-  font-size: 1.25rem;
-  width: 24px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .nav-text {
@@ -155,6 +156,10 @@ const isSuperAdmin = computed(() => {
     width: 100%;
   }
 }
+
+.w-5 { width: 1.25rem; }
+.h-5 { height: 1.25rem; }
+.inline-icon { display: inline-block; vertical-align: middle; margin-top: -2px; margin-right: 4px; }
 </style>
 
 

@@ -98,15 +98,15 @@
               </a>
             </div>
 
-            <!-- Interacciones (Reacciones y Comentarios) (Movido a V2) -->
-            <!-- <EventInteractions :item="item" /> -->
+            <!-- Interacciones (Reacciones y Comentarios) -->
+            <EventInteractions :item="item" />
           </div>
         </div>
       </div>
 
       <!-- Estado Vacío -->
       <div v-else class="empty-state">
-        <div class="empty-icon">🎓</div>
+        <div class="empty-icon"><GraduationCap class="w-16 h-16 text-gray-400" /></div>
         <h3>No hay publicaciones recientes</h3>
         <p>Tu universidad no ha publicado {{ currentTab === 'events' ? 'eventos' : currentTab === 'news' ? 'noticias' : 'nada' }} recientemente.</p>
       </div>
@@ -124,6 +124,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { getNewsAndEvents, incrementView } from '@/services/events'
 import EventInteractions from '@/components/Events/EventInteractions.vue'
+import { GraduationCap } from 'lucide-vue-next'
 
 const currentTab = ref('all')
 const loading = ref(true)

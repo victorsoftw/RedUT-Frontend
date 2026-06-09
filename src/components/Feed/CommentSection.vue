@@ -46,6 +46,7 @@
         :post-id="postId"
         :target-type="targetType"
         :can-react="canReact"
+        :can-like-comments="canLikeComments"
         @deleted="handleDeleteComment"
         @replied="handleReplyAdded"
         @replyDeleted="handleReplyDeleted"
@@ -85,6 +86,10 @@ const props = defineProps({
     default: 'post'
   },
   canReact: {
+    type: Boolean,
+    default: true
+  },
+  canLikeComments: {
     type: Boolean,
     default: true
   }
@@ -164,6 +169,14 @@ const handleSubmitComment = async () => {
     const newCommentData = response.comment || response
     
     if (newCommentData && newCommentData.id) {
+      if (!newCommentData.user) {
+        try {
+          const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+          newCommentData.user = currentUser;
+        } catch (e) {
+          console.error(e)
+        }
+      }
       comments.value.push(newCommentData)
       emit('commented')
       console.log('✅ Comentario agregado a la lista')
@@ -189,9 +202,13 @@ const handleSubmitComment = async () => {
 
 const handleDeleteComment = async (commentId) => {
   try {
+    const commentToDelete = comments.value.find(c => c.id === commentId)
+    const repliesCount = commentToDelete && commentToDelete.replies ? commentToDelete.replies.length : (commentToDelete?.replies_count || 0)
+    const totalDeleted = 1 + repliesCount
+
     await deleteComment(props.postId, commentId, props.targetType)
     comments.value = comments.value.filter(c => c.id !== commentId)
-    emit('commentDeleted')
+    emit('commentDeleted', totalDeleted)
   } catch (error) {
     console.error('❌ Error al eliminar comentario:', error)
     alert('No se pudo eliminar el comentario: ' + (error.response?.data?.message || error.message))

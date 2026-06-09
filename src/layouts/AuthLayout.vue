@@ -43,7 +43,7 @@
       <!-- COLUMNA DERECHA: Información -->
       <div class="auth-info-section">
         <div class="info-content">
-          <img src="../assets/Logo_RedUT2.png" alt="UT de la Costa" class="logo-large" />
+          <img src="../assets/RU.png" alt="UT de la Costa" class="logo-large" />
           
           <h2 class="info-title">¡Bienvenido a RedUT!</h2>
           
@@ -70,23 +70,6 @@
               participa en discusiones
             </li>
           </ul>
-
-          <div class="cta-actions">
-            <button 
-              class="cta-btn"
-              :class="{ active: showRegister }"
-              @click="showRegister = true"
-            >
-              Registrarse
-            </button>
-            <button 
-              class="cta-btn"
-              :class="{ active: !showRegister }"
-              @click="showRegister = false"
-            >
-              Iniciar Sesión
-            </button>
-          </div>
 
           <p class="initiative-text">
             Una iniciativa de DITI - Universidad Tecnológica de la Costa
@@ -215,6 +198,7 @@ const showRegister = ref(route.path === '/register')
   height: auto;
   margin: 0 auto 2rem;
   display: block;
+  border-radius: 80px;
 }
 
 .info-title {

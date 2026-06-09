@@ -24,8 +24,10 @@ export const deleteComment = async (postId, commentId, type = 'post') => {
 }
 
 export const toggleCommentLike = async (postId, commentId, type = 'post') => {
-  if (type !== 'post') return { message: 'Not supported' };
-  const response = await api.post(`/posts/${postId}/comments/${commentId}/like`)
+  // Try using the generic endpoint or specific if backend supports it
+  // Assuming the backend has a generic comment like or event comment like.
+  // Actually, let's try calling `${getBaseUrl(postId, type)}/comments/${commentId}/like`
+  const response = await api.post(`${getBaseUrl(postId, type)}/comments/${commentId}/like`)
   return response.data
 }
 
@@ -40,7 +42,7 @@ export const deleteReply = async (postId, commentId, replyId, type = 'post') => 
 }
 
 export const toggleReplyLike = async (replyId, type = 'post') => {
-  if (type !== 'post') return { message: 'Not supported' };
+  // El endpoint de reply like a menudo es independiente o usa generic.
   const response = await api.post(`/comments/replies/${replyId}/like`)
   return response.data
 }

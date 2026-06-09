@@ -53,31 +53,28 @@
         <p class="options-label">Agregar a tu publicación</p>
         <div class="options-buttons">
           <button class="option-btn" @click="triggerImageUpload" :disabled="selectedImages.length >= 4">
-            <span class="option-icon">📷</span>
+            <Camera class="option-icon w-5 h-5" />
             <span>Foto</span>
           </button>
           
           <div class="emoji-picker-wrapper">
             <button class="option-btn" @click="showEmojiPicker = !showEmojiPicker">
-              <span class="option-icon">😀</span>
+              <Smile class="option-icon w-5 h-5" />
               <span>Emoji</span>
             </button>
             
-            <div v-if="showEmojiPicker" class="emoji-picker-dropdown">
-              <div class="emoji-grid">
-                <span 
-                  v-for="emoji in emojis" 
-                  :key="emoji" 
-                  class="emoji-item"
-                  @click="insertEmoji(emoji)"
-                >
-                  {{ emoji }}
-                </span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
+      
+      <!-- Emoji Picker via Teleport -->
+      <teleport to="body">
+        <EmojiPicker
+          v-if="showEmojiPicker"
+          @select="insertEmoji"
+          @close="showEmojiPicker = false"
+        />
+      </teleport>
 
       <!-- Input oculto -->
       <input
@@ -108,6 +105,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { createPost } from '@/services/posts'
+import { Camera, Smile } from 'lucide-vue-next'
+import EmojiPicker from '../Common/EmojiPicker.vue'
 
 const emit = defineEmits(['close', 'created'])
 
@@ -122,13 +121,6 @@ const showEmojiPicker = ref(false)
 
 const textareaRef = ref(null)
 const imageInputRef = ref(null)
-
-const emojis = [
-  '😀', '😂', '🤣', '😊', '😍', '🥰', '😘', '😋', '😎', '🤩', 
-  '🤔', '🙄', '😴', '😷', '🤢', '🤮', '🤯', '🥳', '🥺', '😭',
-  '👍', '👎', '👏', '🙌', '👐', '🤲', '🤝', '💪', '🙏', '🔥',
-  '✨', '🎉', '🎊', '💯', '❤️', '🧡', '💛', '💚', '💙', '💜'
-]
 
 onMounted(() => {
   const userData = localStorage.getItem('user')
@@ -467,46 +459,15 @@ const handlePublish = async () => {
 }
 
 .option-icon {
-  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .emoji-picker-wrapper {
   position: relative;
   flex: 1;
   display: flex;
-}
-
-.emoji-picker-dropdown {
-  position: absolute;
-  bottom: calc(100% + 5px);
-  left: 0;
-  width: 250px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px var(--shadow-color);
-  padding: 0.5rem;
-  z-index: 100;
-}
-
-.emoji-grid {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 0.25rem;
-}
-
-.emoji-item {
-  font-size: 1.25rem;
-  text-align: center;
-  cursor: pointer;
-  padding: 0.25rem;
-  border-radius: 4px;
-  transition: background 0.2s;
-  user-select: none;
-}
-
-.emoji-item:hover {
-  background: var(--hover-bg);
 }
 
 .publish-btn {
@@ -552,6 +513,9 @@ const handlePublish = async () => {
     font-size: 1.25rem;
   }
 }
+
+.w-5 { width: 1.25rem; }
+.h-5 { height: 1.25rem; }
 </style>
 
 

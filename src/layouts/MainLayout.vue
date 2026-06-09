@@ -13,7 +13,7 @@
 
         <!-- Logo y nombre -->
         <div class="navbar-brand">
-          <img src="../assets/Logo_RedUT2.png" alt="RedUT" class="navbar-logo" />
+          <img src="../assets/RU.png" alt="RedUT" class="navbar-logo" />
           <span class="navbar-title">RedUT</span>
         </div>
 
@@ -58,21 +58,21 @@
             <transition name="dropdown">
               <div v-if="showUserMenu" class="dropdown-menu" @click.stop>
                 <RouterLink to="/perfil" class="dropdown-item" @click="showUserMenu = false">
-                  👤 Mi Perfil
+                  <User class="menu-icon-inline" /> Mi Perfil
                 </RouterLink>
                 <RouterLink to="/settings" class="dropdown-item" @click="showUserMenu = false">
-                  ⚙️ Configuración
+                  <Settings class="menu-icon-inline" /> Configuración
                 </RouterLink>
                 <div v-if="isAdmin" class="dropdown-divider"></div>
                 <RouterLink v-if="isAdmin" to="/admin" class="dropdown-item" @click="showUserMenu = false">
-                  🛡️ Panel Admin
+                  <Shield class="menu-icon-inline" /> Panel Admin
                 </RouterLink>
                 <div class="dropdown-divider"></div>
                 <button @click="openFeedback" class="dropdown-item feedback-btn">
-                  📬 Buzón de Quejas
+                  <Mail class="menu-icon-inline" /> Buzón de Quejas
                 </button>
                 <button @click="handleLogout" class="dropdown-item logout-btn">
-                  🚪 Cerrar Sesión
+                  <LogOut class="menu-icon-inline" /> Cerrar Sesión
                 </button>
               </div>
             </transition>
@@ -83,7 +83,7 @@
 
     <!-- Botón Menú Derecho Flotante (Móvil) -->
     <button class="mobile-floating-btn" @click="toggleRightSidebar" v-show="isMobileView && !isRightSidebarOpen">
-      <span>💡</span>
+      <Lightbulb class="w-6 h-6 text-white" />
       <span v-if="hasUnseenEvents" class="foco-badge"></span>
     </button>
 
@@ -106,49 +106,49 @@
         <nav class="sidebar-nav">
           <RouterLink to="/dashboard" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon" style="position: relative;">
-              🏠
+              <Home class="lucide-icon" />
               <span v-if="unread.dashboard" class="nav-badge"></span>
             </span>
             <span>Inicio</span>
           </RouterLink>
           <RouterLink to="/perfil" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">👤</span>
+            <span class="sidebar-icon"><User class="lucide-icon" /></span>
             <span>Mi Perfil</span>
           </RouterLink>
           <RouterLink to="/amigos" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">👥</span>
+            <span class="sidebar-icon"><Users class="lucide-icon" /></span>
             <span>Amigos</span>
           </RouterLink>
           <RouterLink to="/mensajes" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon" style="position: relative;">
-              💬
+              <MessageSquare class="lucide-icon" />
               <span v-if="unread.messages" class="nav-badge"></span>
             </span>
             <span>Mensajes Privados</span>
           </RouterLink>
           <RouterLink to="/chat-global" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon" style="position: relative;">
-              🏛️
+              <Building2 class="lucide-icon" />
               <span v-if="unread.globalChat" class="nav-badge"></span>
             </span>
             <span>Chat Universitario</span>
           </RouterLink>
           <RouterLink to="/mercado" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon" style="position: relative;">
-              🛒
+              <ShoppingCart class="lucide-icon" />
               <span v-if="unread.marketplace" class="nav-badge"></span>
             </span>
             <span>Marketplace</span>
           </RouterLink>
           <RouterLink to="/eventos" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon" style="position: relative;">
-              📅
+              <Calendar class="lucide-icon" />
               <span v-if="unread.events" class="nav-badge"></span>
             </span>
             <span>Noticias y Eventos</span>
           </RouterLink>
           <RouterLink to="/notificaciones" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">🔔</span>
+            <span class="sidebar-icon"><Bell class="lucide-icon" /></span>
             <span>Notificaciones</span>
           </RouterLink>
         </nav>
@@ -174,7 +174,10 @@
            </div>
            <div v-else class="upcoming-events-list">
              <div v-for="event in upcomingEvents" :key="event.id" class="upcoming-event-item" @click="router.push('/eventos')">
-               <div class="upcoming-event-badge">{{ event.type === 'event' ? '📅' : '📰' }}</div>
+               <div class="upcoming-event-badge">
+                 <Calendar v-if="event.type === 'event'" class="w-4 h-4" />
+                 <Newspaper v-else class="w-4 h-4" />
+               </div>
                <div class="upcoming-event-info">
                  <span class="upcoming-title">{{ event.title }}</span>
                  <span class="upcoming-date">{{ formatDateShort(event.event_date || event.created_at) }}</span>
@@ -202,6 +205,10 @@ import SuggestionsCard from '../components/Sidebar/SuggestionsCard.vue'
 import FeedbackModal from '@/components/Common/FeedbackModal.vue'
 import { getNewsAndEvents } from '@/services/events'
 import { useGlobalUnread } from '@/composables/useGlobalUnread'
+import { 
+  Home, User, Users, MessageSquare, Building2, ShoppingCart, Calendar, Bell,
+  Settings, Shield, Mail, LogOut, Lightbulb, Newspaper 
+} from 'lucide-vue-next'
 
 const router = useRouter()
 const route = useRoute()
@@ -448,6 +455,7 @@ onUnmounted(() => {
 .navbar-logo {
   width: 60px;
   height: 60px;
+  border-radius: 50px;
 }
 
 .navbar-title {
@@ -597,7 +605,9 @@ onUnmounted(() => {
 }
 
 .dropdown-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.75rem 1rem;
   color: var(--text-main);
   text-decoration: none;
@@ -612,6 +622,12 @@ onUnmounted(() => {
 
 .dropdown-item:hover {
   background: var(--hover-bg);
+}
+
+.menu-icon-inline {
+  width: 18px;
+  height: 18px;
+  opacity: 0.8;
 }
 
 .dropdown-divider {
@@ -709,6 +725,14 @@ onUnmounted(() => {
 
 .sidebar-icon {
   font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lucide-icon {
+  width: 24px;
+  height: 24px;
 }
 
 .sidebar-user-card {

@@ -70,7 +70,7 @@
 
       <!-- Zona de peligro (movida desde Cuenta) -->
       <div class="danger-zone">
-        <h3 class="danger-title">🚨 Zona de peligro</h3>
+        <h3 class="danger-title"><AlertOctagon class="inline-icon w-6 h-6" /> Zona de peligro</h3>
         
         <div class="danger-item">
           <div class="danger-info">
@@ -114,9 +114,20 @@
       <div class="modal-content">
         <h3 class="modal-title">¿Desactivar tu cuenta?</h3>
         <p class="modal-description">Tu perfil será ocultado. Para reactivarla, contacta al administrador por correo oficial.</p>
+        
+        <div class="form-group">
+          <label for="deactivate-password">Confirma tu contraseña</label>
+          <input
+            id="deactivate-password"
+            v-model="deactivatePassword"
+            type="password"
+            placeholder="Tu contraseña actual"
+          />
+        </div>
+
         <div class="modal-actions">
           <button class="btn-cancel" @click="showDeactivateModal = false">Cancelar</button>
-          <button class="btn-warning" @click="handleDeactivate" :disabled="loadingAction">
+          <button class="btn-warning" @click="handleDeactivate" :disabled="loadingAction || !deactivatePassword">
             {{ loadingAction ? 'Procesando...' : 'Confirmar desactivación' }}
           </button>
         </div>
@@ -126,20 +137,46 @@
     <!-- Modal Eliminar -->
     <div v-if="showDeleteModal" class="modal-overlay" @click.self="closeDeleteModal">
       <div class="modal-content">
-        <h3 class="modal-title danger-title">⚠️ Eliminar cuenta</h3>
-        <p class="modal-description">Tu cuenta pasará a estado <strong>desactivado</strong>. El administrador la podrá reactivar si lo solicitas con pruebas por correo.</p>
-        <div class="form-group">
-          <label for="delete-confirm">Escribe <strong>"ELIMINAR"</strong> para confirmar</label>
-          <input id="delete-confirm" v-model="deleteConfirmText" type="text" placeholder="ELIMINAR"
-            @input="deleteConfirmText = deleteConfirmText.toUpperCase()" />
-        </div>
-        <div class="modal-actions">
-          <button class="btn-cancel" @click="closeDeleteModal">Cancelar</button>
-          <button class="btn-danger" @click="handleDelete"
-            :disabled="deleteConfirmText !== 'ELIMINAR' || loadingAction">
-            {{ loadingAction ? 'Procesando...' : 'Eliminar permanentemente' }}
-          </button>
-        </div>
+        <h3 class="modal-title danger-title"><AlertTriangle class="inline-icon w-6 h-6" /> Eliminar cuenta</h3>
+        
+        <template v-if="deleteStep === 1">
+          <p class="modal-description">Esta acción eliminará tu cuenta y será mucho más difícil de recuperar. Tu cuenta pasará a estado <strong>desactivado permanentemente</strong> y solo el superadmin podrá restaurarla con pruebas.</p>
+          <div class="form-group">
+            <label for="delete-password">Confirma tu contraseña para continuar</label>
+            <input
+              id="delete-password"
+              v-model="deletePassword"
+              type="password"
+              placeholder="Tu contraseña actual"
+            />
+          </div>
+          <div class="modal-actions">
+            <button class="btn-cancel" @click="closeDeleteModal">Cancelar</button>
+            <button class="btn-danger" @click="handleDeleteRequest" :disabled="loadingAction || !deletePassword">
+              {{ loadingAction ? 'Enviando...' : 'Enviar código por correo' }}
+            </button>
+          </div>
+        </template>
+
+        <template v-else>
+          <p class="modal-description">Hemos enviado un código de 6 dígitos a tu correo. Ingrésalo a continuación para confirmar la eliminación de tu cuenta.</p>
+          <div class="form-group">
+            <label for="delete-code">Código de verificación (2FA)</label>
+            <input
+              id="delete-code"
+              v-model="deleteCode"
+              type="text"
+              placeholder="000000"
+              maxlength="6"
+            />
+          </div>
+          <div class="modal-actions">
+            <button class="btn-cancel" @click="deleteStep = 1">Volver</button>
+            <button class="btn-danger" @click="handleDelete" :disabled="loadingAction || deleteCode.length !== 6">
+              {{ loadingAction ? 'Eliminando...' : 'Eliminar permanentemente' }}
+            </button>
+          </div>
+        </template>
       </div>
     </div>
   </div>
@@ -150,6 +187,7 @@ import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { updateSettings } from '../../services/settings'
 import api from '../../services/api'
+import { AlertOctagon, AlertTriangle } from 'lucide-vue-next'
 
 const router = useRouter()
 
@@ -177,8 +215,13 @@ const error = ref(null)
 const success = ref(null)
 const showDeactivateModal = ref(false)
 const showDeleteModal = ref(false)
-const deleteConfirmText = ref('')
 const loadingAction = ref(false)
+
+const deactivatePassword = ref('')
+
+const deleteStep = ref(1)
+const deletePassword = ref('')
+const deleteCode = ref('')
 
 watch(() => props.settings, (newSettings) => {
   if (newSettings) {
@@ -219,9 +262,10 @@ const handleSubmit = async () => {
 }
 
 const handleDeactivate = async () => {
+  if (!deactivatePassword.value) return
   loadingAction.value = true
   try {
-    await api.post('/desactivar-cuenta')
+    await api.post('/desactivar-cuenta', { password: deactivatePassword.value })
     alert('Cuenta desactivada. Esperamos verte pronto.')
     localStorage.removeItem('access_token')
     localStorage.removeItem('user')
@@ -231,30 +275,46 @@ const handleDeactivate = async () => {
   } finally {
     loadingAction.value = false
     showDeactivateModal.value = false
+    deactivatePassword.value = ''
+  }
+}
+
+const handleDeleteRequest = async () => {
+  if (!deletePassword.value) return
+  loadingAction.value = true
+  try {
+    await api.post('/eliminar-cuenta/solicitar', { password: deletePassword.value })
+    deleteStep.value = 2
+    alert('Se ha enviado un código de seguridad a tu correo electrónico.')
+  } catch (err) {
+    alert(err.response?.data?.message || 'Error al solicitar la eliminación')
+  } finally {
+    loadingAction.value = false
   }
 }
 
 const handleDelete = async () => {
-  if (deleteConfirmText.value !== 'ELIMINAR') return
+  if (deleteCode.value.length !== 6) return
   loadingAction.value = true
   try {
-    await api.post('/desactivar-cuenta') // Misma acción: pasa a desactivado
-    alert('Tu solicitud fue procesada. Tu cuenta ha sido desactivada.')
+    await api.delete('/eliminar-cuenta', { data: { code: deleteCode.value } })
+    alert('Tu cuenta ha sido eliminada permanentemente.')
     localStorage.removeItem('access_token')
     localStorage.removeItem('user')
     router.push('/')
   } catch (err) {
-    alert(err.response?.data?.message || 'Error al procesar tu solicitud')
+    alert(err.response?.data?.message || 'El código es incorrecto o ha expirado')
   } finally {
     loadingAction.value = false
-    showDeleteModal.value = false
-    deleteConfirmText.value = ''
+    closeDeleteModal()
   }
 }
 
 const closeDeleteModal = () => {
   showDeleteModal.value = false
-  deleteConfirmText.value = ''
+  deleteStep.value = 1
+  deletePassword.value = ''
+  deleteCode.value = ''
 }
 </script>
 
@@ -653,6 +713,10 @@ const closeDeleteModal = () => {
     text-align: center;
   }
 }
+
+.w-6 { width: 1.5rem; }
+.h-6 { height: 1.5rem; }
+.inline-icon { display: inline-block; vertical-align: middle; margin-top: -3px; margin-right: 4px; }
 </style>
 
 

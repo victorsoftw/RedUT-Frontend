@@ -21,7 +21,8 @@
               required
             />
             <button type="button" class="eye-btn" @click="showCurrentPwd = !showCurrentPwd">
-              {{ showCurrentPwd ? '🙈' : '👁️' }}
+              <EyeOff v-if="showCurrentPwd" class="w-5 h-5 text-gray-500" />
+              <Eye v-else class="w-5 h-5 text-gray-500" />
             </button>
           </div>
         </div>
@@ -37,7 +38,8 @@
               required
             />
             <button type="button" class="eye-btn" @click="showNewPwd = !showNewPwd">
-              {{ showNewPwd ? '🙈' : '👁️' }}
+              <EyeOff v-if="showNewPwd" class="w-5 h-5 text-gray-500" />
+              <Eye v-else class="w-5 h-5 text-gray-500" />
             </button>
           </div>
           <!-- Indicador de fortaleza -->
@@ -59,7 +61,8 @@
               :class="{ 'input-mismatch': passwordForm.new_password_confirmation && passwordForm.new_password !== passwordForm.new_password_confirmation }"
             />
             <button type="button" class="eye-btn" @click="showConfirmPwd = !showConfirmPwd">
-              {{ showConfirmPwd ? '🙈' : '👁️' }}
+              <EyeOff v-if="showConfirmPwd" class="w-5 h-5 text-gray-500" />
+              <Eye v-else class="w-5 h-5 text-gray-500" />
             </button>
           </div>
           <small v-if="passwordForm.new_password_confirmation && passwordForm.new_password !== passwordForm.new_password_confirmation"
@@ -97,11 +100,15 @@
             :key="device.id"
             :class="['device-item', { current: device.is_current }]"
           >
-            <div class="device-icon">{{ getDeviceIcon(device.device_type) }}</div>
+            <div class="device-icon">
+              <component :is="getDeviceIcon(device.device_type)" class="w-6 h-6" />
+            </div>
             <div class="device-info">
               <h4>{{ device.device_name || (device.is_current ? 'Este dispositivo' : 'Dispositivo desconocido') }}</h4>
               <p>{{ device.is_current ? 'Conectado actualmente' : `Última conexión: ${formatDate(device.last_active)}` }}</p>
-              <p v-if="device.location" class="device-location">📍 {{ device.location }}</p>
+              <p v-if="device.location" class="device-location">
+                <MapPin class="w-4 h-4 inline-icon" /> {{ device.location }}
+              </p>
             </div>
             <div class="device-right">
               <span v-if="device.is_current" class="device-badge current-badge">Actual</span>
@@ -112,7 +119,7 @@
           </div>
 
           <div v-if="devices.length === 0" class="device-item current">
-            <div class="device-icon">💻</div>
+            <div class="device-icon"><Laptop class="w-6 h-6" /></div>
             <div class="device-info">
               <h4>Este dispositivo</h4>
               <p>Conectado actualmente</p>
@@ -123,13 +130,108 @@
       </div>
     </div>
 
+    <!-- 3. Zona de peligro -->
+    <div class="security-section danger-zone">
+      <h3 class="subsection-title text-danger">Zona de Peligro</h3>
+      <p class="subsection-description">
+        Acciones irreversibles o críticas para tu cuenta
+      </p>
+
+      <div class="danger-actions">
+        <div class="danger-action-item">
+          <div class="action-info">
+            <h4>Desactivar cuenta</h4>
+            <p>Oculta tu perfil temporalmente. Tienes 4 meses para reactivarla iniciando sesión.</p>
+          </div>
+          <button @click="showDeactivateModal = true" class="btn-danger-outline">Desactivar</button>
+        </div>
+
+        <div class="danger-action-item">
+          <div class="action-info">
+            <h4>Eliminar cuenta permanentemente</h4>
+            <p>Se borrarán todos tus datos de forma definitiva. Requiere verificación por correo.</p>
+          </div>
+          <button @click="showDeleteModal = true" class="btn-danger">Eliminar cuenta</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Modal Desactivar -->
+    <div v-if="showDeactivateModal" class="modal-overlay" @click.self="closeDeactivateModal">
+      <div class="modal-content">
+        <h3>Desactivar cuenta</h3>
+        <p>Tu cuenta se ocultará y nadie podrá ver tu perfil ni tus publicaciones. Tienes 4 meses para volver a iniciar sesión y reactivarla, de lo contrario se eliminará permanentemente.</p>
+        <form @submit.prevent="handleDeactivate">
+          <div class="form-group">
+            <label>Ingresa tu contraseña para confirmar</label>
+            <input type="password" v-model="deactivatePassword" required placeholder="Tu contraseña" class="form-input" />
+          </div>
+          <div v-if="deactivateError" class="error-msg mt-2">{{ deactivateError }}</div>
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" @click="closeDeactivateModal" :disabled="loadingDeactivate">Cancelar</button>
+            <button type="submit" class="btn-danger" :disabled="loadingDeactivate">
+              {{ loadingDeactivate ? 'Desactivando...' : 'Desactivar cuenta' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Eliminar -->
+    <div v-if="showDeleteModal" class="modal-overlay" @click.self="closeDeleteModal">
+      <div class="modal-content">
+        <h3>Eliminar cuenta permanentemente</h3>
+        
+        <template v-if="deleteStep === 1">
+          <p class="text-danger-strong">¡Atención! Esta acción es irreversible. Todos tus datos, publicaciones y mensajes se borrarán para siempre.</p>
+          <form @submit.prevent="requestDelete">
+            <div class="form-group">
+              <label>Ingresa tu contraseña para continuar</label>
+              <input type="password" v-model="deletePassword" required placeholder="Tu contraseña" class="form-input" />
+            </div>
+            <div v-if="deleteError" class="error-msg mt-2">{{ deleteError }}</div>
+            <div class="modal-actions">
+              <button type="button" class="btn-secondary" @click="closeDeleteModal" :disabled="loadingDelete">Cancelar</button>
+              <button type="submit" class="btn-danger" :disabled="loadingDelete">
+                {{ loadingDelete ? 'Solicitando...' : 'Continuar' }}
+              </button>
+            </div>
+          </form>
+        </template>
+
+        <template v-else-if="deleteStep === 2">
+          <p>Hemos enviado un código de verificación de 6 dígitos a tu correo electrónico. Ingrésalo a continuación para confirmar la eliminación.</p>
+          <form @submit.prevent="confirmDelete">
+            <div class="form-group">
+              <label>Código de verificación (2FA)</label>
+              <input type="text" v-model="deleteCode" required placeholder="123456" maxlength="6" class="form-input letter-spacing-lg text-center font-bold text-xl" />
+            </div>
+            <div v-if="deleteError" class="error-msg mt-2">{{ deleteError }}</div>
+            <div class="modal-actions">
+              <button type="button" class="btn-secondary" @click="closeDeleteModal" :disabled="loadingDelete">Cancelar</button>
+              <button type="submit" class="btn-danger" :disabled="loadingDelete">
+                {{ loadingDelete ? 'Eliminando...' : 'Eliminar permanentemente' }}
+              </button>
+            </div>
+          </form>
+        </template>
+
+      </div>
+    </div>
+
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { logout } from '../../services/auth'
 import { changePassword } from '../../services/settings'
 import api from '../../services/api'
+import { Eye, EyeOff, Monitor, Smartphone, Tablet, Laptop, MapPin, AlertCircle, AlertTriangle, CheckCircle, Check } from 'lucide-vue-next'
+
+const router = useRouter()
 
 const passwordForm = ref({
   current_password: '',
@@ -174,9 +276,9 @@ const passwordStrengthWidth = computed(() => {
 
 const passwordStrengthLabel = computed(() => {
   const s = passwordStrength.value
-  if (s <= 1) return '🔴 Contraseña débil'
-  if (s <= 3) return '🟡 Contraseña media'
-  return '🟢 Contraseña fuerte'
+  if (s <= 1) return 'Contraseña débil'
+  if (s <= 3) return 'Contraseña media'
+  return 'Contraseña fuerte'
 })
 
 onMounted(() => {
@@ -219,7 +321,7 @@ const handleChangePassword = async () => {
   try {
     await changePassword(passwordForm.value)
     
-    passwordSuccess.value = '✅ Contraseña actualizada correctamente'
+    passwordSuccess.value = 'Contraseña actualizada correctamente'
     
     passwordForm.value = {
       current_password: '',
@@ -251,11 +353,11 @@ const revokeDevice = async (deviceId) => {
 }
 
 const getDeviceIcon = (type) => {
-  if (!type) return '💻'
+  if (!type) return Laptop
   const t = type.toLowerCase()
-  if (t.includes('mobile') || t.includes('phone')) return '📱'
-  if (t.includes('tablet')) return '📟'
-  return '💻'
+  if (t.includes('mobile') || t.includes('phone')) return Smartphone
+  if (t.includes('tablet')) return Tablet
+  return Laptop
 }
 
 const formatDate = (dateStr) => {
@@ -263,6 +365,77 @@ const formatDate = (dateStr) => {
   try {
     return new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(dateStr))
   } catch { return dateStr }
+}
+
+// ─── DEACTIVATE ACCOUNT ────────────────────────────────────────────────────────
+const showDeactivateModal = ref(false)
+const deactivatePassword = ref('')
+const loadingDeactivate = ref(false)
+const deactivateError = ref(null)
+
+const closeDeactivateModal = () => {
+  if (loadingDeactivate.value) return
+  showDeactivateModal.value = false
+  deactivatePassword.value = ''
+  deactivateError.value = null
+}
+
+const handleDeactivate = async () => {
+  loadingDeactivate.value = true
+  deactivateError.value = null
+  try {
+    await api.post('/desactivar-cuenta', { password: deactivatePassword.value })
+    await logout()
+    router.push('/login?info=' + encodeURIComponent('Tu cuenta ha sido desactivada temporalmente. Tienes 4 meses para reactivarla.'))
+  } catch (err) {
+    deactivateError.value = err.response?.data?.message || 'Error al desactivar la cuenta'
+  } finally {
+    loadingDeactivate.value = false
+  }
+}
+
+// ─── DELETE ACCOUNT ────────────────────────────────────────────────────────────
+const showDeleteModal = ref(false)
+const deleteStep = ref(1)
+const deletePassword = ref('')
+const deleteCode = ref('')
+const loadingDelete = ref(false)
+const deleteError = ref(null)
+
+const closeDeleteModal = () => {
+  if (loadingDelete.value) return
+  showDeleteModal.value = false
+  deleteStep.value = 1
+  deletePassword.value = ''
+  deleteCode.value = ''
+  deleteError.value = null
+}
+
+const requestDelete = async () => {
+  loadingDelete.value = true
+  deleteError.value = null
+  try {
+    await api.post('/eliminar-cuenta/solicitar', { password: deletePassword.value })
+    deleteStep.value = 2
+  } catch (err) {
+    deleteError.value = err.response?.data?.message || 'Error al solicitar la eliminación'
+  } finally {
+    loadingDelete.value = false
+  }
+}
+
+const confirmDelete = async () => {
+  loadingDelete.value = true
+  deleteError.value = null
+  try {
+    await api.delete('/eliminar-cuenta', { data: { code: deleteCode.value } })
+    await logout()
+    router.push('/login?info=' + encodeURIComponent('Tu cuenta ha sido eliminada permanentemente.'))
+  } catch (err) {
+    deleteError.value = err.response?.data?.message || 'Código incorrecto o expirado'
+  } finally {
+    loadingDelete.value = false
+  }
 }
 </script>
 
@@ -563,6 +736,154 @@ const formatDate = (dateStr) => {
     width: 100%;
     justify-content: flex-end;
   }
+}
+
+.w-4 { width: 1rem; }
+.h-4 { height: 1rem; }
+.w-5 { width: 1.25rem; }
+.h-5 { height: 1.25rem; }
+.w-6 { width: 1.5rem; }
+.h-6 { height: 1.5rem; }
+.text-gray-500 { color: #6b7280; }
+.inline-icon { display: inline-block; vertical-align: middle; margin-top: -2px; }
+
+/* Zona de Peligro */
+.danger-zone {
+  border: 1px solid #c41e3a;
+  background: #fffafa;
+}
+:root[data-theme="dark"] .danger-zone {
+  background: rgba(196, 30, 58, 0.05);
+}
+.text-danger { color: #c41e3a; }
+.text-danger-strong { color: #a11; font-weight: 600; margin-bottom: 1rem; }
+:root[data-theme="dark"] .text-danger-strong { color: #ff6b6b; }
+.danger-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.danger-action-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+}
+.action-info h4 {
+  margin: 0 0 0.25rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.action-info p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.btn-danger {
+  padding: 0.6rem 1.2rem;
+  background: #c41e3a;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-danger:hover:not(:disabled) { background: #a11; }
+.btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-danger-outline {
+  padding: 0.6rem 1.2rem;
+  background: transparent;
+  color: #c41e3a;
+  border: 1px solid #c41e3a;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-danger-outline:hover:not(:disabled) {
+  background: #c41e3a;
+  color: white;
+}
+.btn-danger-outline:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Modals */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal-content {
+  background: var(--bg-card);
+  padding: 2rem;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+.modal-content h3 {
+  margin: 0 0 1rem 0;
+  color: var(--text-main);
+}
+.modal-content p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+  line-height: 1.4;
+}
+.form-input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 1rem;
+  background: var(--bg-layout);
+  color: var(--text-main);
+  box-sizing: border-box;
+}
+.form-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.btn-secondary {
+  padding: 0.6rem 1.2rem;
+  background: var(--bg-layout);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--border-color);
+}
+.mt-2 { margin-top: 0.5rem; }
+.text-center { text-align: center; }
+.letter-spacing-lg { letter-spacing: 0.5em; font-family: monospace; }
+.text-xl { font-size: 1.5rem; }
+.font-bold { font-weight: bold; }
+@media (max-width: 640px) {
+  .danger-action-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .danger-action-item button { width: 100%; }
 }
 </style>
 
