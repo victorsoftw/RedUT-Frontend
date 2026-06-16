@@ -54,7 +54,7 @@
             @click="selectConversation(conv)"
           >
             <div class="conv-avatar-wrapper">
-              <img :src="conv.other_user.foto || '/avatar-default.svg'" alt="Avatar" class="conv-avatar" />
+              <img :src="getAvatarUrl(conv.other_user.foto)" alt="Avatar" class="conv-avatar" />
               <span v-if="conv.other_user.is_online" class="online-dot"></span>
             </div>
             
@@ -98,7 +98,7 @@
           </button>
           <router-link :to="`/perfil/${activeConversation.other_user.username}`" class="chat-user">
             <div class="chat-avatar-wrapper">
-              <img :src="activeConversation.other_user.foto || '/avatar-default.svg'" alt="Avatar" class="chat-avatar" />
+              <img :src="getAvatarUrl(activeConversation.other_user.foto)" alt="Avatar" class="chat-avatar" />
               <span v-if="activeConversation.other_user.is_online" class="online-dot"></span>
             </div>
             <div class="chat-user-info">
@@ -197,7 +197,7 @@
             
             <div v-if="activeConversation.other_user.is_typing" class="typing-indicator-container">
                <span class="typing-avatar">
-                 <img :src="activeConversation.other_user.foto || '/avatar-default.svg'" alt="Avatar" />
+                 <img :src="getAvatarUrl(activeConversation.other_user.foto)" alt="Avatar" />
                </span>
                <div class="typing-bubble">
                  <div class="typing-dot"></div>
@@ -217,7 +217,9 @@
 
           <!-- Petición de mensajes (Si es solicitud recibida y no aceptada) -->
           <div v-if="activeConversation.is_request" class="request-actions">
-            <p class="request-text">Si aceptas, este usuario podrá enviarte mensajes sin límite y confirmarás que lo leíste.</p>
+            <p class="request-text">Si aceptas, este usuario podrá enviarte mensajes sin límite y confirmarás que lo leíste.
+              Si lo rechazas solo podran mandarse mensaje hasta seguirse mutuamente.
+            </p>
             <div class="request-buttons">
               <button class="btn-accept" @click="handleAcceptRequest" :disabled="acceptingRequest">
                 {{ acceptingRequest ? 'Aceptando...' : 'Aceptar' }}
@@ -229,6 +231,9 @@
           </div>
 
           <!-- Input (Solo si no es una solicitud pendiente recibida) -->
+          <div v-else-if="activeConversation.is_blocked || activeConversation.other_user?.is_blocked" class="message-input-container" style="justify-content: center;">
+            <p style="color: var(--text-secondary); margin: 0;">No puedes responder a esta conversación.</p>
+          </div>
           <div v-else class="message-input-container">
             <div v-if="replyingToMessage" class="replying-preview">
               <div class="replying-content">
@@ -379,6 +384,15 @@ const messageToEdit = ref(null)
 const editContent = ref('')
 const showRequestBanner = ref(true)
 const editingMessage = ref(null)
+
+const getAvatarUrl = (foto) => {
+  if (foto) {
+    if (foto.startsWith('http')) return foto
+    const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
+    return `${apiUrl}/media/file?path=${foto}`
+  }
+  return '/avatar-default.svg'
+}
 
 const formatTime = (dateStr) => {
   if (!dateStr) return '';
@@ -788,6 +802,8 @@ const truncate = (text, length) => {
   display: flex;
   flex-direction: column;
   background: var(--bg-layout);
+  height: 100%;
+  overflow: hidden;
 }
 
 .panel-header {

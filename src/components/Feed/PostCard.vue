@@ -43,7 +43,7 @@
 
     <!-- Contenido -->
     <div class="post-content">
-      <p class="post-text">{{ post.texto }}</p>
+      <p v-if="post.texto" class="post-text">{{ post.texto }}</p>
       
       <div v-if="post.images && post.images.length > 0" :class="getImageGridClass()">
         <img 

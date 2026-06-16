@@ -217,7 +217,7 @@ const formatDate = (dateStr) => {
 
 const toggleLike = async () => {
   try {
-    const response = await toggleCommentLike(props.postId, props.comment.id)
+    const response = await toggleCommentLike(props.postId, props.comment.id, props.targetType)
     isLiked.value = response.liked
     likesCount.value = response.likes_count
   } catch (error) {
@@ -291,7 +291,7 @@ const handleReplySubmit = async () => {
 // ✅ NUEVO: Like en respuestas
 const toggleReplyLike = async (reply) => {
   try {
-    const response = await apiToggleReplyLike(reply.id)
+    const response = await apiToggleReplyLike(reply.id, props.targetType)
     reply.user_liked = response.liked
     reply.likes_count = response.likes_count
   } catch (error) {

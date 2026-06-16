@@ -49,10 +49,10 @@ export const useGlobalUnread = () => {
         }
       }
 
-      // 4. Mensajes Privados (API existing structure?)
+      // 4. Mensajes Privados
       const resMsg = await api.get('/conversations')
       if (resMsg.data?.conversations) {
-        const hasUnreadMessages = resMsg.data.conversations.some(c => c.unread_count > 0 || c.is_my_pending_request)
+        const hasUnreadMessages = resMsg.data.conversations.some(c => c.unread_count > 0)
         unreadState.messages = hasUnreadMessages
       }
 

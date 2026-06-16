@@ -42,7 +42,12 @@ export const deleteReply = async (postId, commentId, replyId, type = 'post') => 
 }
 
 export const toggleReplyLike = async (replyId, type = 'post') => {
-  // El endpoint de reply like a menudo es independiente o usa generic.
-  const response = await api.post(`/comments/replies/${replyId}/like`)
+  let endpoint = `/comments/replies/${replyId}/like`;
+  if (type === 'event') {
+    endpoint = `/events/comments/replies/${replyId}/like`;
+  } else if (type === 'news') {
+    endpoint = `/news/comments/replies/${replyId}/like`;
+  }
+  const response = await api.post(endpoint)
   return response.data
 }

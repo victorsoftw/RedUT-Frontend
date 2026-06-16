@@ -68,6 +68,10 @@ const props = defineProps({
   postId: {
     type: [Number, String],
     required: true
+  },
+  targetType: {
+    type: String,
+    default: 'post'
   }
 })
 
@@ -79,9 +83,16 @@ const selectedEmoji = ref('all')
 
 onMounted(async () => {
   try {
-    const response = await api.get(`/posts/${props.postId}/reactions`)
+    let endpoint = `/posts/${props.postId}/reactions`
+    if (props.targetType === 'event') {
+        endpoint = `/events/${props.postId}/reactions`
+    } else if (props.targetType === 'news') {
+        endpoint = `/news/${props.postId}/reactions`
+    }
+    
+    const response = await api.get(endpoint)
     // Asumimos que response.data devuelve la lista de usuarios con su tipo de reacción
-    users.value = response.data.all_reactions || []
+    users.value = response.data.all_reactions || response.data.reactions || response.data || []
   } catch (error) {
     console.error('Error al cargar las reacciones:', error)
   } finally {

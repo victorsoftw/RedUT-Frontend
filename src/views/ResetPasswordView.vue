@@ -30,7 +30,7 @@
                 id="password"
                 v-model="form.password"
                 :type="showPassword ? 'text' : 'password'"
-                placeholder="Mínimo 8 caracteres"
+                placeholder="Mín. 8 caracteres (A-Z, a-z, 0-9, !@#...)"
                 required
                 :disabled="loading"
                 @input="validatePassword"
@@ -146,8 +146,17 @@ const strengthLabel = computed(() => {
 
 const validatePassword = () => {
   passwordError.value = null
-  if (form.value.password.length > 0 && form.value.password.length < 8) {
+  const pwd = form.value.password
+  if (pwd.length === 0) return
+
+  if (pwd.length < 8) {
     passwordError.value = 'La contraseña debe tener al menos 8 caracteres'
+    return
+  }
+
+  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._-])[A-Za-z\d@$!%*?&._-]{8,}$/;
+  if (!passwordRegex.test(pwd)) {
+    passwordError.value = 'Debe incluir al menos una mayúscula, minúscula, número y carácter especial.'
   }
 }
 

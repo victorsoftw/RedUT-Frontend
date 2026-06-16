@@ -479,12 +479,12 @@ onMounted(() => loadData())
   background: var(--bg-layout);
 }
 
-.bg-new_follower, .bg-friendship_unlocked, .bg-message_request { background: #e8f5e9; }
-.bg-post_like, .bg-post_reaction, .bg-comment_like { background: #fce4ec; }
-.bg-new_comment, .bg-new_reply, .bg-post_mention { background: #e3f2fd; }
-.bg-new_message { background: #f3e5f5; }
-.bg-marketplace_question, .bg-marketplace_answer, .bg-marketplace_review { background: #fff8e1; }
-.bg-report_status, .bg-security_alert { background: #ffebee; }
+.bg-new_follower, .bg-friendship_unlocked, .bg-message_request { background: #e8f5e9; color: #2e7d32; }
+.bg-post_like, .bg-post_reaction, .bg-comment_like { background: #fce4ec; color: #c2185b; }
+.bg-new_comment, .bg-new_reply, .bg-post_mention { background: #e3f2fd; color: #1565c0; }
+.bg-new_message { background: #f3e5f5; color: #6a1b9a; }
+.bg-marketplace_question, .bg-marketplace_answer, .bg-marketplace_review { background: #fff8e1; color: #f57f17; }
+.bg-report_status, .bg-security_alert { background: #ffebee; color: #c62828; }
 
 .notif-body { flex: 1; min-width: 0; }
 

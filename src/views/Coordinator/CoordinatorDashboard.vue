@@ -11,7 +11,7 @@
     <section class="kpi-grid">
       <div class="kpi-card glass-panel" v-for="(kpi, index) in kpis" :key="index">
         <div class="kpi-icon" :style="{ backgroundColor: kpi.colorBg, color: kpi.color }">
-          <i :class="kpi.icon"></i>
+          <component :is="kpi.icon" class="w-6 h-6" />
         </div>
         <div class="kpi-info">
           <h3>{{ kpi.value }}</h3>
@@ -29,7 +29,8 @@
         <div class="activity-list" v-if="stats && stats.actividad_reciente && stats.actividad_reciente.length">
           <div class="activity-item" v-for="(item, index) in stats.actividad_reciente" :key="index">
             <div class="activity-icon" :class="item.tipo === 'evento' ? 'evento-icon' : 'noticia-icon'">
-              <i :class="item.tipo === 'evento' ? 'fas fa-calendar-alt' : 'fas fa-bullhorn'"></i>
+              <Calendar v-if="item.tipo === 'evento'" class="w-5 h-5" />
+              <Megaphone v-else class="w-5 h-5" />
             </div>
             <div class="activity-details">
               <h4>{{ item.titulo || item.title }}</h4>
@@ -50,7 +51,7 @@
         <div class="popular-list" v-if="stats && stats.eventos_top && stats.eventos_top.length">
           <div class="popular-item" v-for="(evento, index) in stats.eventos_top.slice(0, 5)" :key="index">
             <div class="popular-img-box">
-              <i class="fas fa-trophy"></i>
+              <Trophy class="w-5 h-5" />
             </div>
             <div class="popular-details">
               <h4>{{ evento.titulo || evento.title }}</h4>
@@ -67,9 +68,16 @@
 
 <script>
 import { getDashboardStats } from '@/services/coordinator'
+import { Calendar, Megaphone, Eye, Trophy } from 'lucide-vue-next'
 
 export default {
   name: 'CoordinatorDashboard',
+  components: {
+    Calendar,
+    Megaphone,
+    Eye,
+    Trophy
+  },
   data() {
     return {
       stats: null,
@@ -81,17 +89,17 @@ export default {
     kpis() {
       if (!this.stats) {
         return [
-          { label: 'Total Eventos', value: 0, icon: 'fas fa-calendar-alt', color: '#10B981', colorBg: 'rgba(16, 185, 129, 0.15)' },
-          { label: 'Total Noticias/Anuncios', value: 0, icon: 'fas fa-bullhorn', color: '#3B82F6', colorBg: 'rgba(59, 130, 246, 0.15)' },
-          { label: 'Vistas en Eventos', value: 0, icon: 'fas fa-eye', color: '#F59E0B', colorBg: 'rgba(245, 158, 11, 0.15)' },
-          { label: 'Vistas en Noticias/Anuncios', value: 0, icon: 'fas fa-eye', color: '#8B5CF6', colorBg: 'rgba(139, 92, 246, 0.15)' },
+          { label: 'Total Eventos', value: 0, icon: 'Calendar', color: '#10B981', colorBg: 'rgba(16, 185, 129, 0.15)' },
+          { label: 'Total Noticias/Anuncios', value: 0, icon: 'Megaphone', color: '#3B82F6', colorBg: 'rgba(59, 130, 246, 0.15)' },
+          { label: 'Vistas en Eventos', value: 0, icon: 'Eye', color: '#F59E0B', colorBg: 'rgba(245, 158, 11, 0.15)' },
+          { label: 'Vistas en Noticias/Anuncios', value: 0, icon: 'Eye', color: '#8B5CF6', colorBg: 'rgba(139, 92, 246, 0.15)' },
         ]
       }
       return [
-        { label: 'Total Eventos', value: this.stats.total_eventos || 0, icon: 'fas fa-calendar-alt', color: '#10B981', colorBg: 'rgba(16, 185, 129, 0.15)' },
-        { label: 'Total Noticias/Anuncios', value: this.stats.total_noticias || 0, icon: 'fas fa-bullhorn', color: '#3B82F6', colorBg: 'rgba(59, 130, 246, 0.15)' },
-        { label: 'Vistas en Eventos', value: this.stats.vistas_eventos || 0, icon: 'fas fa-eye', color: '#F59E0B', colorBg: 'rgba(245, 158, 11, 0.15)' },
-        { label: 'Vistas en Noticias/Anuncios', value: this.stats.vistas_noticias || 0, icon: 'fas fa-eye', color: '#8B5CF6', colorBg: 'rgba(139, 92, 246, 0.15)' },
+        { label: 'Total Eventos', value: this.stats.total_eventos || 0, icon: 'Calendar', color: '#10B981', colorBg: 'rgba(16, 185, 129, 0.15)' },
+        { label: 'Total Noticias/Anuncios', value: this.stats.total_noticias || 0, icon: 'Megaphone', color: '#3B82F6', colorBg: 'rgba(59, 130, 246, 0.15)' },
+        { label: 'Vistas en Eventos', value: this.stats.vistas_eventos || 0, icon: 'Eye', color: '#F59E0B', colorBg: 'rgba(245, 158, 11, 0.15)' },
+        { label: 'Vistas en Noticias/Anuncios', value: this.stats.vistas_noticias || 0, icon: 'Eye', color: '#8B5CF6', colorBg: 'rgba(139, 92, 246, 0.15)' },
       ]
     }
   },
@@ -180,7 +188,6 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
 }
 
 .kpi-info h3 {
@@ -246,7 +253,7 @@ export default {
   align-items: center;
   gap: 1rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .activity-item:last-child {
@@ -261,7 +268,6 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.2rem;
 }
 
 .evento-icon {
@@ -276,7 +282,7 @@ export default {
 
 .activity-details h4 {
   font-size: 0.95rem;
-  color: #F9FAFB;
+  color: var(--text-main);
   margin: 0;
   font-weight: 500;
 }
@@ -296,7 +302,7 @@ export default {
   align-items: center;
   gap: 1rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .popular-item:last-child {
@@ -313,12 +319,11 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.2rem;
 }
 
 .popular-details h4 {
   font-size: 0.9rem;
-  color: #F9FAFB;
+  color: var(--text-main);
   margin: 0;
   font-weight: 600;
 }

@@ -100,7 +100,7 @@ const props = defineProps({
 const emit = defineEmits(['update:item'])
 
 const user = JSON.parse(localStorage.getItem('user') || '{}');
-const isCoordinator = user.rol === 'coordinador';
+const isCoordinator = Number(user.rol_id) === 3 || user.rol === 'coordinador';
 
 const canReactComputed = computed(() => props.canReact && !isCoordinator);
 const canLikeComments = computed(() => !isCoordinator);

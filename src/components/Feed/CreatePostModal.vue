@@ -141,7 +141,7 @@ const userAvatar = computed(() => {
 })
 
 const canPublish = computed(() => {
-  return postText.value.trim().length > 0
+  return postText.value.trim().length > 0 || selectedImages.value.length > 0
 })
 
 // Métodos

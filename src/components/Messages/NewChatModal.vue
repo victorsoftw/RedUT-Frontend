@@ -38,7 +38,7 @@
             class="user-item"
             @click="selectUser(user)"
           >
-            <img :src="user.foto || '/default-avatar.png'" alt="Avatar" class="user-avatar" />
+            <img :src="getAvatarUrl(user.foto)" alt="Avatar" class="user-avatar" />
             <div class="user-info">
               <span class="user-name">{{ user.nombre }} {{ user.apellidos }}</span>
               <span class="user-username">@{{ user.username }}</span>
@@ -68,6 +68,15 @@ import { ref } from 'vue'
 import { searchUsers } from '@/services/messages'
 
 const emit = defineEmits(['close', 'select'])
+
+const getAvatarUrl = (foto) => {
+  if (foto) {
+    if (foto.startsWith('http')) return foto
+    const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
+    return `${apiUrl}/media/file?path=${foto}`
+  }
+  return '/avatar-default.svg'
+}
 
 const search = ref('')
 const users = ref([])

@@ -148,7 +148,7 @@
                       <Flag class="inline-icon w-4 h-4" /> Reportar usuario
                     </button>
                     <button class="more-dropdown-item block" @click="handleBlockUser">
-                      <Ban class="inline-icon w-4 h-4" /> Bloquear usuario
+                      <Ban class="inline-icon w-4 h-4" /> {{ isBlocked ? 'Desbloquear usuario' : 'Bloquear usuario' }}
                     </button>
                   </div>
                 </transition>
@@ -451,7 +451,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getMyProfile, getUserProfile, deleteProfilePhoto } from '../services/profile'
 import { followUser, unfollowUser } from '../services/users'
-import { blockUser } from '../services/friends'
+import { blockUser, unblockUser } from '../services/friends'
 import { getUserPosts, deletePost } from '../services/posts'
 import EditProfileForm from '../components/Profile/EditProfileForm.vue'
 import PhotoUploadModal from '../components/Profile/PhotoUploadModal.vue'
@@ -846,18 +846,29 @@ const handleReportUser = () => {
   showReportModal.value = true
 }
 const handleBlockUser = async () => {
-  showMoreMenu.value = false
-  if (!confirm(`¿Bloquear a @${userProfile.value?.username}? No podrán interactuar entre ustedes.`)) return
-  
-  loading.value = true
-  try {
-    await blockUser(userProfile.value.id)
-    alert('Usuario bloqueado exitosamente')
-    router.push('/inicio')
-  } catch (error) {
-    console.error('Error al bloquear:', error)
-    alert('Error al bloquear usuario')
-    loading.value = false
+  if (isBlocked.value) {
+    if (!confirm(`¿Desbloquear a @${userProfile.value?.username}?`)) return
+    showMoreMenu.value = false
+    try {
+      await unblockUser(userProfile.value.id)
+      alert('Usuario desbloqueado exitosamente')
+      isBlocked.value = false
+      loadProfile()
+    } catch (error) {
+      console.error('Error al desbloquear:', error)
+      alert('Error al desbloquear usuario')
+    }
+  } else {
+    if (!confirm(`¿Bloquear a @${userProfile.value?.username}? No podrán interactuar entre ustedes.`)) return
+    showMoreMenu.value = false
+    try {
+      await blockUser(userProfile.value.id)
+      alert('Usuario bloqueado exitosamente')
+      isBlocked.value = true
+    } catch (error) {
+      console.error('Error al bloquear:', error)
+      alert('Error al bloquear usuario')
+    }
   }
 }
 // Watch para cambios de ruta

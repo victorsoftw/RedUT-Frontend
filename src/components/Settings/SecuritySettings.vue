@@ -34,7 +34,7 @@
               id="new_password"
               v-model="passwordForm.new_password"
               :type="showNewPwd ? 'text' : 'password'"
-              placeholder="Mínimo 6 caracteres"
+              placeholder="Mín. 8 caracteres (A-Z, a-z, 0-9, !@#...)"
               required
             />
             <button type="button" class="eye-btn" @click="showNewPwd = !showNewPwd">
@@ -130,96 +130,6 @@
       </div>
     </div>
 
-    <!-- 3. Zona de peligro -->
-    <div class="security-section danger-zone">
-      <h3 class="subsection-title text-danger">Zona de Peligro</h3>
-      <p class="subsection-description">
-        Acciones irreversibles o críticas para tu cuenta
-      </p>
-
-      <div class="danger-actions">
-        <div class="danger-action-item">
-          <div class="action-info">
-            <h4>Desactivar cuenta</h4>
-            <p>Oculta tu perfil temporalmente. Tienes 4 meses para reactivarla iniciando sesión.</p>
-          </div>
-          <button @click="showDeactivateModal = true" class="btn-danger-outline">Desactivar</button>
-        </div>
-
-        <div class="danger-action-item">
-          <div class="action-info">
-            <h4>Eliminar cuenta permanentemente</h4>
-            <p>Se borrarán todos tus datos de forma definitiva. Requiere verificación por correo.</p>
-          </div>
-          <button @click="showDeleteModal = true" class="btn-danger">Eliminar cuenta</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modals -->
-    <!-- Modal Desactivar -->
-    <div v-if="showDeactivateModal" class="modal-overlay" @click.self="closeDeactivateModal">
-      <div class="modal-content">
-        <h3>Desactivar cuenta</h3>
-        <p>Tu cuenta se ocultará y nadie podrá ver tu perfil ni tus publicaciones. Tienes 4 meses para volver a iniciar sesión y reactivarla, de lo contrario se eliminará permanentemente.</p>
-        <form @submit.prevent="handleDeactivate">
-          <div class="form-group">
-            <label>Ingresa tu contraseña para confirmar</label>
-            <input type="password" v-model="deactivatePassword" required placeholder="Tu contraseña" class="form-input" />
-          </div>
-          <div v-if="deactivateError" class="error-msg mt-2">{{ deactivateError }}</div>
-          <div class="modal-actions">
-            <button type="button" class="btn-secondary" @click="closeDeactivateModal" :disabled="loadingDeactivate">Cancelar</button>
-            <button type="submit" class="btn-danger" :disabled="loadingDeactivate">
-              {{ loadingDeactivate ? 'Desactivando...' : 'Desactivar cuenta' }}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Modal Eliminar -->
-    <div v-if="showDeleteModal" class="modal-overlay" @click.self="closeDeleteModal">
-      <div class="modal-content">
-        <h3>Eliminar cuenta permanentemente</h3>
-        
-        <template v-if="deleteStep === 1">
-          <p class="text-danger-strong">¡Atención! Esta acción es irreversible. Todos tus datos, publicaciones y mensajes se borrarán para siempre.</p>
-          <form @submit.prevent="requestDelete">
-            <div class="form-group">
-              <label>Ingresa tu contraseña para continuar</label>
-              <input type="password" v-model="deletePassword" required placeholder="Tu contraseña" class="form-input" />
-            </div>
-            <div v-if="deleteError" class="error-msg mt-2">{{ deleteError }}</div>
-            <div class="modal-actions">
-              <button type="button" class="btn-secondary" @click="closeDeleteModal" :disabled="loadingDelete">Cancelar</button>
-              <button type="submit" class="btn-danger" :disabled="loadingDelete">
-                {{ loadingDelete ? 'Solicitando...' : 'Continuar' }}
-              </button>
-            </div>
-          </form>
-        </template>
-
-        <template v-else-if="deleteStep === 2">
-          <p>Hemos enviado un código de verificación de 6 dígitos a tu correo electrónico. Ingrésalo a continuación para confirmar la eliminación.</p>
-          <form @submit.prevent="confirmDelete">
-            <div class="form-group">
-              <label>Código de verificación (2FA)</label>
-              <input type="text" v-model="deleteCode" required placeholder="123456" maxlength="6" class="form-input letter-spacing-lg text-center font-bold text-xl" />
-            </div>
-            <div v-if="deleteError" class="error-msg mt-2">{{ deleteError }}</div>
-            <div class="modal-actions">
-              <button type="button" class="btn-secondary" @click="closeDeleteModal" :disabled="loadingDelete">Cancelar</button>
-              <button type="submit" class="btn-danger" :disabled="loadingDelete">
-                {{ loadingDelete ? 'Eliminando...' : 'Eliminar permanentemente' }}
-              </button>
-            </div>
-          </form>
-        </template>
-
-      </div>
-    </div>
-
   </div>
 </template>
 
@@ -255,8 +165,8 @@ const passwordStrength = computed(() => {
   const pwd = passwordForm.value.new_password
   if (!pwd) return 0
   let score = 0
-  if (pwd.length >= 6) score++
-  if (pwd.length >= 10) score++
+  if (pwd.length >= 8) score++
+  if (pwd.length >= 12) score++
   if (/[A-Z]/.test(pwd)) score++
   if (/[0-9]/.test(pwd)) score++
   if (/[^A-Za-z0-9]/.test(pwd)) score++
@@ -311,8 +221,14 @@ const handleChangePassword = async () => {
     return
   }
 
-  if (passwordForm.value.new_password.length < 6) {
-    passwordError.value = 'La contraseña debe tener al menos 6 caracteres'
+  if (passwordForm.value.new_password.length < 8) {
+    passwordError.value = 'La contraseña debe tener al menos 8 caracteres'
+    return
+  }
+
+  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._-])[A-Za-z\d@$!%*?&._-]{8,}$/;
+  if (!passwordRegex.test(passwordForm.value.new_password)) {
+    passwordError.value = 'La contraseña debe incluir al menos una mayúscula, una minúscula, un número y un carácter especial.'
     return
   }
 
