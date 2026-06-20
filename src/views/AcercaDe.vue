@@ -34,11 +34,11 @@
             <a href="#" class="social-icon" title="Instagram">
               <Instagram class="w-5 h-5" />
             </a>
-            <a href="#" class="social-icon" title="GitHub">
-              <Github class="w-5 h-5" />
-            </a>
             <a href="https://www.linkedin.com/in/idgs-victor-bautista-3a231b31b?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" class="social-icon" title="LinkedIn">
               <Linkedin class="w-5 h-5" />
+            </a>
+            <a href="#" class="social-icon" title="GitHub">
+              <Github class="w-5 h-5" />
             </a>
           </div>
         </div>
@@ -54,8 +54,14 @@
             <a href="https://mail.google.com/mail/?view=cm&fs=1&to=al05-010-0323@utdelacosta.edu.mx" target="_blank" class="social-icon" title="Correo Institucional">
               <Mail class="w-5 h-5" />
             </a>
+            <a href="#" class="social-icon" title="Instagram">
+              <Instagram class="w-5 h-5" />
+            </a>
             <a href="https://www.linkedin.com/in/idgs-williams-jahzeel-ugarte-castellanos-b6b085337?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" class="social-icon" title="LinkedIn">
               <Linkedin class="w-5 h-5" />
+            </a>
+            <a href="#" class="social-icon" title="GitHub">
+              <Github class="w-5 h-5" />
             </a>
           </div>
         </div>
@@ -76,6 +82,9 @@
             </a>
             <a href="https://www.linkedin.com/in/idgs-brandon-gonzalez-3b7554337?utm_source=share_via&utm_content=profile&utm_medium=member_ios" target="_blank" class="social-icon" title="LinkedIn">
               <Linkedin class="w-5 h-5" />
+            </a>
+            <a href="#" class="social-icon" title="GitHub">
+              <Github class="w-5 h-5" />
             </a>
           </div>
         </div>
