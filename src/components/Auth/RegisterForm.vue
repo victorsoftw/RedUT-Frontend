@@ -77,27 +77,39 @@
     <!-- Contraseña -->
     <div class="form-group">
       <label for="password">Crear Contraseña</label>
-      <input
-        id="password"
-        v-model="form.password"
-        type="password"
-        placeholder="Mín. 8 caracteres (A-Z, a-z, 0-9, !@#...)"
-        required
-        :disabled="loading"
-      />
+      <div class="input-wrapper">
+        <input
+          id="password"
+          v-model="form.password"
+          :type="showPassword ? 'text' : 'password'"
+          placeholder="Mín. 8 caracteres (A-Z, a-z, 0-9, !@#...)"
+          required
+          :disabled="loading"
+        />
+        <button type="button" class="toggle-password-btn" @click="showPassword = !showPassword" tabindex="-1">
+          <EyeOff v-if="showPassword" class="w-5 h-5" />
+          <Eye v-else class="w-5 h-5" />
+        </button>
+      </div>
     </div>
 
     <!-- Confirmar contraseña -->
     <div class="form-group">
       <label for="password_confirmation">Confirmar Contraseña</label>
-      <input
-        id="password_confirmation"
-        v-model="form.password_confirmation"
-        type="password"
-        placeholder="Repite tu contraseña"
-        required
-        :disabled="loading"
-      />
+      <div class="input-wrapper">
+        <input
+          id="password_confirmation"
+          v-model="form.password_confirmation"
+          :type="showConfirmPassword ? 'text' : 'password'"
+          placeholder="Repite tu contraseña"
+          required
+          :disabled="loading"
+        />
+        <button type="button" class="toggle-password-btn" @click="showConfirmPassword = !showConfirmPassword" tabindex="-1">
+          <EyeOff v-if="showConfirmPassword" class="w-5 h-5" />
+          <Eye v-else class="w-5 h-5" />
+        </button>
+      </div>
     </div>
 
     <!-- Botón submit -->
@@ -196,9 +208,14 @@ import {
   getCarreraInfo,
   resendVerificationEmail as resendEmail // ✅ Importar correctamente
 } from '../../services/auth'
+import { Eye, EyeOff } from 'lucide-vue-next'
 
 export default {
   name: 'RegisterForm',
+  components: {
+    Eye,
+    EyeOff
+  },
   data() {
     return {
       // Formulario principal
@@ -208,6 +225,9 @@ export default {
         password: '',
         password_confirmation: '',
       },
+      
+      showPassword: false,
+      showConfirmPassword: false,
       
       // Información de matrícula
       matriculaInfo: null,
@@ -480,6 +500,37 @@ input:disabled {
 
 input::placeholder {
   color: rgba(255, 255, 255, 0.4);
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.input-wrapper input {
+  width: 100%;
+  padding-right: 2.8rem;
+  box-sizing: border-box;
+}
+
+.toggle-password-btn {
+  position: absolute;
+  right: 0.75rem;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: color 0.2s;
+}
+
+.toggle-password-btn:hover {
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .field-error {
