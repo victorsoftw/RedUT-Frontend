@@ -293,9 +293,9 @@ export default {
         return
       }
 
-      const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._-])[A-Za-z\d@$!%*?&._-]{8,}$/;
+      const passwordRegex = /^(?=.*[A-Z]).{8,}$/;
       if (!passwordRegex.test(this.form.password)) {
-        this.error = 'La contraseña debe incluir al menos una mayúscula, una minúscula, un número y un carácter especial.'
+        this.error = 'La contraseña debe tener al menos 8 caracteres y una mayúscula.'
         return
       }
 

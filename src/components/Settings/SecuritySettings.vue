@@ -226,9 +226,9 @@ const handleChangePassword = async () => {
     return
   }
 
-  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._-])[A-Za-z\d@$!%*?&._-]{8,}$/;
+  const passwordRegex = /^(?=.*[A-Z]).{8,}$/;
   if (!passwordRegex.test(passwordForm.value.new_password)) {
-    passwordError.value = 'La contraseña debe incluir al menos una mayúscula, una minúscula, un número y un carácter especial.'
+    passwordError.value = 'La contraseña debe tener al menos 8 caracteres y una mayúscula.'
     return
   }
 
