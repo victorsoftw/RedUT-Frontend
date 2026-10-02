@@ -1,7 +1,7 @@
 <template>
   <div class="admin-maintenance">
     <div class="page-header">
-      <div><h1 class="page-title">🛠️ Mantenimiento del Sistema</h1><p class="page-subtitle">RF-328 a RF-332 — Almacenamiento, caché y modo mantenimiento</p></div>
+      <div><h1 class="page-title"><Wrench :size="22" class="title-icon" /> Mantenimiento del Sistema</h1><p class="page-subtitle">RF-328 a RF-332 — Almacenamiento, caché y modo mantenimiento</p></div>
       <button @click="loadAll" class="btn-refresh">↻ Refrescar</button>
     </div>
 
@@ -9,7 +9,7 @@
     <div class="cards-grid">
       <!-- Storage -->
       <div class="info-card">
-        <h3>💾 Uso de Almacenamiento</h3>
+        <h3><HardDrive :size="16" style="vertical-align:middle;margin-right:0.35rem;color:var(--primary-color)" />Uso de Almacenamiento</h3>
         <div v-if="loadingStorage" class="mini-spinner"></div>
         <div v-else-if="storageData">
           <div class="storage-bar-wrap">
@@ -29,11 +29,11 @@
 
       <!-- Acciones -->
       <div class="info-card">
-        <h3>⚡ Acciones del Sistema</h3>
+        <h3><Zap :size="16" style="vertical-align:middle;margin-right:0.35rem;color:var(--primary-color)" />Acciones del Sistema</h3>
         <p class="text-muted">Optimiza el rendimiento de la plataforma cuando sea necesario.</p>
         <div class="action-buttons">
           <button @click="doClearCache" :disabled="loading.cache" class="tool-btn btn-blue">
-            {{ loading.cache ? 'Limpiando...' : '🧹 Limpiar Caché' }}
+            {{ loading.cache ? 'Limpiando...' : 'Limpiar Caché' }}
           </button>
         </div>
         <div v-if="actionMsg" class="action-msg" :class="actionMsg.type">{{ actionMsg.text }}</div>
@@ -43,7 +43,7 @@
     <!-- Modo mantenimiento -->
     <div class="maintenance-card" :class="{ 'active-mode': maintenanceActive }">
       <div class="mm-info">
-        <h3>🛑 Modo de Mantenimiento</h3>
+        <h3><OctagonAlert :size="16" style="vertical-align:middle;margin-right:0.35rem;color:#e74c3c" />Modo de Mantenimiento</h3>
         <p class="text-muted">Al activarlo, los usuarios verán "Sistema en Mantenimiento". Solo el superadmin puede acceder.</p>
         <div v-if="maintenanceActive" class="mm-current">
           <p><strong>Mensaje actual:</strong> {{ currentMessage || 'Sin mensaje personalizado.' }}</p>
@@ -58,7 +58,7 @@
             <span class="slider round"></span>
           </label>
           <span class="mm-status" :class="{ active: maintenanceActive }">
-            {{ maintenanceActive ? '🔴 Sistema cerrado' : '🟢 Sistema operando' }}
+            <span class="status-dot" :class="maintenanceActive ? 'dot-red' : 'dot-green'"></span>{{ maintenanceActive ? 'Sistema cerrado' : 'Sistema operando' }}
           </span>
         </template>
       </div>
@@ -69,7 +69,7 @@
       <div class="mc">
         <div class="mh">
           <h3>{{ pendingActive ? 'Activar modo mantenimiento' : 'Desactivar modo mantenimiento' }}</h3>
-          <button @click="cancelToggle" class="mx">✕</button>
+          <button @click="cancelToggle" class="mx"><X :size="16" /></button>
         </div>
         <div class="mb">
           <div v-if="pendingActive">
@@ -89,6 +89,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { Wrench, HardDrive, Zap, Trash2, OctagonAlert, X, CheckCircle, AlertTriangle } from 'lucide-vue-next'
 import { getStorageInfo, getMaintenanceStatus, toggleMaintenance, clearCache } from '@/services/admin'
 
 const storageData = ref(null)
@@ -124,8 +125,8 @@ const loadAll = () => { loadStorage(); loadStatus() }
 
 const doClearCache = async () => {
   loading.value.cache = true; actionMsg.value = null
-  try { await clearCache(); actionMsg.value = { type: 'success', text: '✅ Caché limpiado correctamente' } }
-  catch (e) { actionMsg.value = { type: 'error', text: '⚠️ Error al limpiar caché: ' + (e.response?.data?.message || '') } }
+  try { await clearCache(); actionMsg.value = { type: 'success', text: 'Caché limpiado correctamente' } }
+  catch (e) { actionMsg.value = { type: 'error', text: 'Error al limpiar caché: ' + (e.response?.data?.message || '') } }
   finally { loading.value.cache = false }
 }
 
@@ -160,6 +161,10 @@ onMounted(loadAll)
 
 <style scoped>
 .admin-maintenance{padding:1.5rem}
+.title-icon{display:inline-block;vertical-align:middle;margin-right:0.4rem;color:var(--primary-color)}
+.status-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:0.4rem;flex-shrink:0}
+.dot-red{background:#e74c3c}
+.dot-green{background:#27ae60}
 .page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem}
 .page-title{font-size:1.8rem;font-weight:800;color:var(--text-main);margin:0}
 .page-subtitle{color:var(--text-secondary);margin:0.25rem 0 0;font-size:0.9rem}
@@ -193,7 +198,7 @@ onMounted(loadAll)
 .mm-current{margin-top:0.75rem;padding:0.75rem;background:rgba(231,76,60,0.08);border-radius:8px;font-size:0.9rem;color:var(--text-main)}
 .mm-current p{margin:0.25rem 0}
 .mm-control{display:flex;align-items:center;gap:1rem;flex-shrink:0}
-.mm-status{font-weight:bold;color:var(--text-secondary);white-space:nowrap}
+.mm-status{font-weight:bold;color:var(--text-secondary);white-space:nowrap;display:flex;align-items:center}
 .mm-status.active{color:#e74c3c}
 .switch{position:relative;display:inline-block;width:60px;height:34px}
 .switch input{opacity:0;width:0;height:0}

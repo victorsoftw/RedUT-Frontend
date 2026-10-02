@@ -2,23 +2,23 @@
 <template>
   <div class="admin-logs">
     <div class="page-header">
-      <h1 class="page-title">📋 Logs del Sistema</h1>
+      <h1 class="page-title"><ClipboardList :size="22" class="title-icon" /> Logs del Sistema</h1>
       <p class="page-subtitle">Historial de actividad y eventos de seguridad de la plataforma</p>
     </div>
 
     <!-- Tabs -->
     <div class="tab-bar">
-      <button :class="['tab-btn', { active: tab === 'activity' }]" @click="switchTab('activity')">⚡ Actividad</button>
-      <button :class="['tab-btn', { active: tab === 'security' }]" @click="switchTab('security')">🔒 Seguridad</button>
+      <button :class="['tab-btn', { active: tab === 'activity' }]" @click="switchTab('activity')"><Zap :size="15" /> Actividad</button>
+      <button :class="['tab-btn', { active: tab === 'security' }]" @click="switchTab('security')"><Lock :size="15" /> Seguridad</button>
     </div>
 
     <!-- Filtros -->
     <div class="filters-bar">
       <div class="search-wrap">
-        <span class="search-icon-inner">🔍</span>
+        <span class="search-icon-inner"><Search :size="15" /></span>
         <input v-model="search" @input="debouncedLoad" type="text"
           placeholder="Buscar en logs..." class="search-input" />
-        <button v-if="search" @click="clearSearch" class="clear-btn">✕</button>
+        <button v-if="search" @click="clearSearch" class="clear-btn"><X :size="14" /></button>
       </div>
       <input v-model="dateFrom" type="date" class="date-input" @change="load" title="Desde" />
       <input v-model="dateTo" type="date" class="date-input" @change="load" title="Hasta" />
@@ -27,8 +27,8 @@
 
     <div class="table-card">
       <div v-if="loading" class="table-state"><div class="spinner"></div><p>Cargando logs...</p></div>
-      <div v-else-if="error" class="table-state"><p>⚠️ {{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
-      <div v-else-if="logs.length === 0" class="table-state"><span class="empty-icon">📭</span><p>Sin registros encontrados.</p></div>
+      <div v-else-if="error" class="table-state"><p class="error-msg"><AlertTriangle :size="15" /> {{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
+      <div v-else-if="logs.length === 0" class="table-state"><InboxIcon :size="48" class="empty-icon-svg" /><p>Sin registros encontrados.</p></div>
       <div v-else>
 
         <!-- ACTIVITY LOG TABLE -->
@@ -110,6 +110,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { ClipboardList, Zap, Lock, Search, AlertTriangle, InboxIcon, X } from 'lucide-vue-next'
 import { getActivityLogs, getSecurityLogs } from '@/services/admin'
 
 const tab = ref('activity')
@@ -199,7 +200,8 @@ onMounted(load)
 .btn-refresh:hover { background: var(--primary-color); color: white; border-color: var(--primary-color); }
 .table-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 .table-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; gap: 1rem; color: var(--text-secondary); }
-.empty-icon { font-size: 3rem; }
+.empty-icon-svg { opacity: 0.25; color: var(--text-secondary); }
+.title-icon { display: inline-block; vertical-align: middle; margin-right: 0.4rem; color: var(--primary-color); }
 .spinner { width: 40px; height: 40px; border: 3px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .btn-retry { padding: 0.5rem 1.25rem; background: var(--primary-color); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }

@@ -1,12 +1,12 @@
 <template>
   <div class="admin-profile">
     <div class="page-header">
-      <h1 class="page-title">👤 Mi Perfil de Superadmin</h1>
+      <h1 class="page-title"><User :size="22" class="title-icon" /> Mi Perfil de Superadmin</h1>
       <p class="page-subtitle">RF-362 a RF-366 — Perfil, contraseña, sesiones propias y gestión de sesiones globales</p>
     </div>
 
     <div v-if="loading" class="loading-state"><div class="spinner"></div><p>Cargando perfil...</p></div>
-    <div v-else-if="error" class="loading-state"><p>⚠️ {{ error }}</p><button @click="loadProfile" class="btn-retry">Reintentar</button></div>
+    <div v-else-if="error" class="loading-state"><p class="error-msg">{{ error }}</p><button @click="loadProfile" class="btn-retry">Reintentar</button></div>
 
     <template v-else>
       <div class="profile-layout">
@@ -14,11 +14,11 @@
         <div class="avatar-card">
           <div class="avatar-wrap" @click="triggerFile">
             <img :src="userAvatar" class="profile-avatar" />
-            <div class="avatar-overlay"><span>📷</span></div>
+            <div class="avatar-overlay"><Camera :size="20" /></div>
           </div>
           <input type="file" ref="fileInput" accept="image/*" @change="handleAvatar" class="hidden" />
           <h3 class="profile-name">{{ profile.nombre }} {{ profile.apellidos }}</h3>
-          <p class="profile-role">🛡 Superadministrador</p>
+          <p class="profile-role"><Shield :size="14" style="display:inline-block;vertical-align:middle;margin-right:0.25rem" /> Superadministrador</p>
           <p class="profile-email">{{ profile.email }}</p>
           <div v-if="profile.stats" class="profile-stats">
             <div class="ps-item" v-for="(v, k) in profile.stats" :key="k">
@@ -32,7 +32,7 @@
         <div class="edit-cards">
           <!-- Datos personales -->
           <div class="edit-card">
-            <h3 class="card-title">✏️ Información Personal (RF-363)</h3>
+            <h3 class="card-title"><Pencil :size="16" class="card-icon" /> Información Personal</h3>
             <div class="form-grid">
               <div class="fg"><label>Nombre</label><input v-model="form.nombre" class="fi" /></div>
               <div class="fg"><label>Apellidos</label><input v-model="form.apellidos" class="fi" /></div>
@@ -41,13 +41,13 @@
             </div>
             <div v-if="profileMsg" class="msg-banner" :class="profileMsg.type">{{ profileMsg.text }}</div>
             <div class="form-actions">
-              <button @click="saveProfile" class="bp" :disabled="saving">{{ saving ? 'Guardando...' : '💾 Guardar' }}</button>
+              <button @click="saveProfile" class="bp" :disabled="saving">{{ saving ? 'Guardando...' : 'Guardar' }}</button>
             </div>
           </div>
 
           <!-- Contraseña -->
           <div class="edit-card">
-            <h3 class="card-title">🔑 Cambiar Contraseña (RF-363, min. 12 chars)</h3>
+            <h3 class="card-title"><Key :size="16" class="card-icon" /> Cambiar Contraseña</h3>
             <div class="form-grid">
               <div class="fg full"><label>Contraseña actual</label><input v-model="pwForm.current_password" type="password" class="fi" placeholder="••••••••••••" /></div>
               <div class="fg"><label>Nueva contraseña</label><input v-model="pwForm.password" type="password" class="fi" placeholder="••••••••••••" /></div>
@@ -55,13 +55,13 @@
             </div>
             <div v-if="pwMsg" class="msg-banner" :class="pwMsg.type">{{ pwMsg.text }}</div>
             <div class="form-actions">
-              <button @click="savePassword" class="bp" :disabled="savingPw">{{ savingPw ? 'Actualizando...' : '🔐 Actualizar Contraseña' }}</button>
+              <button @click="savePassword" class="bp" :disabled="savingPw">{{ savingPw ? 'Actualizando...' : 'Actualizar Contraseña' }}</button>
             </div>
           </div>
 
           <!-- Sesiones -->
           <div class="edit-card">
-            <h3 class="card-title">💻 Mis Sesiones Activas (RF-365)</h3>
+            <h3 class="card-title"><Monitor :size="16" class="card-icon" /> Mis Sesiones Activas</h3>
             <div v-if="loadingS" class="spinner-sm"></div>
             <div v-else-if="!sessions.length" class="text-muted">Solo hay una sesión activa (la actual).</div>
             <ul v-else class="sessions-list">
@@ -74,7 +74,7 @@
               </li>
             </ul>
             <button @click="doRevokeOthers" class="btn-danger" :disabled="revokingOthers" style="margin-top:1rem">
-              {{ revokingOthers ? 'Cerrando...' : '🚫 Cerrar todas mis otras sesiones' }}
+              {{ revokingOthers ? 'Cerrando...' : 'Cerrar todas mis otras sesiones' }}
             </button>
           </div>
         </div>
@@ -85,6 +85,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { User, Camera, Pencil, Key, Monitor, Save, Lock, Ban, Shield } from 'lucide-vue-next'
 import { getSuperAdminProfile, updateSuperAdminProfile, changeSuperAdminPassword, getMySessions, revokeMyOtherSessions } from '@/services/admin'
 
 const profile = ref({})

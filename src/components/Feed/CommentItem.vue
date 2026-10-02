@@ -53,13 +53,18 @@
               v-model="replyText"
               :placeholder="replyingToUser ? `Responde a ${replyingToUser}...` : 'Escribe una respuesta...'"
               class="reply-input"
+              :class="{ 'reply-blocked': replyFilterError }"
               rows="2"
               ref="replyInputRef"
               @keydown.enter.exact.prevent="handleReplySubmit"
             />
+            <p v-if="replyFilterError" class="reply-filter-error">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14H9V9h2v6zm0-8H9V5h2v2z"/></svg>
+              Lenguaje no permitido en RedUT
+            </p>
             <div class="reply-input-actions">
               <button class="emoji-btn" @click="showEmojiPicker = true">😊</button>
-              <button class="send-btn" @click="handleReplySubmit" :disabled="!replyText.trim()">
+              <button class="send-btn" @click="handleReplySubmit" :disabled="!replyText.trim() || replyFilterError">
                 <svg viewBox="0 0 24 24" fill="currentColor">
                   <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
                 </svg>
@@ -143,9 +148,10 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import EmojiPicker from '../Common/EmojiPicker.vue'
 import { toggleCommentLike, addReply, deleteReply, toggleReplyLike as apiToggleReplyLike } from '@/services/comments'
+import { checkContent } from '@/composables/useContentFilter'
 
 const props = defineProps({
   comment: {
@@ -181,6 +187,12 @@ const replyText = ref('')
 const replies = ref(props.comment.replies || [])
 const replyingToUser = ref(null)
 const replyInputRef = ref(null)
+const replyFilterError = ref(false)
+
+watch(replyText, (val) => {
+  if (!val.trim()) { replyFilterError.value = false; return }
+  replyFilterError.value = !checkContent(val).clean
+})
 
 const getAvatarUrl = (foto, genero) => {
   if (foto) {
@@ -261,7 +273,7 @@ const cancelReplyingTo = () => {
 }
 
 const handleReplySubmit = async () => {
-  if (!replyText.value.trim()) return
+  if (!replyText.value.trim() || replyFilterError.value) return
 
   try {
     const response = await addReply(props.postId, props.comment.id, replyText.value, props.targetType)
@@ -447,6 +459,7 @@ const insertEmoji = (emoji) => {
 .reply-input {
   width: 100%;
   border: none;
+  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--text-main);
   resize: none;
@@ -454,6 +467,26 @@ const insertEmoji = (emoji) => {
   font-family: inherit;
   outline: none;
   padding: 0.25rem 0.5rem;
+  transition: border-color 0.2s;
+}
+
+.reply-blocked {
+  border-bottom-color: #e41e3f !important;
+}
+
+.reply-filter-error {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  color: #e41e3f;
+  margin: 0.1rem 0 0.25rem 0.5rem;
+  animation: fadeInReplyFilter 0.2s ease;
+}
+
+@keyframes fadeInReplyFilter {
+  from { opacity: 0; transform: translateY(-2px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .reply-input-actions {

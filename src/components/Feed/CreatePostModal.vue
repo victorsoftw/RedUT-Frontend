@@ -28,11 +28,19 @@
           v-model="postText"
           placeholder="¿Qué quieres compartir?"
           class="post-textarea"
+          :class="{ 'textarea-blocked': filterError }"
           :maxlength="600"
           ref="textareaRef"
         ></textarea>
-        <div class="char-counter" :class="{ warning: postText.length > 550, danger: postText.length >= 590 }">
-          {{ postText.length }}/600
+        <div class="char-counter-row">
+          <span v-if="filterError" class="filter-warning">
+            <svg viewBox="0 0 24 24" fill="currentColor" class="shield-icon"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14H9V9h2v6zm0-8H9V5h2v2z"/></svg>
+            Lenguaje no permitido en RedUT
+          </span>
+          <span v-else style="flex:1"></span>
+          <div class="char-counter" :class="{ warning: postText.length > 550, danger: postText.length >= 590 }">
+            {{ postText.length }}/600
+          </div>
         </div>
       </div>
 
@@ -89,7 +97,7 @@
       <!-- Botón publicar -->
       <button 
         class="publish-btn" 
-        :disabled="!canPublish || loading"
+        :disabled="!canPublish || loading || !!filterError"
         @click="handlePublish"
       >
         {{ loading ? 'Publicando...' : 'Publicar' }}
@@ -103,10 +111,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { createPost } from '@/services/posts'
 import { Camera, Smile } from 'lucide-vue-next'
 import EmojiPicker from '../Common/EmojiPicker.vue'
+import { checkContent } from '@/composables/useContentFilter'
 
 const emit = defineEmits(['close', 'created'])
 
@@ -117,6 +126,7 @@ const postText = ref('')
 const selectedImages = ref([])
 const loading = ref(false)
 const error = ref(null)
+const filterError = ref(false)
 const showEmojiPicker = ref(false)
 
 const textareaRef = ref(null)
@@ -142,6 +152,16 @@ const userAvatar = computed(() => {
 
 const canPublish = computed(() => {
   return postText.value.trim().length > 0 || selectedImages.value.length > 0
+})
+
+// Vigilar el texto para filtrar en tiempo real
+watch(postText, (newVal) => {
+  if (!newVal.trim()) {
+    filterError.value = false
+    return
+  }
+  const result = checkContent(newVal)
+  filterError.value = !result.clean
 })
 
 // Métodos
@@ -200,7 +220,7 @@ const removeImage = (index) => {
 }
 
 const handlePublish = async () => {
-  if (!canPublish.value) return
+  if (!canPublish.value || filterError.value) return
   
   error.value = null
   loading.value = true
@@ -350,12 +370,20 @@ const handlePublish = async () => {
   color: var(--text-secondary);
 }
 
+.char-counter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  gap: 0.5rem;
+}
+
 .char-counter {
   text-align: right;
   font-size: 0.8rem;
   color: var(--text-secondary);
-  margin-top: 0.5rem;
   transition: color 0.2s;
+  white-space: nowrap;
 }
 
 .char-counter.warning {
@@ -366,6 +394,33 @@ const handlePublish = async () => {
 .char-counter.danger {
   color: #e41e3f;
   font-weight: 700;
+}
+
+.filter-warning {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: #e41e3f;
+  font-weight: 500;
+  animation: fadeInFilter 0.2s ease;
+}
+
+.shield-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  fill: #e41e3f;
+}
+
+.textarea-blocked {
+  border-bottom: 2px solid #e41e3f !important;
+  transition: border-color 0.2s;
+}
+
+@keyframes fadeInFilter {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .images-preview {

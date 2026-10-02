@@ -1,12 +1,12 @@
 <template>
   <div class="admin-coordinators">
     <div class="page-header">
-      <div><h1 class="page-title">🎓 Gestión de Coordinadores</h1><p class="page-subtitle">RF-306 a RF-316</p></div>
-      <button @click="openCreate" class="btn-primary">➕ Nuevo Coordinador</button>
+      <div><h1 class="page-title"><GraduationCap :size="22" class="title-icon" /> Gestión de Coordinadores</h1><p class="page-subtitle">RF-306 a RF-316</p></div>
+      <button @click="openCreate" class="btn-primary"><Plus :size="16" /> Nuevo Coordinador</button>
     </div>
     <div class="tab-bar">
-      <button :class="['tab-btn', { active: tab==='list' }]" @click="tab='list'">📋 Lista</button>
-      <button :class="['tab-btn', { active: tab==='activity' }]" @click="tab='activity'; loadAllActivity()">📜 Log Global</button>
+      <button :class="['tab-btn', { active: tab==='list' }]" @click="tab='list'"><ClipboardList :size="15" /> Lista</button>
+      <button :class="['tab-btn', { active: tab==='activity' }]" @click="tab='activity'; loadAllActivity()"><ScrollText :size="15" /> Log Global</button>
     </div>
     <div v-if="tab==='list'">
       <div class="filters-bar">
@@ -20,8 +20,8 @@
       </div>
       <div class="table-card">
         <div v-if="loading" class="table-state"><div class="spinner"></div></div>
-        <div v-else-if="error" class="table-state"><p>⚠️ {{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
-        <div v-else-if="!coordinators.length" class="table-state"><span style="font-size:3rem">🎓</span><p>Sin coordinadores.</p></div>
+        <div v-else-if="error" class="table-state"><p class="error-msg"><AlertTriangle :size="15" /> {{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
+        <div v-else-if="!coordinators.length" class="table-state"><GraduationCap :size="48" style="opacity:0.25;color:var(--text-secondary)" /><p>Sin coordinadores.</p></div>
         <div v-else class="tw">
           <table class="data-table">
             <thead><tr><th>Coordinador</th><th>Email</th><th>Estado</th><th>Acciones</th></tr></thead>
@@ -31,11 +31,11 @@
                 <td class="sm-text">{{ c.email }}</td>
                 <td><span class="sp" :class="'s-'+c.estado">{{ c.estado }}</span></td>
                 <td><div class="ab">
-                  <button @click="openDetail(c)" class="ab-btn" title="Estadísticas">📊</button>
-                  <button @click="openEdit(c)" class="ab-btn" title="Editar">✏️</button>
-                  <button @click="doToggle(c)" class="ab-btn" :title="c.estado==='activo'?'Desactivar':'Reactivar'">{{ c.estado==='activo'?'🔴':'🟢' }}</button>
-                  <button @click="openPw(c)" class="ab-btn" title="Cambiar contraseña">🔑</button>
-                  <button @click="openSessions(c)" class="ab-btn" title="Sesiones">💻</button>
+                  <button @click="openDetail(c)" class="ab-btn" title="Estadísticas"><BarChart2 :size="14" /></button>
+                  <button @click="openEdit(c)" class="ab-btn" title="Editar"><Pencil :size="14" /></button>
+                  <button @click="doToggle(c)" class="ab-btn" :title="c.estado==='activo'?'Desactivar':'Reactivar'"><span :class="c.estado==='activo' ? 'dot-red' : 'dot-green'"></span></button>
+                  <button @click="openPw(c)" class="ab-btn" title="Cambiar contraseña"><Key :size="14" /></button>
+                  <button @click="openSessions(c)" class="ab-btn" title="Sesiones"><Monitor :size="14" /></button>
                 </div></td>
               </tr>
             </tbody>
@@ -68,7 +68,7 @@
     <!-- MODAL FORM -->
     <div v-if="showModal" class="mo" @click.self="showModal=false">
       <div class="mc">
-        <div class="mh"><h3>{{ editingId ? 'Editar' : 'Nuevo' }} Coordinador</h3><button @click="showModal=false" class="mx">✕</button></div>
+        <div class="mh"><h3>{{ editingId ? 'Editar' : 'Nuevo' }} Coordinador</h3><button @click="showModal=false" class="mx"><X :size="16" /></button></div>
         <div class="mb">
           <div class="fg"><label>Nombre *</label><input v-model="form.nombre" class="fi" /></div>
           <div class="fg"><label>Apellidos *</label><input v-model="form.apellidos" class="fi" /></div>
@@ -77,7 +77,7 @@
           <div class="fg"><label>Carrera ID</label><input v-model="form.carrera_id" type="number" class="fi" /></div>
           <div v-if="!editingId" class="fg"><label>Contraseña *</label><input v-model="form.password" type="password" class="fi" placeholder="Mínimo 8 caracteres" /></div>
           <div v-if="!editingId" class="fg"><label>Confirmar contraseña *</label><input v-model="form.password_confirmation" type="password" class="fi" placeholder="Repite la contraseña" /></div>
-          <div v-if="formErr" class="ferr">⚠️ {{ formErr }}</div>
+          <div v-if="formErr" class="ferr"><AlertTriangle :size="14" /> {{ formErr }}</div>
         </div>
         <div class="mf"><button @click="showModal=false" class="bs">Cancelar</button><button @click="save" class="bp" :disabled="saving">{{ saving?'Guardando...':'Guardar' }}</button></div>
       </div>
@@ -86,7 +86,7 @@
     <!-- MODAL DETALLE -->
     <div v-if="showDetail && detailData" class="mo" @click.self="showDetail=false">
       <div class="mc mc-lg">
-        <div class="mh"><h3>📊 {{ detailData.user?.nombre }}</h3><button @click="showDetail=false" class="mx">✕</button></div>
+        <div class="mh"><h3><BarChart2 :size="18" class="title-icon" /> {{ detailData.user?.nombre }}</h3><button @click="showDetail=false" class="mx"><X :size="16" /></button></div>
         <div class="mb">
           <div class="stats-grid">
             <div class="stat-box" v-for="(v,k) in (detailData.stats||{})" :key="k"><p class="sv">{{ v }}</p><p class="sk">{{ k }}</p></div>
@@ -102,11 +102,11 @@
     <!-- MODAL CAMBIAR PW -->
     <div v-if="showPw" class="mo" @click.self="showPw=false">
       <div class="mc">
-        <div class="mh"><h3>🔑 Contraseña — {{ pwTarget?.nombre }}</h3><button @click="showPw=false" class="mx">✕</button></div>
+        <div class="mh"><h3><Key :size="18" class="title-icon" /> Contraseña — {{ pwTarget?.nombre }}</h3><button @click="showPw=false" class="mx"><X :size="16" /></button></div>
         <div class="mb">
           <div class="fg"><label>Nueva contraseña</label><input v-model="pwForm.password" type="password" class="fi" /></div>
           <div class="fg"><label>Confirmar</label><input v-model="pwForm.password_confirmation" type="password" class="fi" /></div>
-          <div v-if="pwErr" class="ferr">⚠️ {{ pwErr }}</div>
+          <div v-if="pwErr" class="ferr"><AlertTriangle :size="14" /> {{ pwErr }}</div>
         </div>
         <div class="mf"><button @click="showPw=false" class="bs">Cancelar</button><button @click="submitPw" class="bp" :disabled="saving">Guardar</button></div>
       </div>
@@ -115,13 +115,13 @@
     <!-- MODAL SESIONES -->
     <div v-if="showSess" class="mo" @click.self="showSess=false">
       <div class="mc">
-        <div class="mh"><h3>💻 Sesiones — {{ sessTarget?.nombre }}</h3><button @click="showSess=false" class="mx">✕</button></div>
+        <div class="mh"><h3><Monitor :size="18" class="title-icon" /> Sesiones — {{ sessTarget?.nombre }}</h3><button @click="showSess=false" class="mx"><X :size="16" /></button></div>
         <div class="mb">
           <div v-if="!sessions.length" class="sm-text" style="text-align:center;padding:1rem">Sin sesiones activas.</div>
           <ul v-else class="alist">
             <li v-for="s in sessions" :key="s.id">{{ s.ip_address || 'IP ?' }} — {{ (s.user_agent||'').slice(0,55) }}</li>
           </ul>
-          <button @click="doRevoke(sessTarget.id)" class="bd" style="margin-top:1rem">🚫 Cerrar todas las sesiones</button>
+          <button @click="doRevoke(sessTarget.id)" class="bd" style="margin-top:1rem"><Ban :size="14" /> Cerrar todas las sesiones</button>
         </div>
       </div>
     </div>
@@ -130,6 +130,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { GraduationCap, Plus, ClipboardList, ScrollText, AlertTriangle, BarChart2, Pencil, Key, Monitor, X, Ban } from 'lucide-vue-next'
 import { getCoordinators, createCoordinator, updateCoordinator, toggleCoordinatorStatus, changeCoordinatorPassword, getCoordinatorSessions, revokeCoordinatorSession, getCoordinatorStats, getCoordinatorActivityLog, getAllCoordinatorActivityLogs } from '@/services/admin'
 
 const coordinators = ref([])
@@ -221,7 +222,7 @@ const openPw = (c) => { pwTarget.value = c; pwErr.value = ''; pwForm.value = { p
 const submitPw = async () => {
   pwErr.value = ''; saving.value = true
   if (pwForm.value.password !== pwForm.value.password_confirmation) { pwErr.value = 'Las contraseñas no coinciden'; saving.value = false; return }
-  try { await changeCoordinatorPassword(pwTarget.value.id, pwForm.value); showPw.value = false; alert('✅ Contraseña actualizada') }
+  try { await changeCoordinatorPassword(pwTarget.value.id, pwForm.value); showPw.value = false; alert('Contraseña actualizada') }
   catch (e) { pwErr.value = e.response?.data?.message || 'Error' }
   finally { saving.value = false }
 }
@@ -278,6 +279,10 @@ onMounted(load)
 .ab{display:flex;gap:0.3rem;justify-content:center}
 .ab-btn{width:30px;height:30px;border:none;border-radius:8px;cursor:pointer;background:var(--bg-layout);font-size:0.85rem;display:inline-flex;align-items:center;justify-content:center}
 .ab-btn:hover{transform:scale(1.1)}
+.dot-red,.dot-green{display:inline-block;width:8px;height:8px;border-radius:50%}
+.dot-red{background:#e74c3c}
+.dot-green{background:#27ae60}
+.title-icon{display:inline-block;vertical-align:middle;margin-right:0.4rem;color:var(--primary-color)}
 .ab-badge{background:var(--bg-layout);padding:0.2rem 0.6rem;border-radius:6px;font-size:0.8rem}
 .pagination{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-top:1px solid var(--border-color)}
 .page-btn{padding:0.5rem 1rem;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-card);color:var(--text-main);font-weight:600;cursor:pointer}

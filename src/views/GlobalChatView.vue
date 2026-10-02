@@ -161,14 +161,21 @@
 
         <div class="input-form">
           <button class="emoji-btn-chat" @click="showEmojiPicker = true">😊</button>
-          <textarea 
-            v-model="newMessage" 
-            placeholder="Escribe tu mensaje a la comunidad..."
-            rows="1"
-            class="msg-input"
-            @keydown.enter.prevent="sendMessage"
-          ></textarea>
-          <button class="btn-send" @click="sendMessage" :disabled="!newMessage.trim() || sending">
+          <div class="input-form-inner">
+            <textarea 
+              v-model="newMessage" 
+              placeholder="Escribe tu mensaje a la comunidad..."
+              rows="1"
+              class="msg-input"
+              :class="{ 'msg-input-blocked': chatFilterError }"
+              @keydown.enter.prevent="sendMessage"
+            ></textarea>
+            <p v-if="chatFilterError" class="chat-filter-warning">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px;flex-shrink:0"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14H9V9h2v6zm0-8H9V5h2v2z"/></svg>
+              Lenguaje no permitido en RedUT
+            </p>
+          </div>
+          <button class="btn-send" @click="sendMessage" :disabled="!newMessage.trim() || sending || chatFilterError">
             <span v-if="sending" class="spinner-small"></span>
             <svg v-else viewBox="0 0 24 24" fill="currentColor">
               <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
@@ -199,12 +206,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { getGlobalMessages, sendGlobalMessage, sendGlobalMessageAnonymous, getAnonymousLimit } from '@/services/globalChat'
 import EmojiPicker from '@/components/Common/EmojiPicker.vue'
 import ReportModal from '@/components/Common/ReportModal.vue'
 import { onUnmounted } from 'vue'
+import { checkContent } from '@/composables/useContentFilter'
 
 const router = useRouter()
 const currentUser = ref(JSON.parse(localStorage.getItem('user') || '{}'))
@@ -249,6 +257,7 @@ const loading = ref(true)
 const sending = ref(false)
 const showSidebar = ref(false)
 const newMessage = ref('')
+const chatFilterError = ref(false)
 const useAnonymous = ref(false)
 const showEmojiPicker = ref(false)
 const messagesContainer = ref(null)
@@ -256,6 +265,12 @@ const activeMsgOptions = ref(null)
 const showReportModal = ref(false)
 const reportMsgId = ref(null)
 const replyingTo = ref(null)
+
+// Filtrar en tiempo real
+watch(newMessage, (val) => {
+  if (!val.trim()) { chatFilterError.value = false; return }
+  chatFilterError.value = !checkContent(val).clean
+})
 
 const getAvatarUrl = (foto) => {
   if (!foto) return '/avatar-default.svg'
@@ -353,7 +368,7 @@ const insertEmoji = (emoji) => {
 }
 
 const sendMessage = async () => {
-  if (!newMessage.value.trim() || sending.value) return
+  if (!newMessage.value.trim() || sending.value || chatFilterError.value) return
 
   sending.value = true
   try {
@@ -902,14 +917,39 @@ input:checked + .slider:before { transform: translateX(20px); }
 .msg-input {
   flex: 1;
   border: none;
+  border-bottom: 2px solid transparent;
   background: transparent;
   resize: none;
   font-family: inherit;
   font-size: 1rem;
   color: var(--text-main);
   max-height: 100px;
+  transition: border-color 0.2s;
 }
 .msg-input:focus { outline: none; }
+.msg-input-blocked { border-bottom-color: #e41e3f !important; }
+
+.input-form-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat-filter-warning {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  color: #e41e3f;
+  margin: 0.1rem 0 0 0;
+  animation: fadeInChatFilter 0.2s ease;
+}
+
+@keyframes fadeInChatFilter {
+  from { opacity: 0; transform: translateY(-2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
 .btn-send {
   background: var(--primary-color);

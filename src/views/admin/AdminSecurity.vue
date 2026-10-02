@@ -1,14 +1,14 @@
 <template>
   <div class="admin-security">
     <div class="page-header">
-      <div><h1 class="page-title">🔒 Seguridad y Logs del Sistema</h1><p class="page-subtitle">RF-333 a RF-338, RF-367 — Logs, IPs bloqueadas, intentos fallidos</p></div>
+      <div><h1 class="page-title"><Lock :size="22" class="title-icon" /> Seguridad y Logs del Sistema</h1><p class="page-subtitle">RF-333 a RF-338, RF-367 — Logs, IPs bloqueadas, intentos fallidos</p></div>
     </div>
 
     <div class="tab-bar">
-      <button :class="['tab-btn',{active:tab==='errors'}]" @click="switchTab('errors')">⚠️ Logs de Errores</button>
-      <button :class="['tab-btn',{active:tab==='security'}]" @click="switchTab('security')">🛡 Logs Seguridad</button>
-      <button :class="['tab-btn',{active:tab==='failed'}]" @click="switchTab('failed')">🔐 Intentos Fallidos</button>
-      <button :class="['tab-btn',{active:tab==='ips'}]" @click="switchTab('ips')">🚫 IPs Bloqueadas</button>
+      <button :class="['tab-btn',{active:tab==='errors'}]" @click="switchTab('errors')"><AlertTriangle :size="14" style="vertical-align:middle;margin-right:0.3rem" />Logs de Errores</button>
+      <button :class="['tab-btn',{active:tab==='security'}]" @click="switchTab('security')"><Shield :size="14" style="vertical-align:middle;margin-right:0.3rem" />Logs Seguridad</button>
+      <button :class="['tab-btn',{active:tab==='failed'}]" @click="switchTab('failed')"><KeyRound :size="14" style="vertical-align:middle;margin-right:0.3rem" />Intentos Fallidos</button>
+      <button :class="['tab-btn',{active:tab==='ips'}]" @click="switchTab('ips')"><Ban :size="14" style="vertical-align:middle;margin-right:0.3rem" />IPs Bloqueadas</button>
     </div>
 
     <!-- Filtros comunes -->
@@ -16,13 +16,13 @@
       <input v-model="search" @input="debouncedLoad" placeholder="Buscar..." class="search-input" />
       <input v-model="dateFrom" type="date" class="date-input" @change="load" />
       <input v-model="dateTo" type="date" class="date-input" @change="load" />
-      <button v-if="tab==='errors'" @click="doCleanLogs" class="btn-danger-sm" :disabled="cleaning">{{ cleaning?'Limpiando...':'🗑 Limpiar Logs Antiguos' }}</button>
+      <button v-if="tab==='errors'" @click="doCleanLogs" class="btn-danger-sm" :disabled="cleaning">{{ cleaning?'Limpiando...':'Limpiar Logs Antiguos' }}</button>
     </div>
 
     <!-- TABLA GENÉRICA -->
     <div v-if="tab !== 'ips'" class="table-card">
       <div v-if="loading" class="table-state"><div class="spinner"></div></div>
-      <div v-else-if="!logs.length" class="table-state"><span style="font-size:3rem">📭</span><p>Sin registros.</p></div>
+      <div v-else-if="!logs.length" class="table-state"><Inbox :size="48" style="opacity:0.2;color:var(--text-secondary)" /><p>Sin registros.</p></div>
       <div v-else class="tw">
         <!-- Errores -->
         <table v-if="tab==='errors'" class="data-table">
@@ -71,12 +71,12 @@
     <div v-if="tab==='ips'">
       <div class="filters-bar">
         <input v-model="ipSearch" @input="debouncedLoadIps" placeholder="Buscar IP o motivo..." class="search-input" />
-        <button @click="showBlockModal=true" class="btn-primary">➕ Bloquear IP</button>
-        <button @click="doCleanupExpired" class="btn-outline" :disabled="cleaningExp">{{ cleaningExp?'Limpiando...':'🧹 Limpiar Expirados' }}</button>
+        <button @click="showBlockModal=true" class="btn-primary"><Plus :size="14" style="vertical-align:middle;margin-right:0.3rem" />Bloquear IP</button>
+        <button @click="doCleanupExpired" class="btn-outline" :disabled="cleaningExp">{{ cleaningExp?'Limpiando...':'Limpiar Expirados' }}</button>
       </div>
       <div class="table-card">
         <div v-if="loadingIps" class="table-state"><div class="spinner"></div></div>
-        <div v-else-if="!ips.length" class="table-state"><span style="font-size:3rem">✅</span><p>Sin IPs bloqueadas.</p></div>
+        <div v-else-if="!ips.length" class="table-state"><CheckCircle :size="48" style="opacity:0.2;color:#27ae60" /><p>Sin IPs bloqueadas.</p></div>
         <div v-else class="tw">
           <table class="data-table">
             <thead><tr><th>IP</th><th>Motivo</th><th>Origen</th><th>Bloqueada por</th><th>Expira</th><th>Acciones</th></tr></thead>
@@ -88,8 +88,8 @@
                 <td class="sm-text">{{ ip.blocker?.nombre || 'Auto' }}</td>
                 <td class="sm-text" :class="{ 'text-danger': isExp(ip.expires_at) }">{{ ip.expires_at ? fdt(ip.expires_at) : 'Permanente' }}</td>
                 <td>
-                  <button @click="openIpAttempts(ip.ip_address)" class="ab-btn" title="Ver intentos">🔍</button>
-                  <button @click="doUnblock(ip.id)" class="ab-btn" title="Desbloquear">✅</button>
+                  <button @click="openIpAttempts(ip.ip_address)" class="ab-btn" title="Ver intentos"><Search :size="13" /></button>
+                  <button @click="doUnblock(ip.id)" class="ab-btn" title="Desbloquear"><CheckCircle :size="13" /></button>
                 </td>
               </tr>
             </tbody>
@@ -101,12 +101,12 @@
     <!-- MODAL BLOQUEAR IP -->
     <div v-if="showBlockModal" class="mo" @click.self="showBlockModal=false">
       <div class="mc">
-        <div class="mh"><h3>🚫 Bloquear IP</h3><button @click="showBlockModal=false" class="mx">✕</button></div>
+        <div class="mh"><h3><Ban :size="16" style="vertical-align:middle;margin-right:0.4rem" />Bloquear IP</h3><button @click="showBlockModal=false" class="mx"><X :size="16" /></button></div>
         <div class="mb">
           <div class="fg"><label>Dirección IP *</label><input v-model="blockForm.ip_address" type="text" placeholder="Ej: 192.168.1.100" class="fi" /></div>
           <div class="fg"><label>Motivo</label><input v-model="blockForm.reason" type="text" placeholder="Actividad sospechosa" class="fi" /></div>
           <div class="fg"><label>Expira (vacío = permanente)</label><input v-model="blockForm.expires_at" type="datetime-local" class="fi" /></div>
-          <div v-if="blockErr" class="ferr">⚠️ {{ blockErr }}</div>
+          <div v-if="blockErr" class="ferr"><AlertTriangle :size="14" style="vertical-align:middle;margin-right:0.35rem" />{{ blockErr }}</div>
         </div>
         <div class="mf"><button @click="showBlockModal=false" class="bs">Cancelar</button><button @click="submitBlock" class="bd" :disabled="blocking">{{ blocking?'Bloqueando...':'Bloquear' }}</button></div>
       </div>
@@ -115,7 +115,7 @@
     <!-- MODAL INTENTOS DESDE IP -->
     <div v-if="showAttemptsModal" class="mo" @click.self="showAttemptsModal=false">
       <div class="mc mc-lg">
-        <div class="mh"><h3>🔍 Intentos desde {{ selectedIp }}</h3><button @click="showAttemptsModal=false" class="mx">✕</button></div>
+        <div class="mh"><h3><Search :size="16" style="vertical-align:middle;margin-right:0.4rem" />Intentos desde {{ selectedIp }}</h3><button @click="showAttemptsModal=false" class="mx"><X :size="16" /></button></div>
         <div class="mb">
           <div v-if="loadingAttempts" class="table-state"><div class="spinner"></div></div>
           <div v-else-if="!ipAttempts.length" class="table-state"><p>Sin intentos registrados.</p></div>
@@ -132,6 +132,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { Lock, AlertTriangle, Shield, KeyRound, Ban, Trash2, Inbox, Plus, Eraser, Search, CheckCircle, X } from 'lucide-vue-next'
 import { getErrorLogs, getSuperAdminSecurityLogs, getFailedLogins, cleanOldLogs, getBlockedIps, blockIp, unblockIp, getIpAttempts, cleanupExpiredBlocks } from '@/services/admin'
 
 const tab = ref('errors')
@@ -188,7 +189,7 @@ const load = async () => {
 const doCleanLogs = async () => {
   if (!confirm('¿Eliminar logs antiguos? Esta acción no se puede deshacer.')) return
   cleaning.value = true
-  try { await cleanOldLogs(); await load(); alert('✅ Logs limpiados') } catch { alert('Error al limpiar') }
+  try { await cleanOldLogs(); await load(); alert('Logs limpiados correctamente') } catch { alert('Error al limpiar') }
   finally { cleaning.value = false }
 }
 
@@ -235,6 +236,7 @@ onMounted(load)
 
 <style scoped>
 .admin-security{padding:1.5rem}
+.title-icon{display:inline-block;vertical-align:middle;margin-right:0.4rem;color:var(--primary-color)}
 .page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem}
 .page-title{font-size:1.8rem;font-weight:800;color:var(--text-main);margin:0}
 .page-subtitle{color:var(--text-secondary);margin:0.25rem 0 0;font-size:0.9rem}

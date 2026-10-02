@@ -2,7 +2,7 @@
 <template>
   <div class="admin-reports">
     <div class="page-header">
-      <h1 class="page-title">🚩 Gestión de Reportes</h1>
+      <h1 class="page-title"><Flag :size="22" class="title-icon" /> Gestión de Reportes</h1>
       <p class="page-subtitle">Revisa y resuelve los reportes enviados por los estudiantes</p>
     </div>
 
@@ -25,8 +25,8 @@
 
     <div class="table-card">
       <div v-if="loading" class="table-state"><div class="spinner"></div><p>Cargando reportes...</p></div>
-      <div v-else-if="error" class="table-state"><p>⚠️ {{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
-      <div v-else-if="reports.length === 0" class="table-state"><span class="empty-icon">✅</span><p>Sin reportes pendientes.</p></div>
+      <div v-else-if="error" class="table-state"><p class="error-msg"><AlertTriangle :size="15" /> {{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
+      <div v-else-if="reports.length === 0" class="table-state"><CheckCircle :size="48" class="empty-icon-svg" /><p>Sin reportes pendientes.</p></div>
       <div v-else>
         <table class="data-table">
           <thead>
@@ -75,7 +75,7 @@
               </td>
               <td class="actions-td">
                 <div class="action-btns">
-                  <button @click="openReport(report)" class="action-btn btn-view" title="Revisar">👁</button>
+                  <button @click="openReport(report)" class="action-btn btn-view" title="Revisar"><Eye :size="14" /></button>
                 </div>
               </td>
             </tr>
@@ -95,7 +95,7 @@
       <div class="modal-card modal-lg">
         <div class="modal-header">
           <h3>Reporte #{{ selectedReport.id }} — {{ getTypeName(selectedReport.tipo_reporte) }}</h3>
-          <button @click="selectedReport = null" class="modal-close">✕</button>
+          <button @click="selectedReport = null" class="modal-close"><X :size="16" /></button>
         </div>
         <div class="modal-body">
           <div class="report-grid">
@@ -183,7 +183,7 @@
                 <div v-if="selectedReport.reported_user_id" class="sanction-action">
                   <hr style="margin: 1rem 0; opacity: 0.3;" />
                   <button @click="goToSanction" class="btn-action btn-danger" style="width: 100%; background: #e74c3c; color: white;">
-                    ⚠️ Sancionar Usuario Reportado
+                    Sancionar Usuario Reportado
                   </button>
                 </div>
               </div>
@@ -200,6 +200,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { Flag, AlertTriangle, CheckCircle, Eye, X } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { getReports, getReportById, updateReportStatus, addReportNote } from '@/services/admin'
 
@@ -306,7 +307,8 @@ onMounted(load)
 .filter-select { padding: 0.6rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-main); cursor: pointer; }
 .table-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 .table-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; gap: 1rem; color: var(--text-secondary); }
-.empty-icon { font-size: 3rem; }
+.empty-icon-svg { opacity: 0.25; color: var(--text-secondary); }
+.title-icon { display: inline-block; vertical-align: middle; margin-right: 0.4rem; color: var(--primary-color); }
 .spinner { width: 40px; height: 40px; border: 3px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .btn-retry { padding: 0.5rem 1.25rem; background: var(--primary-color); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }

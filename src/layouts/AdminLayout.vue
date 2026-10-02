@@ -69,81 +69,86 @@
       <aside class="sidebar-left" :class="{ 'open': isLeftSidebarOpen }">
         <div class="mobile-sidebar-header" v-if="isMobileView">
           <span>Menú Admin</span>
-          <button @click="toggleLeftSidebar" class="close-sidebar-btn">✕</button>
+          <button @click="toggleLeftSidebar" class="close-sidebar-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
         
         <nav class="sidebar-nav">
           <RouterLink to="/admin/dashboard" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">📊</span>
+            <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>
             <span>Dashboard</span>
           </RouterLink>
           <RouterLink to="/admin/users" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">👥</span>
-            <span>Estudiantes</span>
+            <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <span>{{ isUniversidadAdmin ? 'Gestión de Estudiantes' : 'Estudiantes' }}</span>
           </RouterLink>
-          <RouterLink to="/admin/posts" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">📝</span>
+          <RouterLink v-if="!isUniversidadAdmin" to="/admin/posts" class="sidebar-link" @click="closeAllSidebars">
+            <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></span>
             <span>Publicaciones</span>
           </RouterLink>
-          <RouterLink to="/admin/comments" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">💬</span>
+          <RouterLink v-if="!isUniversidadAdmin" to="/admin/comments" class="sidebar-link" @click="closeAllSidebars">
+            <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
             <span>Comentarios</span>
           </RouterLink>
-          <RouterLink to="/admin/global-chat" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">🏛️</span>
+          <RouterLink v-if="!isUniversidadAdmin" to="/admin/global-chat" class="sidebar-link" @click="closeAllSidebars">
+            <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span>
             <span>Chat Universitario</span>
           </RouterLink>
-          <RouterLink to="/admin/marketplace" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">🛒</span>
+          <RouterLink v-if="!isUniversidadAdmin" to="/admin/marketplace" class="sidebar-link" @click="closeAllSidebars">
+            <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
             <span>Marketplace</span>
           </RouterLink>
           <RouterLink to="/admin/reports" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">🚩</span>
+            <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span>
             <span>Reportes</span>
           </RouterLink>
           <RouterLink to="/admin/sanctions" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">⚖️</span>
+            <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><path d="M3 6h18"/><path d="M3 6l3 6c0 1.66-1.34 3-3 3s-3-1.34-3-3l3-6"/><path d="M21 6l3 6c0 1.66-1.34 3-3 3s-3-1.34-3-3l3-6"/></svg></span>
             <span>Sanciones</span>
           </RouterLink>
-          <RouterLink to="/admin/logs" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon">📋</span>
+          <RouterLink v-if="!isUniversidadAdmin" to="/admin/logs" class="sidebar-link" @click="closeAllSidebars">
+            <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></span>
             <span>Logs del Sistema</span>
           </RouterLink>
+
+          <!-- Badge personal universitario -->
+          <div v-if="isUniversidadAdmin" class="universidad-badge-sidebar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg> Personal UTC
+          </div>
 
           <!-- Menú exclusivo de Superadmin -->
           <template v-if="user && user.rol_id == 1">
             <div class="sidebar-divider"></div>
             <p class="sidebar-section-title">SUPERADMIN</p>
             <RouterLink to="/admin/coordinators" class="sidebar-link" @click="closeAllSidebars">
-              <span class="sidebar-icon">🎓</span>
+              <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
               <span>Coordinadores</span>
             </RouterLink>
             <RouterLink to="/admin/admins" class="sidebar-link" @click="closeAllSidebars">
-              <span class="sidebar-icon">⚙️</span>
+              <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
               <span>Administradores</span>
             </RouterLink>
             <RouterLink to="/admin/maintenance" class="sidebar-link" @click="closeAllSidebars">
-              <span class="sidebar-icon">🛠️</span>
+              <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
               <span>Mantenimiento</span>
             </RouterLink>
             <RouterLink to="/admin/security" class="sidebar-link" @click="closeAllSidebars">
-              <span class="sidebar-icon">🔒</span>
+              <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
               <span>Logs y Seguridad</span>
             </RouterLink>
             <RouterLink to="/admin/stats" class="sidebar-link" @click="closeAllSidebars">
-              <span class="sidebar-icon">📈</span>
+              <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
               <span>Estadísticas Avanzadas</span>
             </RouterLink>
             <RouterLink to="/admin/notifications" class="sidebar-link" @click="closeAllSidebars">
-              <span class="sidebar-icon">📣</span>
+              <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></span>
               <span>Avisos Masivos</span>
             </RouterLink>
             <RouterLink to="/admin/feedback" class="sidebar-link" @click="closeAllSidebars">
-              <span class="sidebar-icon">📬</span>
+              <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
               <span>Buzón de Sugerencias</span>
             </RouterLink>
             <!-- <RouterLink to="/admin/profile" class="sidebar-link" @click="closeAllSidebars">
-              <span class="sidebar-icon">👤</span>
+              <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
               <span>Mi Perfil</span>
             </RouterLink> -->
           </template>
@@ -226,6 +231,11 @@ onUnmounted(() => {
 })
 
 // Computed properties
+// Personal universitario: rol_id 2 + tipo_admin 'universidad'
+const isUniversidadAdmin = computed(() => {
+  return user.value && Number(user.value.rol_id) === 2 && user.value.tipo_admin === 'universidad'
+})
+
 const userName = computed(() => {
   if (!user.value) return 'Administrador'
   return user.value.nombre || 'Administrador'
@@ -463,7 +473,22 @@ const closeMenuOnClickOutside = (e) => {
 }
 
 .sidebar-icon {
-  font-size: 1.5rem;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: color 0.2s;
+}
+.sidebar-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.sidebar-link:hover .sidebar-icon,
+.sidebar-link.router-link-active .sidebar-icon {
+  color: var(--primary-color);
 }
 
 .sidebar-divider {

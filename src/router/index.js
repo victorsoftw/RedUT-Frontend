@@ -260,6 +260,17 @@ const routes = [
             blockAdmin: true
         }
     },
+    {
+        path: '/mercado-ut',
+        name: 'MercadoUT',
+        component: () => import('@/views/MercadoUTView.vue'),
+        meta: {
+            requiresAuth: true,
+            layout: 'main',
+            roles: [4],
+            blockAdmin: true
+        }
+    },
     // ==========================================
     // RUTAS DE COORDINADOR (SOLO rol_id = 3)
     // ==========================================
@@ -297,6 +308,16 @@ const routes = [
         path: '/coordinador/perfil',
         name: 'CoordinatorProfile',
         component: () => import('@/views/Coordinator/CoordinatorProfile.vue'),
+        meta: {
+            requiresAuth: true,
+            layout: 'coordinator',
+            roles: [3]
+        }
+    },
+    {
+        path: '/coordinador/mercado-ut',
+        name: 'CoordinatorMercadoUT',
+        component: () => import('@/views/Coordinator/CoordinatorMercadoUT.vue'),
         meta: {
             requiresAuth: true,
             layout: 'coordinator',
@@ -508,6 +529,15 @@ router.beforeEach(async (to, from, next) => {
                 }
 
                 return next({ name: 'Home' })
+            }
+            // 🔴 BLOQUEO: Personal universitario no puede acceder a rutas restringidas
+            const universidadBlockedRoutes = [
+                'AdminPosts', 'AdminComments', 'AdminGlobalChat',
+                'AdminMarketplace', 'AdminLogs'
+            ]
+            if (userRol === 2 && user.tipo_admin === 'universidad' && universidadBlockedRoutes.includes(to.name)) {
+                console.log('🚫 UNIVERSIDAD BLOQUEADO - Solo Dashboard, Usuarios, Reportes, Sanciones')
+                return next({ name: 'AdminDashboard' })
             }
             console.log('✅ ACCESO PERMITIDO')
             next()

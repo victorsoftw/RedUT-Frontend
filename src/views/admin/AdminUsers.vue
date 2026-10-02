@@ -130,7 +130,7 @@
                     title="Restaurar"
                   ><RefreshCcw class="w-4 h-4" /></button>
                   <button
-                    v-if="viewMode === 'trashed'"
+                    v-if="viewMode === 'trashed' && canForceDelete"
                     @click="confirmForceDelete(user)"
                     class="action-btn btn-delete"
                     title="Eliminar permanentemente"
@@ -216,7 +216,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import {
   getUsers, getTrashedUsers, toggleUserStatus,
   deleteUser, restoreUser, forceDeleteUser, verifyUserEmail
@@ -240,6 +240,22 @@ const confirmModal = ref({
   confirmText: 'Confirmar',
   danger: false,
   action: () => {}
+})
+
+// C4: El personal universitario no puede eliminar permanentemente
+const currentUser = computed(() => {
+  try {
+    return JSON.parse(localStorage.getItem('user') || '{}')
+  } catch {
+    return {}
+  }
+})
+const canForceDelete = computed(() => {
+  const u = currentUser.value
+  // superadmin (rol_id=1) siempre puede; admin RedUT puede; admin universidad NO puede
+  if (u.rol_id === 1) return true
+  if (u.rol_id === 2) return u.tipo_admin !== 'universidad'
+  return false
 })
 
 let searchTimeout = null

@@ -2,13 +2,13 @@
 <template>
   <div class="admin-comments">
     <div class="page-header">
-      <h1 class="page-title">💬 Gestión de Comentarios</h1>
+      <h1 class="page-title"><MessageCircle :size="22" class="title-icon" /> Gestión de Comentarios</h1>
       <p class="page-subtitle">Modera los comentarios de los estudiantes</p>
     </div>
 
     <div class="filters-bar">
       <div class="search-wrap">
-        <span class="search-icon-inner">🔍</span>
+        <span class="search-icon-inner"><Search :size="15" /></span>
         <input v-model="search" @input="debouncedLoad" type="text"
           placeholder="Buscar en comentarios..." class="search-input" />
         <button v-if="search" @click="clearSearch" class="clear-btn">✕</button>
@@ -17,8 +17,8 @@
 
     <div class="table-card">
       <div v-if="loading" class="table-state"><div class="spinner"></div><p>Cargando comentarios...</p></div>
-      <div v-else-if="error" class="table-state"><p>⚠️ {{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
-      <div v-else-if="comments.length === 0" class="table-state"><span class="empty-icon">💭</span><p>No se encontraron comentarios.</p></div>
+      <div v-else-if="error" class="table-state"><p class="error-msg"><AlertTriangle :size="15" /> {{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
+      <div v-else-if="comments.length === 0" class="table-state"><MessageCircle :size="48" class="empty-icon-svg" /><p>No se encontraron comentarios.</p></div>
       <div v-else>
         <table class="data-table">
           <thead>
@@ -57,8 +57,8 @@
               </td>
               <td class="actions-td">
                 <div class="action-btns">
-                  <button v-if="!comment.deleted_at" @click="confirmDelete(comment)" class="action-btn btn-delete" title="Eliminar">🗑</button>
-                  <button v-else @click="doRestore(comment.id)" class="action-btn btn-restore" title="Restaurar">♻️</button>
+                  <button v-if="!comment.deleted_at" @click="confirmDelete(comment)" class="action-btn btn-delete" title="Eliminar"><Trash2 :size="14" /></button>
+                  <button v-else @click="doRestore(comment.id)" class="action-btn btn-restore" title="Restaurar"><RefreshCw :size="14" /></button>
                 </div>
               </td>
             </tr>
@@ -78,7 +78,7 @@
       <div class="modal-card">
         <div class="modal-header">
           <h3>{{ confirmModal.title }}</h3>
-          <button @click="confirmModal.show = false" class="modal-close">✕</button>
+          <button @click="confirmModal.show = false" class="modal-close"><X :size="16" /></button>
         </div>
         <div class="modal-body"><p>{{ confirmModal.message }}</p></div>
         <div class="modal-footer">
@@ -92,6 +92,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { MessageCircle, Search, AlertTriangle, Trash2, RefreshCw, X } from 'lucide-vue-next'
 import { getComments, deleteComment, restoreComment } from '@/services/admin'
 
 const comments = ref([])
@@ -170,7 +171,8 @@ onMounted(load)
 .clear-btn { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-secondary); }
 .table-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 .table-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; gap: 1rem; color: var(--text-secondary); }
-.empty-icon { font-size: 3rem; }
+.empty-icon-svg { opacity: 0.25; color: var(--text-secondary); }
+.title-icon { display: inline-block; vertical-align: middle; margin-right: 0.4rem; color: var(--primary-color); }
 .spinner { width: 40px; height: 40px; border: 3px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .btn-retry { padding: 0.5rem 1.25rem; background: var(--primary-color); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }

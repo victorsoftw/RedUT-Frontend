@@ -3,7 +3,7 @@
   <div class="admin-posts">
     <div class="page-header">
       <div>
-        <h1 class="page-title">📝 Gestión de Publicaciones</h1>
+        <h1 class="page-title"><FileText :size="22" class="title-icon" /> Gestión de Publicaciones</h1>
         <p class="page-subtitle">Modera el contenido publicado en la plataforma</p>
       </div>
     </div>
@@ -11,10 +11,10 @@
     <!-- Filtros -->
     <div class="filters-bar">
       <div class="search-wrap">
-        <span class="search-icon-inner">🔍</span>
+        <span class="search-icon-inner"><Search :size="15" /></span>
         <input v-model="search" @input="debouncedLoad" type="text"
           placeholder="Buscar en publicaciones..." class="search-input" />
-        <button v-if="search" @click="clearSearch" class="clear-btn">✕</button>
+        <button v-if="search" @click="clearSearch" class="clear-btn"><X :size="14" /></button>
       </div>
       <select v-model="filterStatus" @change="loadPosts" class="filter-select">
         <option value="">Todos</option>
@@ -28,11 +28,11 @@
         <div class="spinner"></div><p>Cargando publicaciones...</p>
       </div>
       <div v-else-if="error" class="table-state error-state">
-        <p>⚠️ {{ error }}</p>
+        <p class="error-msg"><AlertTriangle :size="15" /> {{ error }}</p>
         <button @click="loadPosts" class="btn-retry">Reintentar</button>
       </div>
       <div v-else-if="posts.length === 0" class="table-state">
-        <span class="empty-icon">📭</span>
+        <InboxIcon :size="48" class="empty-icon-svg" />
         <p>No se encontraron publicaciones.</p>
       </div>
       <div v-else>
@@ -59,19 +59,19 @@
               <span v-if="post.images.length > 3" class="more-images">+{{ post.images.length - 3 }}</span>
             </div>
             <div class="post-stats">
-              <span>❤️ {{ post.likes_count || 0 }}</span>
-              <span>💬 {{ post.comments_count || 0 }}</span>
-              <span>🚩 {{ post.reports_count || 0 }} reportes</span>
+              <span><Heart :size="13" class="stat-icon" /> {{ post.likes_count || 0 }}</span>
+              <span><MessageCircle :size="13" class="stat-icon" /> {{ post.comments_count || 0 }}</span>
+              <span><Flag :size="13" class="stat-icon" /> {{ post.reports_count || 0 }} reportes</span>
             </div>
             <div class="post-actions">
               <button v-if="!post.hidden" @click="confirmHide(post)" class="action-btn btn-warn">
-                🙈 Ocultar
+                <EyeOff :size="14" /> Ocultar
               </button>
               <button v-else @click="doRestore(post.id)" class="action-btn btn-restore">
-                👁 Restaurar
+                <Eye :size="14" /> Restaurar
               </button>
               <button @click="confirmDelete(post)" class="action-btn btn-delete">
-                🗑 Eliminar
+                <Trash2 :size="14" /> Eliminar
               </button>
             </div>
           </div>
@@ -91,7 +91,7 @@
       <div class="modal-card modal-sm">
         <div class="modal-header">
           <h3>{{ confirmModal.title }}</h3>
-          <button @click="confirmModal.show = false" class="modal-close">✕</button>
+          <button @click="confirmModal.show = false" class="modal-close"><X :size="16" /></button>
         </div>
         <div class="modal-body">
           <p>{{ confirmModal.message }}</p>
@@ -114,6 +114,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { FileText, Search, AlertTriangle, InboxIcon, Heart, MessageCircle, Flag, EyeOff, Eye, Trash2, X } from 'lucide-vue-next'
 import { getPosts, hidePost, restorePost, deletePost } from '@/services/admin'
 
 const posts = ref([])
@@ -218,7 +219,9 @@ onMounted(loadPosts)
 
 .table-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 .table-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; gap: 1rem; color: var(--text-secondary); }
-.empty-icon { font-size: 3rem; }
+.empty-icon-svg { opacity: 0.25; color: var(--text-secondary); }
+.title-icon { display: inline-block; vertical-align: middle; margin-right: 0.4rem; color: var(--primary-color); }
+.stat-icon { display: inline-block; vertical-align: middle; opacity: 0.7; }
 .spinner { width: 40px; height: 40px; border: 3px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .btn-retry { padding: 0.5rem 1.25rem; background: var(--primary-color); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }

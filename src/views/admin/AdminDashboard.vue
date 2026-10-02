@@ -59,12 +59,12 @@
           </div>
         </div>
 
-        <div class="kpi-card kpi-comments">
-          <MessageCircle class="kpi-icon w-8 h-8 inline-icon" />
+        <div class="kpi-card kpi-today">
+          <Sun class="kpi-icon w-8 h-8 inline-icon" />
           <div class="kpi-content">
-            <p class="kpi-label">Comentarios</p>
-            <p class="kpi-value">{{ formatNumber(stats.total_comments) }}</p>
-            <p class="kpi-sub">Total registrados</p>
+            <p class="kpi-label">Nuevos Hoy</p>
+            <p class="kpi-value">{{ stats.new_users_today }}</p>
+            <p class="kpi-sub">Registros del día</p>
           </div>
         </div>
 
@@ -90,14 +90,7 @@
           <button @click="loadRealtime" class="kpi-refresh-btn" title="Actualizar">↻</button>
         </div>
 
-        <div class="kpi-card kpi-today">
-          <Sun class="kpi-icon w-8 h-8 inline-icon" />
-          <div class="kpi-content">
-            <p class="kpi-label">Nuevos Hoy</p>
-            <p class="kpi-value">{{ stats.new_users_today }}</p>
-            <p class="kpi-sub">Registros del día</p>
-          </div>
-        </div>
+
       </div>
 
       <!-- ====================================== -->

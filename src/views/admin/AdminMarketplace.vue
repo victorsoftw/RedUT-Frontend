@@ -2,16 +2,16 @@
 <template>
   <div class="admin-marketplace">
     <div class="page-header">
-      <h1 class="page-title">🛒 Moderación de Marketplace</h1>
+      <h1 class="page-title"><ShoppingCart :size="22" class="title-icon" /> Moderación de Marketplace</h1>
       <p class="page-subtitle">Gestiona los productos publicados en el mercado estudiantil</p>
     </div>
 
     <div class="filters-bar">
       <div class="search-wrap">
-        <span class="search-icon-inner">🔍</span>
+        <Search :size="15" class="search-icon-inner" />
         <input v-model="search" @input="debouncedLoad" type="text"
           placeholder="Buscar productos..." class="search-input" />
-        <button v-if="search" @click="clearSearch" class="clear-btn">✕</button>
+        <button v-if="search" @click="clearSearch" class="clear-btn"><X :size="14" /></button>
       </div>
       <select v-model="filterStatus" @change="load" class="filter-select">
         <option value="">Todos</option>
@@ -23,8 +23,8 @@
 
     <div class="table-card">
       <div v-if="loading" class="table-state"><div class="spinner"></div><p>Cargando productos...</p></div>
-      <div v-else-if="error" class="table-state"><p>⚠️ {{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
-      <div v-else-if="items.length === 0" class="table-state"><span class="empty-icon">🏪</span><p>No se encontraron productos.</p></div>
+      <div v-else-if="error" class="table-state"><p><AlertTriangle :size="15" style="vertical-align:middle;margin-right:0.35rem" />{{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
+      <div v-else-if="items.length === 0" class="table-state"><Store :size="48" class="empty-icon-svg" /><p>No se encontraron productos.</p></div>
       <div v-else>
         <div class="products-grid">
           <div v-for="item in items" :key="item.id" class="product-card" :class="{ 'product-deleted': item.deleted_at }">
@@ -44,8 +44,8 @@
               <p class="product-date">{{ formatDate(item.created_at) }}</p>
             </div>
             <div class="product-actions">
-              <button v-if="!item.deleted_at" @click="confirmDelete(item)" class="action-btn btn-delete">🗑 Eliminar</button>
-              <button v-else @click="doRestore(item.id)" class="action-btn btn-restore">♻️ Restaurar</button>
+              <button v-if="!item.deleted_at" @click="confirmDelete(item)" class="action-btn btn-delete"><Trash2 :size="13" style="vertical-align:middle;margin-right:0.3rem" />Eliminar</button>
+              <button v-else @click="doRestore(item.id)" class="action-btn btn-restore"><RotateCcw :size="13" style="vertical-align:middle;margin-right:0.3rem" />Restaurar</button>
             </div>
           </div>
         </div>
@@ -63,7 +63,7 @@
       <div class="modal-card">
         <div class="modal-header">
           <h3>Eliminar producto</h3>
-          <button @click="confirmModal.show = false" class="modal-close">✕</button>
+          <button @click="confirmModal.show = false" class="modal-close"><X :size="16" /></button>
         </div>
         <div class="modal-body"><p>¿Eliminar el producto "<strong>{{ confirmModal.title }}</strong>"? Pasará a la papelera.</p></div>
         <div class="modal-footer">
@@ -77,6 +77,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { ShoppingCart, Search, X, AlertTriangle, Store, Trash2, RotateCcw } from 'lucide-vue-next'
 import { getMarketplaceItems, deleteMarketplaceItem, restoreMarketplaceItem } from '@/services/admin'
 
 const items = ref([])
@@ -153,14 +154,15 @@ onMounted(load)
 .page-subtitle { color: var(--text-secondary); margin: 0.25rem 0 0; font-size: 0.95rem; }
 .filters-bar { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
 .search-wrap { position: relative; flex: 1; min-width: 250px; }
-.search-icon-inner { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.search-icon-inner { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--text-secondary); }
 .search-input { width: 100%; padding: 0.6rem 2.5rem 0.6rem 2.25rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-main); font-size: 0.9rem; }
 .search-input:focus { outline: none; border-color: var(--primary-color); }
 .clear-btn { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-secondary); }
 .filter-select { padding: 0.6rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-main); cursor: pointer; }
 .table-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); padding: 1.5rem; }
 .table-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; gap: 1rem; color: var(--text-secondary); }
-.empty-icon { font-size: 3rem; }
+.empty-icon-svg { opacity: 0.2; color: var(--text-secondary); display: block; margin: 0 auto; }
+.title-icon { display: inline-block; vertical-align: middle; margin-right: 0.4rem; color: var(--primary-color); }
 .spinner { width: 40px; height: 40px; border: 3px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .btn-retry { padding: 0.5rem 1.25rem; background: var(--primary-color); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }

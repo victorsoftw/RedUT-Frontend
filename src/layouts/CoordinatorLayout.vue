@@ -1,57 +1,69 @@
+<!-- frontend/src/layouts/CoordinatorLayout.vue -->
 <template>
-  <div class="main-layout">
-    
-    <!-- Navbar superior -->
-    <header class="main-navbar">
-      <div class="navbar-container">
-        
-        <!-- Botón Menú Izquierdo (Móvil) -->
-        <button class="mobile-menu-btn left-btn" @click="toggleLeftSidebar" v-show="isMobileView">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
-        </button>
+  <div class="admin-layout" :class="{ 'sidebar-open': isMobileView && isLeftSidebarOpen }">
 
-        <!-- Logo y nombre -->
-        <div class="navbar-brand">
-          <img src="@/assets/Logo_RedUT2.png" alt="RedUT" class="navbar-logo" />
-          <span class="navbar-title">RedUT <span style="font-size: 0.8rem; background: #e41e3f; padding: 2px 6px; border-radius: 8px;">Coordinador</span></span>
-        </div>
-
-        <!-- Buscador 
-        <div class="navbar-search">
-           <input type="text" class="search-input" placeholder="Buscar en RedUT..." />
-        </div> -->
-        <br><br>
-        <div></div>
-        <nav class="navbar-icons">
-          <!-- Botón de Tema -->
-          <button class="nav-icon" @click="toggleTheme" :title="getThemeTitle()">
-            <!-- Icono Sol (para cuando está en Dark, al clickear cambia a Clean) -->
-            <svg v-if="currentTheme === 'dark'" viewBox="0 0 24 24" fill="currentColor" style="width: 24px; height: 24px; color: #fff;">
-              <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/>
-            </svg>
-            <!-- Icono Luna (para cuando está en Clean, al clickear cambia a Dark) -->
-            <svg v-else viewBox="0 0 24 24" fill="currentColor" style="width: 24px; height: 24px; color: #fff;">
-              <path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-3.03 0-5.5-2.47-5.5-5.5 0-1.82.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/>
+    <!-- ── Top Navigation ─────────────────────────────────────── -->
+    <header class="top-nav">
+      <div class="top-nav-inner">
+        <div class="brand-group">
+          <button v-if="isMobileView" class="icon-btn menu-toggle" @click="toggleLeftSidebar" aria-label="Menú">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
             </svg>
           </button>
-          
-          <!-- Menú de usuario -->
-          <div class="user-menu" @click="toggleUserMenu">
-            <img :src="userAvatar" alt="Usuario" class="user-avatar" />
-            <span class="user-name">{{ userName }}</span>
-            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M7 10l5 5 5-5z"/>
+          <router-link to="/coordinador/dashboard" class="brand-link">
+            <img src="@/assets/Logo_RedUT2.png" alt="RedUT" class="brand-logo" />
+            <span class="brand-name">RedUT <span class="brand-tag">Coordinador</span></span>
+          </router-link>
+        </div>
+
+        <nav class="nav-right">
+          <!-- Theme toggle -->
+          <button class="icon-btn" @click="toggleTheme" :title="currentTheme === 'dark' ? 'Modo claro' : 'Modo oscuro'">
+            <svg v-if="currentTheme === 'dark'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
             </svg>
-            
-            <!-- Dropdown menu -->
-            <transition name="dropdown">
-              <div v-if="showUserMenu" class="dropdown-menu">
-                <RouterLink to="/coordinador/perfil" class="dropdown-item" @click="showUserMenu = false">
-                  <User class="menu-icon-inline" /> Mi Perfil
-                </RouterLink>
+            <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+
+          <!-- User menu -->
+          <div class="user-pill" @click="toggleUserMenu">
+            <img :src="userAvatar" alt="Avatar" class="user-avatar" />
+            <span class="user-name-text" v-if="!isMobileView">{{ userName }}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+
+            <transition name="dropdown-fade">
+              <div v-if="showUserMenu" class="user-dropdown" @click.stop>
+                <div class="dropdown-header">
+                  <span class="dropdown-username">{{ userName }}</span>
+                  <span class="dropdown-role">Coordinador</span>
+                </div>
                 <div class="dropdown-divider"></div>
-                <button @click="handleLogout" class="dropdown-item logout-btn">
-                  <LogOut class="menu-icon-inline" /> Cerrar Sesión
+                <router-link to="/coordinador/perfil" class="dropdown-item" @click="showUserMenu = false">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                  Mi Perfil
+                </router-link>
+                <div class="dropdown-divider"></div>
+                <button @click="handleLogout" class="dropdown-item logout-item">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                  </svg>
+                  Cerrar sesión
                 </button>
               </div>
             </transition>
@@ -60,538 +72,510 @@
       </div>
     </header>
 
-    <!-- Overlay oscuro para menús en móvil -->
-    <div class="mobile-overlay" v-if="isMobileView && isLeftSidebarOpen" @click="closeAllSidebars"></div>
+    <!-- Mobile overlay -->
+    <div v-if="isMobileView && isLeftSidebarOpen" class="mobile-overlay" @click="closeAllSidebars"></div>
 
-    <!-- Contenedor principal -->
-    <div class="main-container">
-      
-      <!-- Sidebar izquierdo -->
-      <aside class="sidebar-left" :class="{ 'open': isLeftSidebarOpen }">
-        <div class="mobile-sidebar-header" v-if="isMobileView">
+    <!-- ── Page body ─────────────────────────────────────────── -->
+    <div class="page-body">
+
+      <!-- Left sidebar -->
+      <aside class="sidebar" :class="{ open: isLeftSidebarOpen }">
+        <div v-if="isMobileView" class="sidebar-mobile-header">
           <span>Menú Coordinador</span>
-          <button @click="toggleLeftSidebar" class="close-sidebar-btn">✕</button>
+          <button class="icon-btn" @click="toggleLeftSidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
         </div>
+
         <nav class="sidebar-nav">
-          <RouterLink to="/coordinador/dashboard" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon"><LayoutDashboard class="lucide-icon" /></span>
+          <p class="nav-group-label">Panel</p>
+
+          <RouterLink to="/coordinador/dashboard" class="nav-item" @click="closeAllSidebars">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+            </svg>
             <span>Dashboard</span>
           </RouterLink>
-          <RouterLink to="/coordinador/eventos" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon"><Calendar class="lucide-icon" /></span>
+
+          <RouterLink to="/coordinador/eventos" class="nav-item" @click="closeAllSidebars">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
             <span>Gestión de Eventos</span>
           </RouterLink>
-          <RouterLink to="/coordinador/noticias" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon"><Megaphone class="lucide-icon" /></span>
+
+          <RouterLink to="/coordinador/noticias" class="nav-item" @click="closeAllSidebars">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
             <span>Noticias y Anuncios</span>
           </RouterLink>
-          <RouterLink to="/coordinador/perfil" class="sidebar-link" @click="closeAllSidebars">
-            <span class="sidebar-icon"><User class="lucide-icon" /></span>
+
+          <div class="nav-divider"></div>
+          <p class="nav-group-label">Cuenta</p>
+
+          <RouterLink to="/coordinador/mercado-ut" class="nav-item" @click="closeAllSidebars">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <path d="M16 10a4 4 0 01-8 0"/>
+            </svg>
+            <span>Mercado UT</span>
+          </RouterLink>
+
+          <RouterLink to="/coordinador/perfil" class="nav-item" @click="closeAllSidebars">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
             <span>Mi Perfil</span>
           </RouterLink>
         </nav>
       </aside>
 
-      <!-- Contenido principal -->
-      <main class="main-content">
-        <slot />
+      <!-- Main content area -->
+      <main class="content-area">
+        <RouterView />
       </main>
 
     </div>
-
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { logout } from '@/services/auth'
-import { User, LogOut, LayoutDashboard, Calendar, Megaphone } from 'lucide-vue-next'
 
 const router = useRouter()
-const user = ref(null)
-const showUserMenu = ref(false)
+const route  = useRoute()
+
+const user              = ref(null)
+const showUserMenu      = ref(false)
 const isLeftSidebarOpen = ref(false)
-const isMobileView = ref(false)
-const _savedTheme = localStorage.getItem('theme') || 'clean'
-const currentTheme = ref(_savedTheme === 'redut' ? 'clean' : _savedTheme)
+const isMobileView      = ref(false)
 
-const applyTheme = (theme) => {
-  document.documentElement.setAttribute('data-theme', theme)
-  localStorage.setItem('theme', theme)
-  currentTheme.value = theme
+const _saved       = localStorage.getItem('theme') || 'clean'
+const currentTheme = ref(_saved === 'redut' ? 'clean' : _saved)
+
+/* ── helpers ─────────────────────────────────────────────────── */
+const loadUser = () => {
+  const raw = localStorage.getItem('user')
+  if (raw) { try { user.value = JSON.parse(raw) } catch { user.value = null } }
 }
 
-const toggleTheme = () => {
-  const newTheme = currentTheme.value === 'clean' ? 'dark' : 'clean'
-  applyTheme(newTheme)
+const applyTheme = (t) => {
+  document.documentElement.setAttribute('data-theme', t)
+  localStorage.setItem('theme', t)
+  currentTheme.value = t
 }
 
-const getThemeTitle = () => {
-  if (currentTheme.value === 'clean') return 'Cambiar a Tema Oscuro'
-  return 'Cambiar a Tema Claro'
-}
+const toggleTheme = () => applyTheme(currentTheme.value === 'clean' ? 'dark' : 'clean')
 
-const checkMobileView = () => {
+const checkMobile = () => {
   isMobileView.value = window.innerWidth <= 1024
-  if (!isMobileView.value) {
-    isLeftSidebarOpen.value = false
-  }
+  if (!isMobileView.value) isLeftSidebarOpen.value = false
 }
-
-watch([isLeftSidebarOpen], ([left]) => {
-  if (left) {
-    document.body.style.overflow = 'hidden'
-  } else {
-    document.body.style.overflow = ''
-  }
-})
 
 const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
 
-// Cargar datos del usuario y checar pantalla
+/* ── lifecycle ───────────────────────────────────────────────── */
 onMounted(() => {
-  const userData = localStorage.getItem('user')
-  if (userData) {
-    user.value = JSON.parse(userData)
-  }
-  
-  // Inicializar tema
+  loadUser()
   applyTheme(currentTheme.value)
-  
-  checkMobileView()
-  window.addEventListener('resize', checkMobileView)
+  checkMobile()
+  window.addEventListener('resize', checkMobile)
+  document.addEventListener('click', onClickOutside)
 })
 
-// Computed properties
-const userName = computed(() => {
-  if (!user.value) return 'Coordinador'
-  return user.value.nombre || 'Coordinador'
+onUnmounted(() => {
+  window.removeEventListener('resize', checkMobile)
+  document.removeEventListener('click', onClickOutside)
+  document.body.style.overflow = ''
 })
+
+watch(() => route.path, loadUser)
+
+watch(isLeftSidebarOpen, (open) => {
+  document.body.style.overflow = open ? 'hidden' : ''
+})
+
+/* ── computed ────────────────────────────────────────────────── */
+const userName = computed(() => user.value?.nombre || 'Coordinador')
 
 const userAvatar = computed(() => {
   if (!user.value?.foto) {
-    const genero = user.value?.genero
-    if (genero === 'masculino') return '/avatar-male.svg'
-    if (genero === 'femenino') return '/avatar-female.svg'
+    const g = user.value?.genero
+    if (g === 'masculino') return '/avatar-male.svg'
+    if (g === 'femenino')  return '/avatar-female.svg'
     return '/avatar-default.svg'
   }
   if (user.value.foto.startsWith('http')) return user.value.foto
   return `${apiUrl}/media/file?path=${user.value.foto}`
 })
 
-// Métodos
-const toggleUserMenu = () => { showUserMenu.value = !showUserMenu.value }
+/* ── methods ─────────────────────────────────────────────────── */
+const toggleUserMenu    = () => { showUserMenu.value = !showUserMenu.value }
 const toggleLeftSidebar = () => { isLeftSidebarOpen.value = !isLeftSidebarOpen.value }
-const closeAllSidebars = () => { 
-  if(isMobileView.value) {
-    isLeftSidebarOpen.value = false; 
-  }
-}
+const closeAllSidebars  = () => { if (isMobileView.value) isLeftSidebarOpen.value = false }
 
 const handleLogout = async () => {
-  try {
-    await logout()
-  } catch (err) {
-    console.error('Error al cerrar sesión:', err)
-  } finally {
-    localStorage.removeItem('access_token')
-    localStorage.removeItem('user')
-    router.push('/login')
-  }
+  try { await logout() } catch {}
+  localStorage.removeItem('access_token')
+  localStorage.removeItem('user')
+  router.push('/login')
 }
 
-// Cerrar menú al hacer clic fuera
-const closeMenuOnClickOutside = (e) => {
-  if (!e.target.closest('.user-menu')) {
-    showUserMenu.value = false
-  }
+const onClickOutside = (e) => {
+  if (!e.target.closest('.user-pill')) showUserMenu.value = false
 }
-
-onMounted(() => {
-  document.addEventListener('click', closeMenuOnClickOutside)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('click', closeMenuOnClickOutside)
-  window.removeEventListener('resize', checkMobileView)
-})
 </script>
 
 <style scoped>
-.main-layout {
-  min-height: 100vh;
-  background-color: var(--bg-layout);
+/* ── Tokens ──────────────────────────────────────────────────── */
+:root {
+  --nav-h: 60px;
+  --sidebar-w: 248px;
 }
 
-/* === NAVBAR === */
-.main-navbar {
-  background: var(--navbar-bg);
-  border-bottom: 1px solid rgba(0,0,0,0.1);
+/* ── Layout shell ────────────────────────────────────────────── */
+.admin-layout {
+  min-height: 100vh;
+  background: var(--bg-layout, #f4f5f7);
+}
+
+/* ── Top nav ─────────────────────────────────────────────────── */
+.top-nav {
   position: sticky;
   top: 0;
-  z-index: 1000;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  z-index: 200;
+  height: var(--nav-h);
+  background: var(--navbar-bg, #111827);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.25);
 }
 
-.navbar-container {
+.top-nav-inner {
   max-width: 1920px;
   margin: 0 auto;
-  padding: 0.5rem 1rem;
+  height: 100%;
+  padding: 0 1.25rem;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 1rem;
 }
 
-.navbar-brand {
+/* Brand */
+.brand-group {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  min-width: 200px;
+  gap: 0.75rem;
 }
 
-.navbar-logo {
-  width: 60px;
-  height: 60px;
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
 }
 
-.navbar-title {
-  font-size: 1.5rem;
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-size: 1.05rem;
   font-weight: 700;
-  color: white;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
-.navbar-search {
-  flex: 1;
-  max-width: 600px;
+.brand-tag {
+  font-weight: 400;
+  color: rgba(255,255,255,0.55);
+  margin-left: 2px;
 }
 
-.search-input {
-  width: 100%;
-  padding: 0.6rem 1rem;
-  border: 1px solid var(--border-color);
-  border-radius: 20px;
-  background: var(--bg-card);
-  color: var(--text-main);
-  font-size: 0.95rem;
-}
-
-.search-input:focus {
-  outline: none;
-  background: white;
-  border-color: #03837b;
-}
-
-.navbar-icons {
+/* Right nav */
+.nav-right {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.user-menu {
+.icon-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: rgba(255,255,255,0.8);
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.icon-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+/* User pill */
+.user-pill {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  border-radius: 20px;
+  gap: 0.45rem;
+  padding: 0.3rem 0.65rem 0.3rem 0.35rem;
+  border-radius: 9999px;
   cursor: pointer;
-  transition: background 0.2s;
-  color: white;
+  color: rgba(255,255,255,0.85);
+  transition: background 0.15s;
+  user-select: none;
 }
 
-.user-menu:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
+.user-pill:hover { background: rgba(255,255,255,0.1); }
 
 .user-avatar {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   object-fit: cover;
+  background: #374151;
 }
 
-.user-name {
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: white;
+.user-name-text {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #fff;
 }
 
-.dropdown-icon {
-  width: 16px;
-  height: 16px;
-  color: var(--text-secondary);
-}
-
-.dropdown-menu {
+/* User dropdown */
+.user-dropdown {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 8px);
   right: 0;
-  margin-top: 0.5rem;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  min-width: 250px;
+  min-width: 210px;
+  background: var(--bg-card, #fff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.07);
   overflow: hidden;
+  z-index: 300;
+}
+
+.dropdown-header {
+  padding: 0.85rem 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dropdown-username {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-main, #111);
+}
+
+.dropdown-role {
+  font-size: 0.75rem;
+  color: var(--text-secondary, #6b7280);
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: var(--border-color, #e5e7eb);
 }
 
 .dropdown-item {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  color: var(--text-main);
-  text-decoration: none;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  font-size: 0.875rem;
   background: transparent;
   border: none;
-  width: 100%;
-  text-align: left;
   cursor: pointer;
-  transition: background 0.2s;
-  font-size: 0.95rem;
+  text-align: left;
+  color: var(--text-main, #111);
+  text-decoration: none;
+  transition: background 0.15s;
 }
 
-.dropdown-item:hover {
-  background: var(--hover-bg);
+.dropdown-item:hover { background: var(--hover-bg, #f3f4f6); }
+
+.logout-item { color: #dc2626; }
+.logout-item:hover { background: #fef2f2; }
+
+/* Dropdown animation */
+.dropdown-fade-enter-active, .dropdown-fade-leave-active { transition: all 0.15s ease; }
+.dropdown-fade-enter-from, .dropdown-fade-leave-to { opacity: 0; transform: translateY(-6px); }
+
+/* ── Page body ───────────────────────────────────────────────── */
+.page-body {
+  max-width: 1920px;
+  margin: 0 auto;
+  display: flex;
+  min-height: calc(100vh - var(--nav-h));
 }
 
-.menu-icon-inline {
-  width: 18px;
-  height: 18px;
-  opacity: 0.8;
+/* ── Sidebar ─────────────────────────────────────────────────── */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--bg-sidebar, #ffffff);
+  border-right: 1px solid var(--border-color, #e5e7eb);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: var(--nav-h);
+  height: calc(100vh - var(--nav-h));
+  overflow-y: auto;
 }
 
-.dropdown-divider {
-  height: 1px;
-  background: var(--border-color);
-  margin: 0.5rem 0;
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border-color, #e5e7eb); border-radius: 2px; }
+
+/* Nav */
+.sidebar-nav {
+  padding: 0.75rem 0.75rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.logout-btn {
-  color: #e41e3f;
+.nav-group-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-secondary, #9ca3af);
+  padding: 0.75rem 0.5rem 0.35rem;
+  margin: 0;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.575rem 0.75rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary, #374151);
+  transition: background 0.12s, color 0.12s;
+}
+
+.nav-item svg { flex-shrink: 0; color: var(--text-secondary, #6b7280); transition: color 0.12s; }
+
+.nav-item:hover {
+  background: var(--hover-bg, #f3f4f6);
+  color: var(--text-main, #111827);
+}
+
+.nav-item:hover svg { color: var(--text-main, #111827); }
+
+.nav-item.router-link-active,
+.nav-item.router-link-exact-active {
+  background: var(--accent-light, #eff6ff);
+  color: var(--accent, #2563eb);
   font-weight: 600;
 }
 
-.nav-icon {
-  background: transparent;
-  border: none;
-  color: white;
-  padding: 0.5rem;
-  border-radius: 50%;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s;
-  margin-right: 0.5rem;
-}
-.nav-icon:hover { background: rgba(255,255,255,0.1); }
-
-
-/* === MAIN CONTAINER === */
-.main-container {
-  max-width: 1920px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 1rem;
-  padding: 1rem;
-  background-color: var(--bg-container);
+.nav-item.router-link-active svg,
+.nav-item.router-link-exact-active svg {
+  color: var(--accent, #2563eb);
 }
 
-/* === SIDEBAR LEFT === */
-.sidebar-left {
-  position: sticky;
-  top: 70px;
-  height: fit-content;
+.nav-divider {
+  height: 1px;
+  background: var(--border-color, #e5e7eb);
+  margin: 0.75rem 0.5rem;
 }
 
-.sidebar-nav {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem;
-  border-radius: 8px;
-  color: var(--text-main);
-  text-decoration: none;
-  transition: background 0.2s;
-  font-weight: 500;
-}
-
-.sidebar-link:hover,
-.sidebar-link.router-link-active {
-  background: var(--hover-bg);
-}
-
-.sidebar-icon {
-  font-size: 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.lucide-icon {
-  width: 24px;
-  height: 24px;
-}
-
-/* === MAIN CONTENT === */
-.main-content {
-  min-height: 80vh;
+/* ── Content area ────────────────────────────────────────────── */
+.content-area {
+  flex: 1;
   min-width: 0;
+  padding: 1.5rem;
 }
 
-/* === ANIMATIONS === */
-.dropdown-enter-active, .dropdown-leave-active {
-  transition: all 0.2s ease;
-}
-
-.dropdown-enter-from, .dropdown-leave-to {
-  opacity: 0;
-  transform: translateY(-10px);
-}
-
-/* === ELEMENTOS MÓVILES MÚLTIPLES === */
-.mobile-menu-btn {
-  background: transparent;
-  border: none;
-  color: white;
-  width: 44px;
-  height: 44px;
-  cursor: pointer;
+/* ── Mobile sidebar header ───────────────────────────────────── */
+.sidebar-mobile-header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 0;
-  margin-right: 0.5rem;
+  justify-content: space-between;
+  padding: 1rem 1rem 0.75rem;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-main, #111);
 }
 
-.mobile-menu-btn svg { width: 28px; height: 28px; }
+.sidebar-mobile-header .icon-btn {
+  color: var(--text-secondary, #6b7280);
+  width: 32px;
+  height: 32px;
+}
 
+.sidebar-mobile-header .icon-btn:hover { background: var(--hover-bg, #f3f4f6); }
+
+/* ── Mobile overlay ──────────────────────────────────────────── */
 .mobile-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 1010;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 190;
 }
 
-.mobile-sidebar-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem;
-  font-weight: bold;
-  font-size: 1.1rem;
-  border-bottom: 1px solid var(--border-color);
-  color: var(--text-main);
-  margin-bottom: 1rem;
-}
-
-.close-sidebar-btn {
-  background: transparent;
-  border: none;
-  font-size: 1.5rem;
-  cursor: pointer;
-  color: var(--text-secondary);
-}
-
-/* === RESPONSIVE MODERNO === */
+/* ── Responsive ──────────────────────────────────────────────── */
 @media (max-width: 1024px) {
-  .main-container {
-    grid-template-columns: 1fr;
-    padding: 1rem 0.5rem;
-  }
+  .page-body { display: block; }
 
-  .navbar-container {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    justify-content: space-between;
-  }
-
-  .navbar-brand {
-    min-width: auto;
-  }
-
-  .navbar-logo {
-    width: 40px;
-    height: 40px;
-  }
-
-  .navbar-title {
-    font-size: 1.2rem;
-  }
-
-  .navbar-search {
-    display: block;
-    order: 3;
-    flex-basis: 100%;
-    margin-top: 0.5rem;
-    max-width: 100%;
-  }
-
-  .user-name {
-    display: none;
-  }
-
-  .navbar-icons {
-    gap: 0.2rem;
-  }
-
-  .nav-icon {
-    width: 36px;
-    height: 36px;
-    padding: 0.4rem;
-  }
-
-  .nav-icon svg {
-    width: 22px;
-    height: 22px;
-  }
-
-  .user-avatar {
-    width: 30px;
-    height: 30px;
-  }
-
-  /* SIDEBARS MÓVILES (OFF-CANVAS) */
-  .sidebar-left {
+  .sidebar {
     position: fixed;
     top: 0;
+    left: calc(-1 * var(--sidebar-w));
     height: 100vh;
-    background: var(--bg-card);
-    z-index: 1020;
-    transition: transform 0.3s ease;
-    padding: 0 1rem;
-    overflow-y: auto;
-    width: 280px;
+    width: var(--sidebar-w);
+    z-index: 195;
+    transition: left 0.25s ease;
+    box-shadow: none;
+  }
+
+  .sidebar.open {
     left: 0;
-    transform: translateX(-100%);
+    box-shadow: 4px 0 20px rgba(0,0,0,0.15);
   }
 
-  /* ESTADOS ABIERTOS */
-  .sidebar-left.open {
-    transform: translateX(0);
-    box-shadow: 0 0 15px rgba(0,0,0,0.2);
-  }
+  .content-area { padding: 1rem; }
+}
 
-  /* Resetear links completos en caso de grid antiguo */
-  .sidebar-link span:not(.sidebar-icon) {
-    display: inline;
+/* ── Dark mode overrides ─────────────────────────────────────── */
+:root:not([data-theme="light"]) {
+  @media (prefers-color-scheme: dark) {
+    .top-nav { background: #0d1117; }
+    .sidebar { background: #161b22; border-color: #21262d; }
+    .nav-item.router-link-active { background: rgba(37,99,235,0.2); }
   }
 }
+
+[data-theme="dark"] .top-nav { background: #0d1117; }
+[data-theme="dark"] .sidebar { background: #161b22; border-color: #21262d; }
+[data-theme="dark"] .nav-item.router-link-active { background: rgba(37,99,235,0.2); }
 </style>
-
-
-

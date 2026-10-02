@@ -1,14 +1,14 @@
 <template>
   <div class="admin-feedback">
     <div class="page-header">
-      <h1 class="page-title">📬 Buzón de Quejas y Sugerencias</h1>
+      <h1 class="page-title"><Mailbox :size="22" class="title-icon" /> Buzón de Quejas y Sugerencias</h1>
       <p class="page-subtitle">Revisa los comentarios, quejas y reportes de bugs enviados por los estudiantes</p>
     </div>
 
     <div class="table-card">
       <div v-if="loading" class="table-state"><div class="spinner"></div><p>Cargando buzón...</p></div>
-      <div v-else-if="error" class="table-state"><p>⚠️ {{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
-      <div v-else-if="feedback.length === 0" class="table-state"><span class="empty-icon">✅</span><p>Buzón vacío.</p></div>
+      <div v-else-if="error" class="table-state"><p class="error-msg"><AlertTriangle :size="15" /> {{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
+      <div v-else-if="feedback.length === 0" class="table-state"><CheckCircle :size="48" class="empty-icon-svg" /><p>Buzón vacío.</p></div>
       <div v-else>
         <table class="data-table">
           <thead>
@@ -41,8 +41,8 @@
               <td class="date-text">{{ formatDate(item.created_at) }}</td>
               <td class="actions-td">
                 <div class="action-btns">
-                  <button @click="openFeedback(item)" class="action-btn btn-view" title="Leer">👁</button>
-                  <button @click="deleteFeedback(item.id)" class="action-btn btn-delete" title="Eliminar">🗑️</button>
+                  <button @click="openFeedback(item)" class="action-btn btn-view" title="Leer"><Eye :size="14" /></button>
+                  <button @click="deleteFeedback(item.id)" class="action-btn btn-delete" title="Eliminar"><Trash2 :size="14" /></button>
                 </div>
               </td>
             </tr>
@@ -56,7 +56,7 @@
       <div class="modal-card">
         <div class="modal-header">
           <h3>{{ selectedItem.tipo }} #{{ selectedItem.id }}</h3>
-          <button @click="selectedItem = null" class="modal-close">✕</button>
+          <button @click="selectedItem = null" class="modal-close"><X :size="16" /></button>
         </div>
         <div class="modal-body">
           <p><strong>Enviado por:</strong> {{ selectedItem.user?.nombre || 'Anónimo' }} <span v-if="selectedItem.user">(@{{ selectedItem.user.username }})</span></p>
@@ -74,6 +74,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { Mailbox, AlertTriangle, Eye, Trash2, CheckCircle, X } from 'lucide-vue-next'
 import api from '@/services/api'
 
 const feedback = ref([])
@@ -118,7 +119,8 @@ onMounted(load)
 .page-subtitle { color: var(--text-secondary); margin: 0.25rem 0 0; font-size: 0.95rem; }
 .table-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 .table-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; gap: 1rem; color: var(--text-secondary); }
-.empty-icon { font-size: 3rem; }
+.empty-icon-svg { opacity: 0.25; color: var(--text-secondary); }
+.title-icon { display: inline-block; vertical-align: middle; margin-right: 0.4rem; color: var(--primary-color); }
 .spinner { width: 40px; height: 40px; border: 3px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .btn-retry { padding: 0.5rem 1.25rem; background: var(--primary-color); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }

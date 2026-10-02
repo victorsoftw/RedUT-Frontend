@@ -2,21 +2,21 @@
 <template>
   <div class="admin-sanctions">
     <div class="page-header">
-      <h1 class="page-title">⚖️ Gestión de Sanciones</h1>
+      <h1 class="page-title"><Scale :size="22" class="title-icon" /> Gestión de Sanciones</h1>
       <p class="page-subtitle">Aplica advertencias, suspensiones y gestiona el historial disciplinario</p>
     </div>
 
     <!-- Tabs -->
     <div class="tab-bar">
-      <button :class="['tab-btn', { active: tab === 'history' }]" @click="tab = 'history'; loadHistory()">📋 Historial</button>
-      <button :class="['tab-btn', { active: tab === 'new' }]" @click="tab = 'new'">➕ Nueva Sanción</button>
+      <button :class="['tab-btn', { active: tab === 'history' }]" @click="tab = 'history'; loadHistory()"><ClipboardList :size="14" style="vertical-align:middle;margin-right:0.3rem" />Historial</button>
+      <button :class="['tab-btn', { active: tab === 'new' }]" @click="tab = 'new'"><Plus :size="14" style="vertical-align:middle;margin-right:0.3rem" />Nueva Sanción</button>
     </div>
 
     <!-- HISTORIAL -->
     <div v-if="tab === 'history'" class="table-card">
       <div v-if="loading" class="table-state"><div class="spinner"></div><p>Cargando sanciones...</p></div>
-      <div v-else-if="error" class="table-state"><p>⚠️ {{ error }}</p><button @click="loadHistory" class="btn-retry">Reintentar</button></div>
-      <div v-else-if="sanctions.length === 0" class="table-state"><span class="empty-icon">⚖️</span><p>Sin sanciones registradas.</p></div>
+      <div v-else-if="error" class="table-state"><p><AlertTriangle :size="15" style="vertical-align:middle;margin-right:0.35rem" />{{ error }}</p><button @click="loadHistory" class="btn-retry">Reintentar</button></div>
+      <div v-else-if="sanctions.length === 0" class="table-state"><Scale :size="48" class="empty-icon-svg" /><p>Sin sanciones registradas.</p></div>
       <div v-else>
         <table class="data-table">
           <thead>
@@ -53,7 +53,7 @@
                 </span>
               </td>
               <td class="actions-td">
-                <button v-if="s.activa" @click="confirmReactivate(s)" class="action-btn btn-restore" title="Levantar sanción">✅</button>
+                <button v-if="s.activa" @click="confirmReactivate(s)" class="action-btn btn-restore" title="Levantar sanción"><CheckCircle :size="15" /></button>
               </td>
             </tr>
           </tbody>
@@ -86,7 +86,7 @@
                  <img :src="getAvatar(selectedUser)" class="search-avatar" />
                  <span>{{ selectedUser.nombre }} (@{{ selectedUser.username }}) <span v-if="selectedUser.matricula" style="color:var(--text-secondary);font-size:0.8rem;">- Matrícula: {{ selectedUser.matricula }}</span></span>
                </div>
-               <button @click="clearSelectedUser" class="clear-btn">✕</button>
+               <button @click="clearSelectedUser" class="clear-btn"><X :size="14" /></button>
             </div>
           </div>
         </div>
@@ -94,8 +94,8 @@
           <label>Tipo de sanción *</label>
           <select v-model="form.tipo" class="form-input">
             <option value="">Seleccionar...</option>
-            <option value="advertencia">⚠️ Advertencia</option>
-            <option value="suspension">🚫 Suspensión temporal</option>
+            <option value="advertencia">Advertencia</option>
+            <option value="suspension">Suspensión temporal</option>
           </select>
         </div>
         
@@ -117,11 +117,11 @@
       <div class="form-actions">
         <button @click="resetForm" class="btn-modal btn-secondary">Limpiar</button>
         <button @click="submitSanction" class="btn-action btn-primary" :disabled="saving">
-          {{ saving ? 'Aplicando...' : '⚖️ Aplicar sanción' }}
+          {{ saving ? 'Aplicando...' : 'Aplicar sanción' }}
         </button>
       </div>
-      <div v-if="formError" class="form-error">⚠️ {{ formError }}</div>
-      <div v-if="formSuccess" class="form-success">✅ {{ formSuccess }}</div>
+      <div v-if="formError" class="form-error"><AlertTriangle :size="14" style="vertical-align:middle;margin-right:0.35rem" />{{ formError }}</div>
+      <div v-if="formSuccess" class="form-success"><CheckCircle :size="14" style="vertical-align:middle;margin-right:0.35rem" />{{ formSuccess }}</div>
     </div>
 
     <!-- Modal confirmación -->
@@ -129,7 +129,7 @@
       <div class="modal-card">
         <div class="modal-header">
           <h3>{{ confirmModal.title }}</h3>
-          <button @click="confirmModal.show = false" class="modal-close">✕</button>
+          <button @click="confirmModal.show = false" class="modal-close"><X :size="16" /></button>
         </div>
         <div class="modal-body"><p>{{ confirmModal.message }}</p></div>
         <div class="modal-footer">
@@ -144,6 +144,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { Scale, ClipboardList, Plus, AlertTriangle, CheckCircle, X, Ban } from 'lucide-vue-next'
 import { getSanctions, warnUser, suspendUser, reactivateUser, getUsers } from '@/services/admin'
 
 const route = useRoute()
@@ -259,7 +260,7 @@ const resetForm = () => {
 }
 
 const getSanctionLabel = (tipo) => {
-  const m = { advertencia: '⚠️ Advertencia', suspension: '🚫 Suspensión' }
+  const m = { advertencia: 'Advertencia', suspension: 'Suspensión' }
   return m[tipo] || tipo
 }
 const getAvatar = (user) => {
@@ -296,7 +297,8 @@ onMounted(async () => {
 .tab-btn.active { background: var(--primary-color); color: white; border-color: var(--primary-color); }
 .table-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 .table-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; gap: 1rem; color: var(--text-secondary); }
-.empty-icon { font-size: 3rem; }
+.empty-icon-svg { opacity: 0.2; color: var(--text-secondary); display: block; margin: 0 auto; }
+.title-icon { display: inline-block; vertical-align: middle; margin-right: 0.4rem; color: var(--primary-color); }
 .spinner { width: 40px; height: 40px; border: 3px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .btn-retry { padding: 0.5rem 1.25rem; background: var(--primary-color); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }

@@ -1,13 +1,13 @@
 <template>
   <div class="admin-notifications">
     <div class="page-header">
-      <div><h1 class="page-title">📣 Notificaciones Masivas</h1><p class="page-subtitle">RF-348 a RF-361 — Envío masivo, historial y preferencias</p></div>
+      <div><h1 class="page-title"><Megaphone :size="22" class="title-icon" /> Notificaciones Masivas</h1><p class="page-subtitle">RF-348 a RF-361 — Envío masivo, historial y preferencias</p></div>
     </div>
 
     <div class="tab-bar">
-      <button :class="['tab-btn',{active:tab==='send'}]" @click="tab='send'">✉️ Enviar</button>
-      <button :class="['tab-btn',{active:tab==='history'}]" @click="tab='history';loadHistory()">📜 Historial (RF-361)</button>
-      <button :class="['tab-btn',{active:tab==='prefs'}]" @click="tab='prefs';loadPrefs()">⚙️ Preferencias (RF-356)</button>
+      <button :class="['tab-btn',{active:tab==='send'}]" @click="tab='send'"><Mail :size="15" /> Enviar</button>
+      <button :class="['tab-btn',{active:tab==='history'}]" @click="tab='history';loadHistory()"><ScrollText :size="15" /> Historial</button>
+      <button :class="['tab-btn',{active:tab==='prefs'}]" @click="tab='prefs';loadPrefs()"><Settings :size="15" /> Preferencias</button>
     </div>
 
     <!-- ENVIAR -->
@@ -41,14 +41,14 @@
       <div v-if="sendMsg" class="msg-banner" :class="sendMsg.type">{{ sendMsg.text }}</div>
       <div class="form-actions">
         <button @click="resetForm" class="bs">Limpiar</button>
-        <button @click="sendNotification" class="bp" :disabled="sending">{{ sending ? 'Enviando...' : '🚀 Enviar Notificación' }}</button>
+        <button @click="sendNotification" class="bp" :disabled="sending">{{ sending ? 'Enviando...' : 'Enviar Notificación' }}</button>
       </div>
     </div>
 
     <!-- HISTORIAL -->
     <div v-if="tab==='history'" class="table-card">
       <div v-if="loadingH" class="table-state"><div class="spinner"></div></div>
-      <div v-else-if="!history.length" class="table-state"><span style="font-size:3rem">📭</span><p>Sin notificaciones enviadas.</p></div>
+      <div v-else-if="!history.length" class="table-state"><InboxIcon :size="48" style="opacity:0.25;color:var(--text-secondary)" /><p>Sin notificaciones enviadas.</p></div>
       <div v-else class="tw">
         <table class="data-table">
           <thead><tr><th>Título</th><th>Tipo</th><th>Enviado por</th><th>Fecha</th></tr></thead>
@@ -81,7 +81,7 @@
         </label>
         <div v-if="prefMsg" class="msg-banner" :class="prefMsg.type" style="margin-top:1rem">{{ prefMsg.text }}</div>
         <div class="form-actions" style="margin-top:1.25rem">
-          <button @click="savePrefs" class="bp" :disabled="savingP">{{ savingP ? 'Guardando...' : '💾 Guardar Preferencias' }}</button>
+          <button @click="savePrefs" class="bp" :disabled="savingP">{{ savingP ? 'Guardando...' : 'Guardar Preferencias' }}</button>
         </div>
       </div>
     </div>
@@ -90,6 +90,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { Megaphone, Mail, Settings, ScrollText, InboxIcon, Send, Save } from 'lucide-vue-next'
 import { sendMassNotification, getMassNotificationHistory, getNotificationPreferences, updateNotificationPreferences } from '@/services/admin'
 
 const tab = ref('send')
@@ -105,10 +106,10 @@ const sendNotification = async () => {
   sending.value = true
   try {
     await sendMassNotification(form.value)
-    sendMsg.value = { type: 'success', text: '✅ Notificación enviada exitosamente.' }
+    sendMsg.value = { type: 'success', text: 'Notificación enviada exitosamente.' }
     resetForm()
   } catch (e) {
-    sendMsg.value = { type: 'error', text: '⚠️ ' + (e.response?.data?.message || 'Error al enviar') }
+    sendMsg.value = { type: 'error', text: e.response?.data?.message || 'Error al enviar' }
   } finally { sending.value = false }
 }
 const resetForm = () => {
@@ -155,8 +156,8 @@ const savePrefs = async () => {
   savingP.value = true; prefMsg.value = null
   try {
     await updateNotificationPreferences(prefs.value)
-    prefMsg.value = { type: 'success', text: '✅ Preferencias actualizadas.' }
-  } catch { prefMsg.value = { type: 'error', text: '⚠️ Error al guardar.' } }
+    prefMsg.value = { type: 'success', text: 'Preferencias actualizadas.' }
+  } catch { prefMsg.value = { type: 'error', text: 'Error al guardar.' } }
   finally { savingP.value = false }
 }
 const prefLabel = (key) => {
@@ -176,6 +177,7 @@ onMounted(() => {})
 <style scoped>
 .admin-notifications{padding:1.5rem}
 .page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem}
+.title-icon{display:inline-block;vertical-align:middle;margin-right:0.4rem;color:var(--primary-color)}
 .page-title{font-size:1.8rem;font-weight:800;color:var(--text-main);margin:0}
 .page-subtitle{color:var(--text-secondary);margin:0.25rem 0 0;font-size:0.9rem}
 .tab-bar{display:flex;gap:0.5rem;margin-bottom:1.5rem;flex-wrap:wrap}

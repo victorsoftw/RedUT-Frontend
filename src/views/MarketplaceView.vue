@@ -41,7 +41,7 @@
             <span class="emoji"><BookOpen class="w-5 h-5" /></span> Tutorías y Asesorías
           </li>
           <li :class="{ active: filters.category === '3' }" @click="setCategory('3')">
-            <span class="emoji"><Pencil class="w-5 h-5" /></span> Material Escolar / Apuntes
+            <span class="emoji"><Pencil class="w-5 h-5" /></span> Material Escolar
           </li>
           <li :class="{ active: filters.category === '4' }" @click="setCategory('4')">
             <span class="emoji"><Laptop class="w-5 h-5" /></span> Electrónica y Software
@@ -52,16 +52,10 @@
           <li :class="{ active: filters.category === '6' }" @click="setCategory('6')">
             <span class="emoji"><Wrench class="w-5 h-5" /></span> Servicios Generales
           </li>
-          <li :class="{ active: filters.category === '7' }" @click="setCategory('7')">
-            <span class="emoji"><Car class="w-5 h-5" /></span> Transporte / Taxis
-          </li>
-          <li :class="{ active: filters.category === '8' }" @click="setCategory('8')">
-            <span class="emoji"><Home class="w-5 h-5" /></span> Hospedaje / Foranéos
-          </li>
-          <li :class="{ active: filters.category === '9' }" @click="setCategory('9')">
+          <li :class="{ active: filters.category === '7' }" @click="setCategory('9')">
             <span class="emoji"><Palette class="w-5 h-5" /></span> Manualidades
           </li>
-          <li :class="{ active: filters.category === '10' }" @click="setCategory('10')">
+          <li :class="{ active: filters.category === '8' }" @click="setCategory('10')">
             <span class="emoji"><Package class="w-5 h-5" /></span> Otros
           </li>
         </ul>

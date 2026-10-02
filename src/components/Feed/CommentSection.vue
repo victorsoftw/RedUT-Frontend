@@ -9,6 +9,7 @@
           v-model="newComment"
           placeholder="Escribe un comentario..."
           class="comment-input"
+          :class="{ 'input-blocked': commentFilterError }"
           rows="1"
           @input="autoResize"
           @keydown.enter.exact.prevent="handleSubmitComment"
@@ -21,7 +22,7 @@
           <button 
             class="send-btn"
             @click="handleSubmitComment"
-            :disabled="!newComment.trim() || submitting"
+            :disabled="!newComment.trim() || submitting || commentFilterError"
           >
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
@@ -29,6 +30,10 @@
           </button>
         </div>
       </div>
+      <p v-if="commentFilterError" class="comment-filter-error">
+        <svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px;flex-shrink:0"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14H9V9h2v6zm0-8H9V5h2v2z"/></svg>
+        Lenguaje no permitido en RedUT
+      </p>
     </div>
 
     <!-- Loading inicial -->
@@ -71,10 +76,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { getComments, addComment, deleteComment } from '@/services/comments'
 import CommentItem from './CommentItem.vue'
 import EmojiPicker from '../Common/EmojiPicker.vue'
+import { checkContent } from '@/composables/useContentFilter'
 
 const props = defineProps({
   postId: {
@@ -103,6 +109,13 @@ const loading = ref(false)
 const submitting = ref(false)
 const showEmojiPicker = ref(false)
 const commentInputRef = ref(null)
+const commentFilterError = ref(false)
+
+// Filtrar en tiempo real
+watch(newComment, (val) => {
+  if (!val.trim()) { commentFilterError.value = false; return }
+  commentFilterError.value = !checkContent(val).clean
+})
 
 onMounted(() => {
   console.log('📌 CommentSection montado, postId:', props.postId)
@@ -155,7 +168,7 @@ const insertEmoji = (emoji) => {
 }
 
 const handleSubmitComment = async () => {
-  if (!newComment.value.trim() || submitting.value) return
+  if (!newComment.value.trim() || submitting.value || commentFilterError.value) return
 
   submitting.value = true
 
@@ -259,10 +272,24 @@ const handleReplyDeleted = () => {
   overflow-y: auto;
 }
 
-.comment-input:focus {
-  outline: none;
-  background: var(--bg-card);
-  border-color: var(--primary-color);
+.input-blocked {
+  border-color: #e41e3f !important;
+}
+
+.comment-filter-error {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: #e41e3f;
+  margin: 0.25rem 0 0 0;
+  padding: 0 0.25rem;
+  animation: fadeInFilter 0.2s ease;
+}
+
+@keyframes fadeInFilter {
+  from { opacity: 0; transform: translateY(-3px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .input-actions {

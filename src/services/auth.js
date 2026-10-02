@@ -30,10 +30,7 @@ export const CARRERAS_MAP = {
 export const getCsrfCookie = async () => {
   const baseUrl = API_URL.replace(/\/api$/, '')
   await axios.get(`${baseUrl}/sanctum/csrf-cookie`, {
-    withCredentials: true,
-    headers: {
-      'ngrok-skip-browser-warning': '69420'
-    }
+    withCredentials: true
   })
 }
 

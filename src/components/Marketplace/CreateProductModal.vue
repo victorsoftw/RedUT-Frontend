@@ -29,14 +29,12 @@
               <option value="" disabled>Selecciona una</option>
                 <option value="1">Alimentos y Bebidas</option>
                 <option value="2">Tutorías y Asesorías</option>
-                <option value="3">Material Escolar / Apuntes</option>
+                <option value="3">Material Escolar</option>
                 <option value="4">Electrónica y Software</option>
                 <option value="5">Ropa y Calzado</option>
                 <option value="6">Servicios Generales</option>
-                <option value="7">Transporte / Taxis Estudiantiles</option>
-                <option value="8">Hospedaje / Foranéos</option>
-                <option value="9">Manualidades y Artesanías</option>
-                <option value="10">Otros</option>
+                <option value="7">Manualidades y Artesanías</option>
+                <option value="8">Otros</option>
               </select>
             </div>
           </div>
@@ -49,6 +47,10 @@
               rows="4" 
               placeholder="Describe el estado de tu producto, entrega o tu número de WhatsApp para contacto."
             ></textarea>
+            <p v-if="marketplaceFilterError" class="marketplace-filter-error">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14H9V9h2v6zm0-8H9V5h2v2z"/></svg>
+              Lenguaje no permitido en RedUT
+            </p>
           </div>
 
           <div class="form-group">
@@ -77,7 +79,7 @@
 
           <div class="modal-footer">
             <button type="button" class="btn-cancel" @click="$emit('close')">Cancelar</button>
-            <button type="submit" class="btn-submit" :disabled="loading || !isValid">
+            <button type="submit" class="btn-submit" :disabled="loading || !isValid || marketplaceFilterError">
                <span v-if="loading" class="spinner"></span>
                <span v-else>Publicar</span>
             </button>
@@ -92,6 +94,7 @@
 import { ref, computed } from 'vue'
 import { createProduct } from '@/services/marketplace'
 import { Plus } from 'lucide-vue-next'
+import { checkContent } from '@/composables/useContentFilter'
 
 const emit = defineEmits(['close', 'created'])
 
@@ -108,6 +111,12 @@ const loading = ref(false)
 
 const isValid = computed(() => {
   return form.value.title && form.value.price !== '' && form.value.category_id && form.value.description && files.value.length > 0
+})
+
+const marketplaceFilterError = computed(() => {
+  const titleCheck = form.value.title ? !checkContent(form.value.title).clean : false
+  const descCheck = form.value.description ? !checkContent(form.value.description).clean : false
+  return titleCheck || descCheck
 })
 
 const handleFileChange = (e) => {
@@ -253,6 +262,22 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .w-4 { width: 1rem; }
 .h-4 { height: 1rem; }
 .inline-icon { display: inline-block; vertical-align: middle; margin-top: -3px; margin-right: 4px; }
+
+.marketplace-filter-error {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: #e41e3f;
+  margin: 0.35rem 0 0 0;
+  animation: fadeInMarket 0.2s ease;
+}
+
+@keyframes fadeInMarket {
+  from { opacity: 0; transform: translateY(-3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 </style>
 
 

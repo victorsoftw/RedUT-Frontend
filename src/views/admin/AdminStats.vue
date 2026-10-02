@@ -1,18 +1,18 @@
 <template>
   <div class="admin-stats">
     <div class="page-header">
-      <div><h1 class="page-title">📈 Estadísticas Avanzadas</h1><p class="page-subtitle">RF-339 a RF-347 — Crecimiento, retención, horarios pico y proyecciones</p></div>
+      <div><h1 class="page-title"><TrendingUp :size="22" class="title-icon" /> Estadísticas Avanzadas</h1><p class="page-subtitle">RF-339 a RF-347 — Crecimiento, retención, horarios pico y proyecciones</p></div>
       <button @click="load" class="btn-refresh" :disabled="loading">{{ loading ? 'Cargando...' : '↻ Actualizar' }}</button>
     </div>
 
     <div v-if="loading" class="loading-state"><div class="spinner"></div><p>Calculando métricas avanzadas...</p></div>
-    <div v-else-if="error" class="loading-state"><p>⚠️ {{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
+    <div v-else-if="error" class="loading-state"><p><AlertTriangle :size="15" style="vertical-align:middle;margin-right:0.35rem" />{{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
 
     <template v-else>
       <!-- KPIs principales -->
       <div class="kpi-row">
         <div class="kpi-card" v-for="(item, i) in kpis" :key="i">
-          <div class="kpi-icon">{{ item.icon }}</div>
+          <div class="kpi-icon"><component :is="item.icon" :size="28" /></div>
           <div>
             <p class="kpi-val">{{ item.value }}</p>
             <p class="kpi-lbl">{{ item.label }}</p>
@@ -24,7 +24,7 @@
       <div class="charts-row">
         <!-- Crecimiento de usuarios -->
         <div class="chart-card">
-          <h3>👥 Crecimiento de Usuarios</h3>
+          <h3><Users :size="16" style="vertical-align:middle;margin-right:0.35rem;color:var(--primary-color)" />Crecimiento de Usuarios</h3>
           <div v-if="stats.user_growth?.length" class="bar-chart">
             <div v-for="item in stats.user_growth" :key="item.month" class="bar-item">
               <div class="bar-fill" :style="{ height: barHeight(item.count, maxGrowth) + '%' }"></div>
@@ -36,7 +36,7 @@
 
         <!-- Carreras más activas -->
         <div class="chart-card">
-          <h3>🏫 Carreras Más Activas</h3>
+          <h3><Building2 :size="16" style="vertical-align:middle;margin-right:0.35rem;color:var(--primary-color)" />Carreras Más Activas</h3>
           <div v-if="stats.most_active_careers?.length" class="hbar-list">
             <div v-for="c in stats.most_active_careers" :key="c.carrera" class="hbar-item">
               <span class="hbar-label">{{ c.carrera }}</span>
@@ -52,7 +52,7 @@
       <div class="charts-row">
         <!-- Horarios pico -->
         <div class="chart-card">
-          <h3>⏰ Horarios Pico de Actividad</h3>
+          <h3><Clock :size="16" style="vertical-align:middle;margin-right:0.35rem;color:var(--primary-color)" />Horarios Pico de Actividad</h3>
           <div v-if="stats.peak_hours?.length" class="hour-grid">
             <div v-for="h in stats.peak_hours" :key="h.hour" class="hour-block" :style="{ opacity: 0.2 + (h.count / maxHour * 0.8) }" :title="`Hora ${h.hour}: ${h.count} acciones`">
               <span class="hour-num">{{ h.hour }}h</span>
@@ -63,7 +63,7 @@
 
         <!-- Días más activos -->
         <div class="chart-card">
-          <h3>📅 Días Más Activos</h3>
+          <h3><CalendarDays :size="16" style="vertical-align:middle;margin-right:0.35rem;color:var(--primary-color)" />Días Más Activos</h3>
           <div v-if="stats.most_active_days?.length" class="hbar-list">
             <div v-for="d in stats.most_active_days" :key="d.day" class="hbar-item">
               <span class="hbar-label">{{ d.day }}</span>
@@ -77,7 +77,7 @@
 
       <!-- Proyección -->
       <div class="chart-card mt-4" v-if="stats.growth_projection">
-        <h3>🚀 Proyección de Crecimiento (próximos 3 meses)</h3>
+        <h3><Rocket :size="16" style="vertical-align:middle;margin-right:0.35rem;color:var(--primary-color)" />Proyección de Crecimiento (próximos 3 meses)</h3>
         <div class="projection-grid">
           <div class="proj-item" v-for="(p, k) in stats.growth_projection" :key="k">
             <p class="proj-val">{{ p }}</p>
@@ -91,6 +91,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { TrendingUp, GraduationCap, BarChart2, Zap, AlertTriangle, Users, Building2, Clock, CalendarDays, Rocket } from 'lucide-vue-next'
 import { getAdvancedStats } from '@/services/admin'
 
 const stats = ref({})
@@ -108,10 +109,10 @@ const load = async () => {
 }
 
 const kpis = computed(() => [
-  { icon: '📈', label: 'Tasa de Retención', value: (stats.value.retention_rate ?? '—') + (stats.value.retention_rate != null ? '%' : '') },
-  { icon: '🎓', label: 'Tasa de Graduación Estimada', value: (stats.value.graduation_rate ?? '—') + (stats.value.graduation_rate != null ? '%' : '') },
-  { icon: '📊', label: 'Nuevos Usuarios (mes)', value: stats.value.new_users_this_month ?? '—' },
-  { icon: '⚡', label: 'Actividad Total', value: stats.value.total_activity ?? '—' },
+  { icon: TrendingUp, label: 'Tasa de Retención', value: (stats.value.retention_rate ?? '—') + (stats.value.retention_rate != null ? '%' : '') },
+  { icon: GraduationCap, label: 'Tasa de Graduación Estimada', value: (stats.value.graduation_rate ?? '—') + (stats.value.graduation_rate != null ? '%' : '') },
+  { icon: BarChart2, label: 'Nuevos Usuarios (mes)', value: stats.value.new_users_this_month ?? '—' },
+  { icon: Zap, label: 'Actividad Total', value: stats.value.total_activity ?? '—' },
 ])
 
 const maxGrowth = computed(() => Math.max(...(stats.value.user_growth?.map(x => x.count) || [1])))
@@ -127,6 +128,7 @@ onMounted(load)
 
 <style scoped>
 .admin-stats{padding:1.5rem}
+.title-icon{display:inline-block;vertical-align:middle;margin-right:0.4rem;color:var(--primary-color)}
 .page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem}
 .page-title{font-size:1.8rem;font-weight:800;color:var(--text-main);margin:0}
 .page-subtitle{color:var(--text-secondary);margin:0.25rem 0 0;font-size:0.9rem}
@@ -139,7 +141,7 @@ onMounted(load)
 .btn-retry{margin-top:1rem;padding:0.5rem 1.25rem;background:var(--primary-color);color:white;border:none;border-radius:8px;cursor:pointer}
 .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem}
 .kpi-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px;padding:1.25rem;display:flex;align-items:center;gap:1rem;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.kpi-icon{font-size:2.2rem}
+.kpi-icon{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:12px;background:rgba(var(--primary-rgb,59,130,246),0.1);color:var(--primary-color);flex-shrink:0}
 .kpi-val{font-size:1.7rem;font-weight:800;color:var(--text-main);margin:0}
 .kpi-lbl{font-size:0.78rem;color:var(--text-secondary);margin:0;font-weight:600;text-transform:uppercase}
 .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}

@@ -245,15 +245,22 @@
             
             <div class="message-input-area">
                           <button class="emoji-btn" @click="showEmojiPicker = true">😊</button>
-            <textarea
-              v-model="newMessage"
-              :placeholder="mediaFile ? 'Añade un comentario sobre tu archivo...' : 'Escribe un mensaje...'"
-              rows="1"
-              @input="autoResize"
-              @keydown.enter.exact.prevent="sendMessage"
-              ref="inputRef"
-            />
-            <button class="send-btn" @click="sendMessage" :disabled="(!newMessage.trim() && !mediaFile) || sending || (activeConversation.is_my_pending_request && activeConversation.sent_messages_count >= 2)">
+            <div class="msg-input-inner">
+              <textarea
+                v-model="newMessage"
+                :placeholder="mediaFile ? 'Añade un comentario sobre tu archivo...' : 'Escribe un mensaje...'"
+                rows="1"
+                :class="{ 'msg-blocked': msgFilterError }"
+                @input="autoResize"
+                @keydown.enter.exact.prevent="sendMessage"
+                ref="inputRef"
+              />
+              <p v-if="msgFilterError" class="msg-filter-error">
+                <svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14H9V9h2v6zm0-8H9V5h2v2z"/></svg>
+                Lenguaje no permitido en RedUT
+              </p>
+            </div>
+            <button class="send-btn" @click="sendMessage" :disabled="(!newMessage.trim() && !mediaFile) || sending || msgFilterError || (activeConversation.is_my_pending_request && activeConversation.sent_messages_count >= 2)">
               <svg viewBox="0 0 24 24" fill="currentColor">
                 <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
               </svg>
@@ -321,6 +328,7 @@ import NewChatModal from '@/components/Messages/NewChatModal.vue'
 import EmojiPicker from '@/components/Common/EmojiPicker.vue'
 import ReportModal from '@/components/Common/ReportModal.vue'
 import { getConversations, getOrCreateConversation, getMessages, sendMessage as sendMessageApi, acceptRequest, rejectRequest, editMessage as editMessageApi, deleteMessage as deleteMessageApi, deleteConversation as deleteConversationApi, blockUser as blockUserApi } from '@/services/messages'
+import { checkContent } from '@/composables/useContentFilter'
 
 const route = useRoute()
 
@@ -363,6 +371,7 @@ const groupedMessages = computed(() => {
 });
 
 const newMessage = ref('')
+const msgFilterError = ref(false)
 const mediaFile = ref(null)
 const loadingConversations = ref(false)
 const loadingMessages = ref(false)
@@ -380,6 +389,12 @@ const activeMessageOptions = ref(null)
 const replyingToMessage = ref(null)
 
 const messageToDelete = ref(null)
+
+// Filtrar mensajes en tiempo real
+watch(newMessage, (val) => {
+  if (!val.trim()) { msgFilterError.value = false; return }
+  msgFilterError.value = !checkContent(val).clean
+})
 const messageToEdit = ref(null)
 const editContent = ref('')
 const showRequestBanner = ref(true)
@@ -580,7 +595,7 @@ const handleFileSelect = (event) => {
 }
 
 const sendMessage = async () => {
-  if ((!newMessage.value.trim() && !mediaFile.value) || sending.value || !activeConversation.value) return
+  if ((!newMessage.value.trim() && !mediaFile.value) || sending.value || !activeConversation.value || msgFilterError.value) return
 
   sending.value = true
   const messageText = newMessage.value.trim()
@@ -1590,6 +1605,32 @@ const truncate = (text, length) => {
   display: flex;
   align-items: center;
   gap: 1rem;
+}
+
+.msg-input-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.msg-blocked {
+  border-bottom: 2px solid #e41e3f !important;
+}
+
+.msg-filter-error {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  color: #e41e3f;
+  margin: 0.15rem 0 0 0;
+  animation: fadeInMsgFilter 0.2s ease;
+}
+
+@keyframes fadeInMsgFilter {
+  from { opacity: 0; transform: translateY(-2px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .emoji-btn {

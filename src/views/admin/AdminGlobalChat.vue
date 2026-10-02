@@ -8,7 +8,7 @@
 
     <div class="filters-bar">
       <div class="search-wrap">
-        <span class="search-icon-inner">🔍</span>
+        <span class="search-icon-inner"><Search :size="15" /></span>
         <input v-model="search" @input="debouncedLoad" type="text"
           placeholder="Buscar mensajes..." class="search-input" />
         <button v-if="search" @click="clearSearch" class="clear-btn">✕</button>
@@ -18,8 +18,8 @@
 
     <div class="chat-panel">
       <div v-if="loading" class="table-state"><div class="spinner"></div><p>Cargando mensajes...</p></div>
-      <div v-else-if="error" class="table-state"><p>⚠️ {{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
-      <div v-else-if="messages.length === 0" class="table-state"><span class="empty-icon">💬</span><p>No se encontraron mensajes.</p></div>
+      <div v-else-if="error" class="table-state"><p class="error-msg"><AlertTriangle :size="15" /> {{ error }}</p><button @click="load" class="btn-retry">Reintentar</button></div>
+      <div v-else-if="messages.length === 0" class="table-state"><MessageSquare :size="48" class="empty-icon-svg" /><p>No se encontraron mensajes.</p></div>
       <div v-else class="messages-list">
         <div v-for="msg in messages" :key="msg.id" class="message-item" :class="{ 'msg-deleted': msg.deleted_at }">
           <img :src="getAvatar(msg.user)" class="msg-avatar" />
@@ -27,7 +27,7 @@
             <div class="msg-header">
               <strong class="msg-user">{{ msg.user?.nombre || 'Usuario' }}</strong>
               <span class="msg-username">@{{ msg.user?.username }}</span>
-              <span v-if="msg.is_anonymous" class="badge-anonymous" title="Enviado anónimamente">🕵️ Anónimo</span>
+              <span v-if="msg.is_anonymous" class="badge-anonymous" title="Enviado anónimamente">Anónimo</span>
               <span v-if="msg.is_anonymous && msg.user?.matricula" class="msg-matricula">({{ msg.user.matricula }})</span>
               <span class="msg-time">{{ formatDate(msg.created_at) }}</span>
               <span v-if="msg.deleted_at" class="status-pill status-deleted">Eliminado</span>
@@ -36,13 +36,13 @@
             <div v-if="msg.media && msg.media.length > 0" class="msg-media-wrap">
                <template v-for="m in msg.media" :key="m.id">
                  <img v-if="m.tipo === 'imagen' || m.tipo === 'image'" :src="getImageUrl(m.media_url)" class="msg-thumbnail" />
-                 <a v-else :href="getImageUrl(m.media_url)" target="_blank" class="msg-attachment">📎 Ver adjunto</a>
+                 <a v-else :href="getImageUrl(m.media_url)" target="_blank" class="msg-attachment"><Paperclip :size="13" /> Ver adjunto</a>
                </template>
             </div>
           </div>
           <div class="msg-actions">
-            <button v-if="!msg.deleted_at" @click="confirmDelete(msg)" class="icon-btn btn-delete-icon" title="Eliminar">🗑</button>
-            <button v-else @click="doRestore(msg.id)" class="icon-btn btn-restore-icon" title="Restaurar">♻️</button>
+            <button v-if="!msg.deleted_at" @click="confirmDelete(msg)" class="icon-btn btn-delete-icon" title="Eliminar"><Trash2 :size="14" /></button>
+            <button v-else @click="doRestore(msg.id)" class="icon-btn btn-restore-icon" title="Restaurar"><RefreshCw :size="14" /></button>
           </div>
         </div>
 
@@ -59,7 +59,7 @@
       <div class="modal-card">
         <div class="modal-header">
           <h3>{{ confirmModal.title }}</h3>
-          <button @click="confirmModal.show = false" class="modal-close">✕</button>
+          <button @click="confirmModal.show = false" class="modal-close"><X :size="16" /></button>
         </div>
         <div class="modal-body"><p>{{ confirmModal.message }}</p></div>
         <div class="modal-footer">
@@ -73,6 +73,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { Search, AlertTriangle, MessageSquare, Trash2, RefreshCw, X, Paperclip } from 'lucide-vue-next'
 import { getGlobalChat, deleteChatMessage, restoreChatMessage } from '@/services/admin'
 
 const messages = ref([])
@@ -153,7 +154,8 @@ onMounted(load)
 .btn-refresh:hover { background: var(--primary-color); color: white; border-color: var(--primary-color); }
 .chat-panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 .table-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; gap: 1rem; color: var(--text-secondary); }
-.empty-icon { font-size: 3rem; }
+.empty-icon-svg { opacity: 0.25; color: var(--text-secondary); }
+.title-icon { display: inline-block; vertical-align: middle; margin-right: 0.4rem; color: var(--primary-color); }
 .spinner { width: 40px; height: 40px; border: 3px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .btn-retry { padding: 0.5rem 1.25rem; background: var(--primary-color); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }

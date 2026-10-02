@@ -140,6 +140,12 @@
             </span>
             <span>Marketplace</span>
           </RouterLink>
+          <RouterLink to="/mercado-ut" class="sidebar-link" @click="closeAllSidebars">
+            <span class="sidebar-icon">
+              <ShoppingBag class="lucide-icon" />
+            </span>
+            <span>Mercado UT</span>
+          </RouterLink>
           <RouterLink to="/eventos" class="sidebar-link" @click="closeAllSidebars">
             <span class="sidebar-icon" style="position: relative;">
               <Calendar class="lucide-icon" />
@@ -206,7 +212,7 @@ import FeedbackModal from '@/components/Common/FeedbackModal.vue'
 import { getNewsAndEvents } from '@/services/events'
 import { useGlobalUnread } from '@/composables/useGlobalUnread'
 import { 
-  Home, User, Users, MessageSquare, Building2, ShoppingCart, Calendar, Bell,
+  Home, User, Users, MessageSquare, Building2, ShoppingCart, ShoppingBag, Calendar, Bell,
   Settings, Shield, Mail, LogOut, Lightbulb, Newspaper 
 } from 'lucide-vue-next'
 

@@ -82,7 +82,7 @@
           id="password"
           v-model="form.password"
           :type="showPassword ? 'text' : 'password'"
-          placeholder="Mín. 8 caracteres (A-Z, a-z, 0-9, !@#...)"
+          placeholder="Mín. 8 caracteres, al menos una mayúscula"
           required
           :disabled="loading"
         />
@@ -209,6 +209,7 @@ import {
   resendVerificationEmail as resendEmail // ✅ Importar correctamente
 } from '../../services/auth'
 import { Eye, EyeOff } from 'lucide-vue-next'
+import { checkContent } from '@/composables/useContentFilter'
 
 export default {
   name: 'RegisterForm',
@@ -251,6 +252,13 @@ export default {
       resendSuccess: false,
       resendError: null,
       resendInterval: null,
+    }
+  },
+
+  computed: {
+    nameFilterError() {
+      if (!this.form.nombre.trim()) return false
+      return !checkContent(this.form.nombre).clean
     }
   },
   
@@ -302,6 +310,12 @@ export default {
     async handleSubmit() {
       this.error = null
 
+      // Validar nombre sin groserías
+      if (this.nameFilterError) {
+        this.error = 'El nombre contiene lenguaje no permitido en RedUT'
+        return
+      }
+
       // Validación de contraseñas
       if (this.form.password !== this.form.password_confirmation) {
         this.error = 'Las contraseñas no coinciden'
@@ -313,9 +327,9 @@ export default {
         return
       }
 
-      const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._-])[A-Za-z\d@$!%*?&._-]{8,}$/;
+      const passwordRegex = /^(?=.*[A-Z]).{8,}$/;
       if (!passwordRegex.test(this.form.password)) {
-        this.error = 'La contraseña debe incluir al menos una mayúscula, una minúscula, un número y un carácter especial.'
+        this.error = 'La contraseña debe tener al menos 8 caracteres e incluir al menos una letra mayúscula.'
         return
       }
 
