@@ -1,217 +1,456 @@
 <template>
-  <section class="page-section">
-    <h1>Centro de Ayuda</h1>
-    <p class="intro">Encuentra respuestas a los problemas más comunes o comunícate con nuestro equipo de soporte.</p>
+  <div class="page-bg">
+    <div class="page-section">
+      <h1>Centro de Ayuda</h1>
+      <p class="intro">
+        Guías paso a paso para usar RedUT sin complicaciones. Si no encuentras lo que buscas,
+        escríbenos a <a href="mailto:contacto@redut.com.mx">contacto@redut.com.mx</a>.
+      </p>
 
-    <div class="help-grid">
+      <!-- Registro y acceso -->
+      <div class="help-group">
+        <h2>🔐 Registro y acceso</h2>
 
-      <div class="help-card">
-        <h2>🔐 Inicio de sesión y acceso</h2>
-        <ul>
-          <li><strong>¿No puedes iniciar sesión?</strong> Verifica que tu correo institucional y contraseña sean correctos. Las contraseñas distinguen entre mayúsculas y minúsculas.</li>
-          <li><strong>¿Olvidaste tu contraseña?</strong> Usa la opción <em>"Olvidé mi contraseña"</em> en la pantalla de inicio de sesión. Recibirás un correo con instrucciones para restablecerla.</li>
-          <li><strong>¿Tu cuenta está bloqueada?</strong> Después de varios intentos fallidos, la cuenta puede bloquearse temporalmente por seguridad. Espera 15 minutos e intenta de nuevo.</li>
-          <li><strong>¿Correo institucional no reconocido?</strong> RedUT es exclusiva para estudiantes activos. Solo se admiten correos del dominio universitario oficial. Contacta a tu coordinación para verificar tu matrícula.</li>
-        </ul>
+        <div class="help-item">
+          <h3>¿Cómo me registro en RedUT?</h3>
+          <ol class="steps">
+            <li>Entra a RedUT e ingresa tu <strong>correo institucional</strong> (<em>alXX-XXX-XXXX@utdelacosta.edu.mx</em>)</li>
+            <li>Crea una contraseña segura o elige <strong>Continuar con Google</strong> si usas tu cuenta institucional de Google</li>
+            <li>Revisa tu correo — recibirás un <strong>enlace de verificación</strong>; haz clic en él para activar tu cuenta</li>
+            <li>Una vez verificado, tu matrícula y datos académicos se cargan automáticamente desde tu correo</li>
+          </ol>
+          <p class="note">⚠️ RedUT es exclusiva para estudiantes activos de la UTC. Solo se aceptan correos del dominio <strong>@utdelacosta.edu.mx</strong>.</p>
+        </div>
+
+        <div class="help-item">
+          <h3>Olvidé mi contraseña</h3>
+          <ol class="steps">
+            <li>En la pantalla de inicio de sesión, haz clic en <strong>"¿Olvidaste tu contraseña?"</strong></li>
+            <li>Ingresa tu correo institucional</li>
+            <li>Revisa tu bandeja de entrada — recibirás un correo con un enlace para restablecer la contraseña</li>
+            <li>El enlace caduca en <strong>60 minutos</strong>; si no llega, revisa la carpeta de spam</li>
+          </ol>
+        </div>
+
+        <div class="help-item">
+          <h3>Mi cuenta está bloqueada</h3>
+          <p>
+            Después de varios intentos fallidos, la cuenta se bloquea temporalmente por seguridad.
+            Espera <strong>15 minutos</strong> e intenta de nuevo. Si sigues sin poder entrar,
+            escríbenos a <a href="mailto:contacto@redut.com.mx">contacto@redut.com.mx</a>.
+          </p>
+        </div>
+
+        <div class="help-item">
+          <h3>¿Qué pasa cuando egreso?</h3>
+          <p>
+            Una semana después de tu fecha de graduación (según tu plan de estudios),
+            tu cuenta pasa a estado <strong>"Egresado"</strong>: perdes el acceso,
+            tus publicaciones y mensajes privados se eliminan automáticamente.
+            Los mensajes que enviaste al chat universitario (UTC) permanecen como memoria histórica,
+            pero aparecen con nombre <em>"Egresado"</em> y avatar genérico.
+          </p>
+        </div>
       </div>
 
-      <div class="help-card">
-        <h2>👤 Cuenta y perfil</h2>
-        <ul>
-          <li><strong>¿Cómo edito mi perfil?</strong> Ingresa a tu perfil y selecciona "Editar perfil". Puedes cambiar tu foto, descripción, carrera y otros datos personales.</li>
-          <li><strong>¿Cómo cambio mi contraseña?</strong> Ve a <em>Configuración → Seguridad → Cambiar contraseña</em>.</li>
-          <li><strong>¿Cómo elimino mi cuenta?</strong> Desde tu perfil ve a <em>Configuración → Cuenta → Eliminar cuenta</em>. Esta acción es irreversible y eliminará toda tu información.</li>
-          <li><strong>¿Puedo cambiar mi nombre de usuario?</strong> Sí, puedes cambiarlo desde Configuración de cuenta una vez por período de tiempo establecido.</li>
-        </ul>
+      <!-- Perfil -->
+      <div class="help-group">
+        <h2>👤 Perfil y privacidad</h2>
+
+        <div class="help-item">
+          <h3>¿Cómo edito mi perfil?</h3>
+          <ol class="steps">
+            <li>Entra a tu perfil haciendo clic en tu foto de perfil o nombre</li>
+            <li>Selecciona el botón <strong>"Editar perfil"</strong></li>
+            <li>Actualiza tu foto, descripción, hobbies, estado sentimental, sitios web o redes externas</li>
+            <li>Guarda los cambios</li>
+          </ol>
+          <p class="note">Tu <strong>carrera, dirección académica y universidad</strong> siempre serán visibles para todos; no pueden ocultarse.</p>
+        </div>
+
+        <div class="help-item">
+          <h3>¿Cómo configuro la privacidad de mis datos?</h3>
+          <ol class="steps">
+            <li>Ve a <strong>Configuración → Privacidad</strong></li>
+            <li>Elige qué campos mostrar u ocultar: nombre, matrícula, correo electrónico, fecha de cumpleaños, género, estado sentimental</li>
+            <li>Guarda los cambios — se aplican de inmediato</li>
+          </ol>
+        </div>
+
+        <div class="help-item">
+          <h3>¿Cómo cambio mi contraseña?</h3>
+          <ol class="steps">
+            <li>Ve a <strong>Configuración → Seguridad</strong></li>
+            <li>Ingresa tu contraseña actual y la nueva contraseña</li>
+            <li>Confirma la nueva contraseña y guarda</li>
+          </ol>
+        </div>
+
+        <div class="help-item">
+          <h3>¿Cómo elimino mi cuenta?</h3>
+          <ol class="steps">
+            <li>Ve a <strong>Configuración → Eliminar cuenta</strong></li>
+            <li>Lee el aviso: la eliminación es <strong>irreversible</strong> y borra todos tus datos, publicaciones y conversaciones</li>
+            <li>Confirma tu contraseña y acepta la eliminación</li>
+          </ol>
+        </div>
       </div>
 
-      <div class="help-card">
-        <h2>📝 Publicaciones y contenido</h2>
-        <ul>
-          <li><strong>¿Por qué mi publicación fue eliminada?</strong> Las publicaciones que infringen las normas de la comunidad pueden ser eliminadas. Revisa nuestros Términos de Uso para más información.</li>
-          <li><strong>¿Cómo reporto contenido inapropiado?</strong> Usa el botón de tres puntos en cualquier publicación o comentario y selecciona "Reportar". Nuestro equipo revisará el reporte.</li>
-          <li><strong>¿Hay límite de caracteres en publicaciones?</strong> Sí. Las publicaciones admiten hasta 1,000 caracteres y los comentarios hasta 500 caracteres.</li>
-          <li><strong>¿Puedo subir imágenes y videos?</strong> Puedes adjuntar hasta 4 imágenes por publicación en formatos JPEG, PNG y WebP. Los videos aún no están disponibles.</li>
-        </ul>
+      <!-- Publicaciones -->
+      <div class="help-group">
+        <h2>📝 Publicaciones</h2>
+
+        <div class="help-item">
+          <h3>¿Cómo publico en RedUT?</h3>
+          <ol class="steps">
+            <li>En el inicio, haz clic en el campo <strong>"¿Qué hay de nuevo?"</strong></li>
+            <li>Escribe tu publicación (máximo <strong>600 caracteres</strong>)</li>
+            <li>Opcionalmente adjunta hasta <strong>4 imágenes</strong> (JPEG, PNG, WebP)</li>
+            <li>Haz clic en <strong>Publicar</strong></li>
+          </ol>
+        </div>
+
+        <div class="help-item">
+          <h3>¿Cómo reporto contenido inapropiado?</h3>
+          <ol class="steps">
+            <li>En la publicación, comentario o perfil, toca los <strong>tres puntos ⋮</strong></li>
+            <li>Selecciona <strong>"Reportar"</strong></li>
+            <li>Elige el motivo del reporte</li>
+            <li>El equipo de moderación revisará el caso y tomará las acciones correspondientes</li>
+          </ol>
+        </div>
+
+        <div class="help-item">
+          <h3>¿Por qué fue eliminada mi publicación?</h3>
+          <p>
+            Las publicaciones que infringen los <strong>Términos de Uso</strong> pueden ser eliminadas:
+            contenido sexual, acoso, spam, lenguaje ofensivo, desinformación o suplantación de identidad.
+            Si crees que fue un error, contáctanos en
+            <a href="mailto:contacto@redut.com.mx">contacto@redut.com.mx</a>.
+          </p>
+        </div>
       </div>
 
-      <div class="help-card">
-        <h2>🛒 Mercado Estudiantil</h2>
-        <ul>
-          <li><strong>¿Quién puede publicar en el mercado?</strong> Solo estudiantes activos registrados en RedUT pueden crear publicaciones de compraventa.</li>
-          <li><strong>¿Cómo denuncio un producto fraudulento?</strong> Usa el botón "Reportar" en la publicación del producto. El equipo de moderación revisará el caso.</li>
-          <li><strong>¿RedUT garantiza las transacciones?</strong> No. RedUT es únicamente un espacio para conectar compradores y vendedores. Las transacciones se realizan entre particulares bajo su propia responsabilidad.</li>
-          <li><strong>¿Hay categorías restringidas?</strong> Sí. Algunas categorías como alimentos y bebidas requieren autorización especial por parte de un administrador.</li>
-        </ul>
+      <!-- Mensajería -->
+      <div class="help-group">
+        <h2>💬 Mensajería</h2>
+
+        <div class="help-item">
+          <h3>¿Cómo envío un mensaje directo?</h3>
+          <ol class="steps">
+            <li>Entra al perfil del usuario que quieres contactar</li>
+            <li>Haz clic en el botón <strong>"Mensaje"</strong></li>
+            <li>La mensajería directa está disponible si ambos se siguen mutuamente (<em>seguimiento mutuo</em>)</li>
+            <li>Si aún no se siguen, puedes enviar hasta <strong>2 mensajes de solicitud</strong> siempre que ese usuario tenga activada la opción de recibir solicitudes</li>
+          </ol>
+        </div>
+
+        <div class="help-item">
+          <h3>¿Qué es el Chat Universitario (UTC)?</h3>
+          <p>
+            El chat universitario es un espacio de mensajería grupal para toda la comunidad de la UTC.
+            Cualquier estudiante activo puede participar. Los mensajes se preservan indefinidamente
+            como memoria histórica de la comunidad, incluso después de que un usuario egrese
+            (aparecerán como <em>"Egresado"</em>).
+          </p>
+          <p class="note">⚠️ Las mismas normas de conducta de la plataforma aplican en el chat universitario.</p>
+        </div>
+
+        <div class="help-item">
+          <h3>¿Cómo bloqueo a un usuario?</h3>
+          <ol class="steps">
+            <li>Entra al perfil del usuario</li>
+            <li>Toca los <strong>tres puntos ⋮</strong></li>
+            <li>Selecciona <strong>"Bloquear usuario"</strong></li>
+            <li>El usuario no podrá ver tu contenido ni interactuar contigo</li>
+          </ol>
+        </div>
       </div>
 
-      <div class="help-card">
-        <h2>🔒 Privacidad y seguridad</h2>
-        <ul>
-          <li><strong>¿Quién puede ver mi perfil?</strong> Solo estudiantes registrados y verificados en RedUT pueden acceder a la plataforma y ver los perfiles.</li>
-          <li><strong>¿Cómo bloqueo a un usuario?</strong> Ingresa al perfil del usuario, selecciona los tres puntos (⋮) y elige "Bloquear usuario". No podrán ver tu contenido ni interactuar contigo.</li>
-          <li><strong>¿Mis mensajes privados son confidenciales?</strong> Sí. Las conversaciones privadas solo son visibles para los participantes. Consulta nuestra Política de Privacidad para más detalles.</li>
-          <li><strong>¿Cómo denuncio una cuenta falsa o suplantación?</strong> Usa la opción "Reportar" en el perfil del usuario. Nuestro equipo verificará la identidad y tomará las acciones correspondientes.</li>
-        </ul>
+      <!-- MarketplaceUT -->
+      <div class="help-group">
+        <h2>🛒 MarketplaceUT</h2>
+
+        <div class="help-item">
+          <h3>¿Cómo publico un producto para vender?</h3>
+          <ol class="steps">
+            <li>Ve a la sección <strong>MarketplaceUT</strong></li>
+            <li>Toca <strong>"Publicar producto"</strong></li>
+            <li>Agrega título, descripción, precio (obligatorio) y hasta <strong>4 imágenes</strong></li>
+            <li>Selecciona la categoría y publica</li>
+          </ol>
+          <p class="note">⚠️ La <strong>venta de alimentos y bebidas</strong> requiere autorización previa del administrador, excepto durante eventos universitarios autorizados (semana cultural, día del estudiante, eventos deportivos, etc.).</p>
+        </div>
+
+        <div class="help-item">
+          <h3>¿RedUT garantiza las transacciones?</h3>
+          <p>
+            No. RedUT actúa como intermediario tecnológico para conectar compradores y vendedores.
+            Las transacciones se realizan directamente entre particulares bajo su propia responsabilidad.
+            Ante incumplimientos reiterados del vendedor, el equipo de administración puede suspender
+            su cuenta de vendedor.
+          </p>
+        </div>
+
+        <div class="help-item">
+          <h3>¿Cómo reporto un producto fraudulento?</h3>
+          <ol class="steps">
+            <li>Abre la publicación del producto</li>
+            <li>Toca los <strong>tres puntos ⋮</strong></li>
+            <li>Selecciona <strong>"Reportar"</strong> y elige el motivo</li>
+            <li>El equipo de moderación revisará el caso</li>
+          </ol>
+        </div>
       </div>
 
-      <div class="help-card">
+      <!-- Problemas técnicos -->
+      <div class="help-group">
         <h2>⚙️ Problemas técnicos</h2>
-        <ul>
-          <li><strong>La aplicación carga lentamente.</strong> Verifica tu conexión a internet. Si el problema persiste, intenta limpiar el caché de tu navegador (Ctrl + Shift + Delete).</li>
-          <li><strong>Las imágenes no cargan.</strong> Actualiza la página (F5). Si el problema continúa, puede ser una interrupción temporal del servicio.</li>
-          <li><strong>Notificaciones que no llegan.</strong> Verifica que las notificaciones estén activadas en tu navegador y en la configuración de RedUT.</li>
-          <li><strong>¿El sitio no funciona en mi navegador?</strong> RedUT es compatible con Chrome, Firefox, Safari y Edge en sus versiones más recientes. Actualiza tu navegador si usas una versión antigua.</li>
-        </ul>
+
+        <div class="help-item">
+          <h3>La plataforma carga lentamente</h3>
+          <p>
+            Verifica tu conexión a internet. Intenta limpiar el caché del navegador
+            (<strong>Ctrl + Shift + Delete</strong> en Windows / <strong>Cmd + Shift + Delete</strong> en Mac).
+            Si el problema persiste, puede ser una interrupción temporal del servicio.
+          </p>
+        </div>
+
+        <div class="help-item">
+          <h3>Las imágenes o el contenido no cargan</h3>
+          <p>
+            Actualiza la página (<strong>F5</strong> o <strong>Ctrl + R</strong>).
+            Los medios de RedUT se sirven desde Cloudflare; interrupciones ocasionales
+            pueden causar que las imágenes no carguen temporalmente.
+          </p>
+        </div>
+
+        <div class="help-item">
+          <h3>No me llegan las notificaciones</h3>
+          <ol class="steps">
+            <li>Verifica que las notificaciones estén habilitadas en tu navegador para este sitio</li>
+            <li>Entra a <strong>Configuración → Notificaciones</strong> dentro de RedUT y revisa tus preferencias</li>
+            <li>Si usas un bloqueador de anuncios, agrégalo a la lista de excepciones</li>
+          </ol>
+        </div>
+
+        <div class="help-item">
+          <h3>Navegadores compatibles</h3>
+          <p>
+            RedUT es compatible con las versiones más recientes de
+            <strong>Chrome, Firefox, Safari y Edge</strong>.
+            Si usas una versión antigua, actualiza tu navegador para una experiencia óptima.
+          </p>
+        </div>
+      </div>
+
+      <!-- Contacto final -->
+      <div class="contact-footer">
+        <h2>¿No encontraste lo que buscabas?</h2>
+        <p>
+          Escríbenos con una descripción detallada de tu problema y te responderemos a la brevedad.
+          Incluye tu matrícula o correo institucional para que podamos ayudarte más rápido.
+        </p>
+        <div class="contact-items">
+          <div class="contact-chip">
+            <span>✉️</span>
+            <div>
+              <strong>Correo de soporte</strong>
+              <span><a href="mailto:contacto@redut.com.mx">contacto@redut.com.mx</a></span>
+            </div>
+          </div>
+          <div class="contact-chip">
+            <span>⏰</span>
+            <div>
+              <strong>Tiempo de respuesta</strong>
+              <span>1 a 3 días hábiles</span>
+            </div>
+          </div>
+        </div>
       </div>
 
     </div>
-
-    <div class="contact-section">
-      <h2>¿No encontraste lo que buscabas?</h2>
-      <p>Nuestro equipo de soporte está disponible para ayudarte. Escríbenos con una descripción detallada de tu problema y te responderemos a la brevedad.</p>
-      <div class="contact-info">
-        <div class="contact-item">
-          <span class="icon">✉️</span>
-          <div>
-            <strong>Correo de soporte</strong>
-            <p>contacto@redut.com.mx</p>
-          </div>
-        </div>
-        <div class="contact-item">
-          <span class="icon">⏰</span>
-          <div>
-            <strong>Tiempo de respuesta</strong>
-            <p>1 a 3 días hábiles</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </section>
+  </div>
 </template>
 
+<script setup>
+// Sin lógica adicional
+</script>
+
 <style scoped>
-.page-section {
-  max-width: 1000px;
-  margin: 3rem auto;
-  padding: 2rem;
-  color: #e0f2ef;
-  line-height: 1.7;
+.page-bg {
+  background: #011f1c;
+  min-height: calc(100vh - 60px);
+  padding: 2.5rem 1rem 4rem;
 }
 
-.intro {
-  font-size: 1.05rem;
-  color: #b2dfdb;
-  margin-bottom: 2rem;
+.page-section {
+  max-width: 900px;
+  margin: 0 auto;
 }
 
 h1 {
   color: #ffffff;
   font-size: 1.9rem;
+  margin-bottom: 0.6rem;
+  font-weight: 700;
+}
+
+.intro {
+  color: #b2dfdb;
+  font-size: 1.05rem;
+  margin-bottom: 2rem;
+  line-height: 1.7;
+}
+
+.intro a {
+  color: #80cbc4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Groups */
+.help-group {
+  background: #015f59;
+  border-radius: 12px;
+  padding: 1.5rem 1.8rem;
+  margin-bottom: 1.2rem;
+}
+
+.help-group h2 {
+  color: #80cbc4;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1rem;
+  font-weight: 700;
+}
+
+/* Items */
+.help-item {
+  border-bottom: 1px solid rgba(128, 203, 196, 0.12);
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+}
+
+.help-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.help-item h3 {
+  color: #e0f2ef;
+  font-size: 0.97rem;
+  font-weight: 700;
+  margin-bottom: 0.55rem;
+}
+
+.help-item p {
+  color: #c5e6e0;
+  font-size: 0.93rem;
+  line-height: 1.7;
   margin-bottom: 0.5rem;
 }
 
-.help-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2.5rem;
-}
+.help-item p:last-child { margin-bottom: 0; }
 
-.help-card {
-  background: #015f59;
-  border-radius: 12px;
-  padding: 1.5rem;
-}
-
-.help-card h2 {
+.help-item a {
   color: #80cbc4;
-  font-size: 1rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.help-card ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+/* Steps */
+.steps {
+  padding-left: 1.4rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.4rem;
+  margin: 0 0 0.6rem;
 }
 
-.help-card li {
+.steps li {
+  color: #c5e6e0;
   font-size: 0.93rem;
-  border-bottom: 1px solid #027068;
-  padding-bottom: 0.65rem;
-  color: #d4edea;
+  line-height: 1.6;
 }
 
-.help-card li:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
+/* Note */
+.note {
+  background: rgba(128, 203, 196, 0.08);
+  border-left: 3px solid #80cbc4;
+  border-radius: 0 6px 6px 0;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.88rem !important;
+  color: #b2dfdb !important;
+  margin-top: 0.5rem;
 }
 
-.contact-section {
+/* Contact footer */
+.contact-footer {
   background: #015f59;
   border-radius: 12px;
-  padding: 2rem;
+  padding: 1.8rem;
   text-align: center;
 }
 
-.contact-section h2 {
+.contact-footer h2 {
   color: #80cbc4;
-  margin-bottom: 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.6rem;
 }
 
-.contact-section p {
-  font-size: 0.95rem;
+.contact-footer p {
   color: #b2dfdb;
-  max-width: 600px;
-  margin: 0 auto 1.5rem;
+  font-size: 0.95rem;
+  max-width: 580px;
+  margin: 0 auto 1.4rem;
+  line-height: 1.7;
 }
 
-.contact-info {
+.contact-items {
   display: flex;
   justify-content: center;
-  gap: 2.5rem;
+  gap: 1.5rem;
   flex-wrap: wrap;
 }
 
-.contact-item {
+.contact-chip {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background: #027068;
+  background: rgba(0, 0, 0, 0.25);
   border-radius: 10px;
-  padding: 1rem 1.5rem;
+  padding: 0.9rem 1.4rem;
   text-align: left;
 }
 
-.contact-item .icon {
-  font-size: 1.8rem;
+.contact-chip > span:first-child {
+  font-size: 1.6rem;
 }
 
-.contact-item strong {
+.contact-chip strong {
   display: block;
-  color: #ffffff;
-  font-size: 0.9rem;
+  color: #e0f2ef;
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
-.contact-item p {
-  margin: 0.2rem 0 0;
-  font-size: 0.9rem;
+.contact-chip > div > span {
+  font-size: 0.88rem;
   color: #80cbc4;
 }
 
+.contact-chip a {
+  color: #80cbc4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (max-width: 600px) {
-  .help-grid {
-    grid-template-columns: 1fr;
-  }
-  .contact-info {
+  .contact-items {
     flex-direction: column;
     align-items: center;
   }

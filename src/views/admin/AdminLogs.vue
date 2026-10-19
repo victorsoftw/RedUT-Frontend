@@ -173,7 +173,7 @@ const getAvatar = (user) => {
   if (!user?.foto) return '/avatar-default.svg'
   if (user.foto.startsWith('http')) return user.foto
   const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
-  return `${base}/storage/${user.foto}`
+  return `${base}/media/file?path=${user.foto}`
 }
 const truncate = (text, len) => text && text.length > len ? text.slice(0, len) + '…' : (text || '—')
 const formatDateTime = (d) => d ? new Date(d).toLocaleString('es-MX', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'

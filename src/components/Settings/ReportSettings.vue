@@ -86,6 +86,86 @@
             <p v-if="sanction.descripcion" class="item-quote">"{{ sanction.descripcion }}"</p>
           </div>
 
+          <!-- Appeal section — only for active temporary suspensions -->
+          <div v-if="sanction.tipo === 'suspension_temporal' && sanction.estado === 'activa'" class="appeal-section">
+            <!-- Pending appeal -->
+            <div v-if="appeals[sanction.id]?.status === 'pendiente'" class="appeal-status-bar appeal-pending">
+              <Clock class="inline-icon w-4 h-4" />
+              <span>Tu apelación está siendo revisada por un administrador.</span>
+            </div>
+
+            <!-- Accepted appeal -->
+            <div v-else-if="appeals[sanction.id]?.status === 'aceptada'" class="appeal-status-bar appeal-accepted">
+              <CheckCircle2 class="inline-icon w-4 h-4" />
+              <span>Tu apelación fue aceptada. Tu cuenta será reactivada pronto.</span>
+              <span v-if="appeals[sanction.id]?.admin_comment" class="appeal-admin-comment">Nota: {{ appeals[sanction.id].admin_comment }}</span>
+            </div>
+
+            <!-- Rejected appeal — allow re-appeal -->
+            <template v-else-if="appeals[sanction.id]?.status === 'rechazada'">
+              <div class="appeal-status-bar appeal-rejected">
+                <XCircle class="inline-icon w-4 h-4" />
+                <span>Tu apelación anterior fue rechazada.</span>
+                <span v-if="appeals[sanction.id]?.admin_comment" class="appeal-admin-comment">Motivo: {{ appeals[sanction.id].admin_comment }}</span>
+              </div>
+              <div v-if="appealForm.sanctionId !== sanction.id">
+                <button @click="showAppealForm(sanction.id)" class="btn-appeal">
+                  <Shield class="inline-icon w-4 h-4" /> Apelar nuevamente
+                </button>
+              </div>
+            </template>
+
+            <!-- No appeal yet -->
+            <template v-else-if="!appeals[sanction.id]">
+              <p class="appeal-hint">Si crees que esta suspensión fue un error, puedes enviar una apelación con tu explicación y evidencia.</p>
+              <div v-if="appealForm.sanctionId !== sanction.id">
+                <button @click="showAppealForm(sanction.id)" class="btn-appeal">
+                  <Shield class="inline-icon w-4 h-4" /> Apelar suspensión
+                </button>
+              </div>
+            </template>
+
+            <!-- Inline appeal form -->
+            <div v-if="appealForm.sanctionId === sanction.id" class="appeal-form">
+              <p class="appeal-form-title">Enviar apelación</p>
+
+              <div class="appeal-field">
+                <label>Explica tu caso <span class="field-required">*</span></label>
+                <textarea
+                  v-model="appealForm.razon"
+                  placeholder="Describe por qué crees que la suspensión fue un error. Sé claro y específico (mínimo 20 caracteres)."
+                  class="appeal-textarea"
+                  maxlength="1000"
+                ></textarea>
+                <span class="char-count">{{ appealForm.razon.length }}/1000</span>
+              </div>
+
+              <div class="appeal-field">
+                <label>Enlace de evidencia <span class="field-optional">(opcional)</span></label>
+                <input
+                  v-model="appealForm.evidencia_url"
+                  type="url"
+                  placeholder="https://..."
+                  class="appeal-input"
+                />
+              </div>
+
+              <div v-if="appealForm.error" class="appeal-error">
+                <AlertTriangle class="inline-icon w-4 h-4" /> {{ appealForm.error }}
+              </div>
+              <div v-if="appealForm.success" class="appeal-success">
+                <CheckCircle2 class="inline-icon w-4 h-4" /> {{ appealForm.success }}
+              </div>
+
+              <div class="appeal-form-actions">
+                <button @click="hideAppealForm" class="btn-cancel" :disabled="appealForm.submitting">Cancelar</button>
+                <button @click="submitAppeal(sanction.id)" class="btn-submit-appeal" :disabled="appealForm.submitting">
+                  {{ appealForm.submitting ? 'Enviando...' : 'Enviar apelación' }}
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div class="item-footer">
             <span class="item-date">Recibida el {{ formatDate(sanction.created_at) }}</span>
           </div>
@@ -99,15 +179,30 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import api from '@/services/api'
-import { ClipboardList, ShieldAlert, Scale, Sparkles, Clock, Search, CheckCircle2, XCircle, AlertTriangle, Lock } from 'lucide-vue-next'
+import {
+  ClipboardList, ShieldAlert, Scale, Sparkles, Clock, Search,
+  CheckCircle2, XCircle, AlertTriangle, Lock, Shield
+} from 'lucide-vue-next'
 
 const loadingReports = ref(true)
 const loadingSanctions = ref(true)
 const reports = ref([])
 const sanctions = ref([])
 
+// appeals keyed by sanction_id → latest appeal object
+const appeals = ref({})
+
+const appealForm = ref({
+  sanctionId: null,
+  razon: '',
+  evidencia_url: '',
+  submitting: false,
+  error: '',
+  success: '',
+})
+
 onMounted(async () => {
-  await Promise.all([loadReports(), loadSanctions()])
+  await Promise.all([loadReports(), loadSanctions(), loadAppeals()])
 })
 
 const loadReports = async () => {
@@ -116,7 +211,6 @@ const loadReports = async () => {
     const response = await api.get('/reports/my')
     reports.value = response.data.reports || response.data || []
   } catch (error) {
-    // Solo loguear si NO es 404 (endpoint puede no estar implementado aún)
     if (error?.response?.status !== 404) {
       console.error('Error al traer reportes', error)
     }
@@ -129,12 +223,9 @@ const loadReports = async () => {
 const loadSanctions = async () => {
   loadingSanctions.value = true
   try {
-    // Endpoint: GET /api/sanctions/my
-    // Si el backend aún no tiene este endpoint, se muestra vacío sin error en consola
     const response = await api.get('/sanctions/my')
     sanctions.value = response.data.sanctions || response.data || []
   } catch (error) {
-    // 404 = endpoint no implementado aún → mostrar vacío silenciosamente
     if (error?.response?.status !== 404) {
       console.error('Error al traer sanciones', error)
     }
@@ -144,44 +235,92 @@ const loadSanctions = async () => {
   }
 }
 
-const formatReportStatusText = (status) => {
-  const map = {
-    'pendiente': 'Pendiente',
-    'revisado': 'En revisión',
-    'resuelto': 'Resuelto',
-    'desestimado': 'Desestimado'
+const loadAppeals = async () => {
+  try {
+    const response = await api.get('/sanctions/my-appeals')
+    const list = response.data.appeals || response.data || []
+    // Index by sanction_id, keep the most recent (first — backend orders by desc created_at)
+    const map = {}
+    for (const appeal of list) {
+      if (!map[appeal.sanction_id]) {
+        map[appeal.sanction_id] = appeal
+      }
+    }
+    appeals.value = map
+  } catch (error) {
+    if (error?.response?.status !== 404) {
+      console.error('Error al traer apelaciones', error)
+    }
+    appeals.value = {}
   }
+}
+
+const showAppealForm = (sanctionId) => {
+  appealForm.value = { sanctionId, razon: '', evidencia_url: '', submitting: false, error: '', success: '' }
+}
+
+const hideAppealForm = () => {
+  appealForm.value = { sanctionId: null, razon: '', evidencia_url: '', submitting: false, error: '', success: '' }
+}
+
+const submitAppeal = async (sanctionId) => {
+  appealForm.value.error = ''
+  appealForm.value.success = ''
+
+  const razon = appealForm.value.razon.trim()
+  if (razon.length < 20) {
+    appealForm.value.error = 'La explicación debe tener al menos 20 caracteres.'
+    return
+  }
+  if (razon.length > 1000) {
+    appealForm.value.error = 'La explicación no puede superar los 1000 caracteres.'
+    return
+  }
+
+  const payload = { razon }
+  if (appealForm.value.evidencia_url.trim()) {
+    payload.evidencia_url = appealForm.value.evidencia_url.trim()
+  }
+
+  appealForm.value.submitting = true
+  try {
+    const response = await api.post(`/sanctions/${sanctionId}/appeal`, payload)
+    appealForm.value.success = response.data.message || 'Apelación enviada correctamente.'
+    // Refresh appeals so UI updates immediately
+    await loadAppeals()
+    setTimeout(hideAppealForm, 2000)
+  } catch (error) {
+    appealForm.value.error = error?.response?.data?.message || 'Error al enviar la apelación. Intenta de nuevo.'
+  } finally {
+    appealForm.value.submitting = false
+  }
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+const formatReportStatusText = (status) => {
+  const map = { pendiente: 'Pendiente', revisado: 'En revisión', resuelto: 'Resuelto', desestimado: 'Desestimado' }
   return map[status] || status
 }
 
 const getReportStatusIcon = (status) => {
-  const map = {
-    'pendiente': Clock,
-    'revisado': Search,
-    'resuelto': CheckCircle2,
-    'desestimado': XCircle
-  }
+  const map = { pendiente: Clock, revisado: Search, resuelto: CheckCircle2, desestimado: XCircle }
   return map[status] || Clock
 }
 
 const getReportStatusClass = (status) => {
-  const map = {
-    'pendiente': 'badge-pending',
-    'revisado': 'badge-investigating',
-    'resuelto': 'badge-resolved',
-    'desestimado': 'badge-rejected'
-  }
+  const map = { pendiente: 'badge-pending', revisado: 'badge-investigating', resuelto: 'badge-resolved', desestimado: 'badge-rejected' }
   return map[status] || 'badge-pending'
 }
 
 const formatReportType = (type) => {
   const map = {
-    'usuario': 'Usuario',
-    'post': 'Publicación',
-    'comentario': 'Comentario',
-    'mensaje': 'Mensaje privado',
-    'global_message': 'Mensaje de chat',
-    'marketplace_product': 'Producto de Marketplace',
+    usuario: 'Usuario',
+    post: 'Publicación',
+    comentario: 'Comentario',
+    mensaje: 'Mensaje privado',
+    global_message: 'Mensaje de chat',
+    marketplace_product: 'Producto de Marketplace',
   }
   return map[type] || type
 }
@@ -213,9 +352,7 @@ const getSanctionClass = (tipo) => {
 const formatDate = (dateString) => {
   if (!dateString) return null
   try {
-    return new Intl.DateTimeFormat('es-MX', {
-      day: 'numeric', month: 'long', year: 'numeric'
-    }).format(new Date(dateString))
+    return new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(dateString))
   } catch { return dateString }
 }
 </script>
@@ -407,6 +544,194 @@ const formatDate = (dateString) => {
   font-weight: 600;
 }
 
+/* Appeal section */
+.appeal-section {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.appeal-hint {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.appeal-status-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.appeal-pending {
+  background: rgba(243,156,18,0.12);
+  color: #c87f00;
+  border: 1px solid rgba(243,156,18,0.3);
+}
+
+.appeal-accepted {
+  background: rgba(39,174,96,0.12);
+  color: #1e7d4a;
+  border: 1px solid rgba(39,174,96,0.3);
+}
+
+.appeal-rejected {
+  background: rgba(231,76,60,0.1);
+  color: #c0392b;
+  border: 1px solid rgba(231,76,60,0.25);
+}
+
+.appeal-admin-comment {
+  font-weight: 400;
+  font-size: 0.82rem;
+  opacity: 0.85;
+}
+
+.btn-appeal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 1rem;
+  background: rgba(74,144,226,0.12);
+  color: #2563eb;
+  border: 1px solid rgba(74,144,226,0.3);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-appeal:hover {
+  background: rgba(74,144,226,0.22);
+}
+
+/* Appeal inline form */
+.appeal-form {
+  background: var(--bg-layout);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.appeal-form-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.appeal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  position: relative;
+}
+
+.appeal-field label {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.field-required { color: #e74c3c; }
+.field-optional { font-weight: 400; color: var(--text-secondary); }
+
+.appeal-textarea {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.9rem;
+  resize: vertical;
+  min-height: 90px;
+  font-family: inherit;
+}
+
+.appeal-textarea:focus { outline: none; border-color: var(--primary-color); }
+
+.appeal-input {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.9rem;
+}
+
+.appeal-input:focus { outline: none; border-color: var(--primary-color); }
+
+.char-count {
+  position: absolute;
+  bottom: 0.4rem;
+  right: 0.5rem;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.appeal-error {
+  padding: 0.6rem 0.85rem;
+  background: rgba(231,76,60,0.1);
+  color: #c0392b;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.appeal-success {
+  padding: 0.6rem 0.85rem;
+  background: rgba(39,174,96,0.1);
+  color: #1e7d4a;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.appeal-form-actions {
+  display: flex;
+  gap: 0.65rem;
+  justify-content: flex-end;
+}
+
+.btn-cancel {
+  padding: 0.45rem 1rem;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-cancel:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-submit-appeal {
+  padding: 0.45rem 1.15rem;
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.btn-submit-appeal:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Utility */
 .w-4 { width: 1rem; }
 .h-4 { height: 1rem; }
 .w-6 { width: 1.5rem; }
@@ -416,6 +741,3 @@ const formatDate = (dateString) => {
 .mb-2 { margin-bottom: 0.5rem; }
 .inline-icon { display: inline-block; vertical-align: middle; margin-top: -3px; margin-right: 2px; }
 </style>
-
-
-

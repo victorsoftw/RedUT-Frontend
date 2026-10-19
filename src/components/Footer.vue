@@ -38,6 +38,7 @@
             <li><RouterLink to="/terminos" class="footer-link">Términos de uso</RouterLink></li>
             <li><RouterLink to="/privacidad" class="footer-link">Política de privacidad</RouterLink></li>
             <li><RouterLink to="/cookies" class="footer-link">Cookies</RouterLink></li>
+            <li><RouterLink to="/aviso-legal" class="footer-link">Aviso legal</RouterLink></li>
           </ul>
         </div>
 
@@ -46,7 +47,7 @@
           <h4 class="footer-title">Contacto</h4>
           <ul class="footer-links">
             <li>
-              <p>la.redut.01@gmail.com</p>
+              <p>contacto@redut.com.mx</p>
               <a href="https://mail.google.com/mail/u/0/#inbox" target="_blank" rel="noopener" class="contact-btn">✉️ Enviar correo</a>            
             </li>
             <!--

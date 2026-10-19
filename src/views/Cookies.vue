@@ -1,318 +1,315 @@
 <template>
-  <section class="page-section">
-    <h1>Política de Cookies</h1>
-    <p class="date"><strong>Fecha de última actualización:</strong> 1 de octubre de 2025</p>
+  <div class="page-bg">
+    <div class="page-section">
+      <h1>Política de Cookies</h1>
+      <p class="intro">
+        <strong>RedUT</strong> utiliza cookies y tecnologías de almacenamiento local para
+        garantizar el funcionamiento seguro de la plataforma y mejorar tu experiencia.
+        Aquí te explicamos exactamente qué usamos y por qué.
+      </p>
 
-    <div class="content">
-
-      <div class="section-block">
+      <div class="legal-group">
         <h2>1. ¿Qué son las cookies?</h2>
-        <p>Las cookies son pequeños archivos de texto que los sitios web almacenan en tu navegador cuando los visitas. Se utilizan ampliamente para hacer que los sitios web funcionen correctamente, de manera más eficiente, y para proporcionar información a los propietarios del sitio.</p>
-        <p>RedUT utiliza cookies y tecnologías similares (como el almacenamiento local del navegador) para garantizar el funcionamiento de la plataforma, mejorar tu experiencia y recordar tus preferencias de sesión.</p>
+        <p>
+          Las cookies son pequeños archivos de texto que se almacenan en tu navegador
+          cuando visitas un sitio web. Permiten que el sitio recuerde información entre
+          visitas, como tu sesión activa o tus preferencias de configuración.
+          RedUT también utiliza el <strong>almacenamiento local</strong> del navegador
+          (<em>localStorage</em>) para guardar preferencias que no necesitan enviarse
+          al servidor en cada petición.
+        </p>
       </div>
 
-      <div class="section-block">
-        <h2>2. Tipos de cookies que utilizamos</h2>
-
+      <div class="legal-group">
+        <h2>2. Cookies esenciales</h2>
+        <p>
+          Estas cookies son necesarias para que RedUT funcione correctamente.
+          <strong>No pueden desactivarse</strong> ya que son indispensables para la
+          autenticación y la seguridad de tu cuenta.
+        </p>
         <div class="cookie-table">
-          <div class="cookie-row header">
-            <span>Tipo</span>
-            <span>Propósito</span>
-            <span>Duración</span>
-            <span>Eliminable</span>
-          </div>
-
-          <div class="cookie-row">
-            <span class="tag essential">Esenciales</span>
-            <span>Permiten la autenticación de sesión y el correcto funcionamiento de la plataforma. Sin estas cookies RedUT no puede operar.</span>
-            <span>Sesión / 30 días</span>
-            <span class="no">No</span>
-          </div>
-
-          <div class="cookie-row">
-            <span class="tag functional">Funcionales</span>
-            <span>Guardan tus preferencias de configuración como tema (claro/oscuro), idioma y filtros seleccionados para mejorar tu experiencia.</span>
-            <span>Hasta 1 año</span>
-            <span class="yes">Sí</span>
-          </div>
-
-          <div class="cookie-row">
-            <span class="tag analytics">Analíticas</span>
-            <span>Nos permiten entender cómo los usuarios utilizan la plataforma: páginas más visitadas, tiempo de sesión y errores encontrados. Los datos son anónimos.</span>
-            <span>Hasta 2 años</span>
-            <span class="yes">Sí</span>
-          </div>
-
-        </div>
-      </div>
-
-      <div class="section-block">
-        <h2>3. Cookies específicas de RedUT</h2>
-
-        <div class="specific-table">
-          <div class="spec-row header">
+          <div class="cookie-row cookie-header">
             <span>Nombre</span>
             <span>Proveedor</span>
             <span>Propósito</span>
             <span>Duración</span>
           </div>
-          <div class="spec-row">
-            <code>redut_session</code>
-            <span>RedUT</span>
-            <span>Mantiene la sesión autenticada del usuario</span>
-            <span>2 horas / renovable</span>
+          <div class="cookie-row">
+            <span class="cookie-name">redut_session</span>
+            <span>RedUT (Laravel)</span>
+            <span>Mantiene tu sesión autenticada de forma segura mediante Laravel Sanctum</span>
+            <span>Sesión / según configuración de seguridad</span>
           </div>
-          <div class="spec-row">
-            <code>XSRF-TOKEN</code>
-            <span>RedUT</span>
-            <span>Protección contra ataques de falsificación de solicitud (CSRF)</span>
-            <span>Sesión del navegador</span>
-          </div>
-          <div class="spec-row">
-            <code>redut_prefs</code>
-            <span>RedUT</span>
-            <span>Preferencias de interfaz (tema, filtros guardados)</span>
-            <span>1 año</span>
-          </div>
-          <div class="spec-row">
-            <code>redut_anon_quota</code>
-            <span>RedUT</span>
-            <span>Control del límite de mensajes anónimos por día</span>
-            <span>24 horas</span>
+          <div class="cookie-row">
+            <span class="cookie-name">XSRF-TOKEN</span>
+            <span>RedUT (Laravel)</span>
+            <span>Protección contra ataques CSRF (falsificación de solicitudes entre sitios)</span>
+            <span>Sesión</span>
           </div>
         </div>
       </div>
 
-      <div class="section-block">
-        <h2>4. ¿RedUT usa cookies de terceros?</h2>
-        <p>En su versión actual, RedUT no incluye rastreadores de terceros ni redes de publicidad. Todas las cookies pertenecen exclusivamente a los dominios operados por RedUT. En el futuro, si se incorporan servicios analíticos de terceros (como Google Analytics), esta política será actualizada con anticipación.</p>
-      </div>
-
-      <div class="section-block">
-        <h2>5. ¿Cómo puedo gestionar o eliminar las cookies?</h2>
-        <p>Puedes controlar y eliminar las cookies desde la configuración de tu navegador. A continuación encontrarás instrucciones para los navegadores más comunes:</p>
-
-        <div class="browser-list">
-          <div class="browser-item">
-            <strong>Google Chrome</strong>
-            <span>Configuración → Privacidad y seguridad → Cookies y otros datos de sitios</span>
+      <div class="legal-group">
+        <h2>3. Almacenamiento local (localStorage)</h2>
+        <p>
+          RedUT utiliza el almacenamiento local de tu navegador para guardar preferencias
+          de forma que mejoren tu experiencia sin necesidad de guardarlas en el servidor.
+          Estos datos <strong>nunca se envían a terceros</strong> y residen únicamente en tu dispositivo.
+        </p>
+        <div class="cookie-table">
+          <div class="cookie-row cookie-header">
+            <span>Clave</span>
+            <span>Propósito</span>
+            <span>Duración</span>
           </div>
-          <div class="browser-item">
-            <strong>Mozilla Firefox</strong>
-            <span>Opciones → Privacidad y seguridad → Cookies y datos del sitio</span>
+          <div class="cookie-row cookie-row--3col">
+            <span class="cookie-name">redut_cookie_consent</span>
+            <span>Recuerda si aceptaste o rechazaste las cookies analíticas para no volver a mostrarte el banner</span>
+            <span>Permanente (hasta limpiar datos del navegador)</span>
           </div>
-          <div class="browser-item">
-            <strong>Safari</strong>
-            <span>Preferencias → Privacidad → Gestionar datos de sitios web</span>
-          </div>
-          <div class="browser-item">
-            <strong>Microsoft Edge</strong>
-            <span>Configuración → Privacidad, búsqueda y servicios → Cookies y permisos del sitio</span>
+          <div class="cookie-row cookie-row--3col">
+            <span class="cookie-name">theme</span>
+            <span>Guarda tu preferencia de tema visual (claro/oscuro) si usas la opción del sistema</span>
+            <span>Permanente</span>
           </div>
         </div>
+      </div>
 
-        <div class="warning-box">
-          ⚠️ <strong>Importante:</strong> Deshabilitar las cookies esenciales impedirá el correcto funcionamiento de RedUT. No podrás iniciar sesión ni usar las funciones principales de la plataforma.
+      <div class="legal-group">
+        <h2>4. ¿Usamos cookies analíticas o de publicidad?</h2>
+        <p>
+          RedUT <strong>no utiliza cookies de publicidad</strong>. No mostramos anuncios de terceros
+          ni vendemos datos a redes publicitarias.
+        </p>
+        <p>
+          Actualmente, RedUT puede utilizar cookies analíticas propias de forma agregada y
+          anónima para entender el uso general de la plataforma (páginas más visitadas,
+          errores técnicos, rendimiento). Estos datos <strong>no identifican a usuarios
+          individuales</strong> y no se comparten con terceros.
+        </p>
+      </div>
+
+      <div class="legal-group">
+        <h2>5. Cookies de terceros</h2>
+        <p>
+          Al usar la autenticación con <strong>Google OAuth</strong>, Google puede establecer sus
+          propias cookies en tu navegador para gestionar el proceso de inicio de sesión.
+          Estas cookies están sujetas a la
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+            Política de Privacidad de Google
+          </a>.
+          RedUT no tiene control sobre estas cookies y solo las utiliza durante el proceso
+          de autenticación.
+        </p>
+      </div>
+
+      <div class="legal-group">
+        <h2>6. ¿Cómo gestionar o eliminar las cookies?</h2>
+        <p>
+          Puedes gestionar las cookies desde la configuración de tu navegador. Ten en cuenta
+          que bloquear las cookies esenciales impedirá el funcionamiento de RedUT:
+        </p>
+        <div class="browser-grid">
+          <a class="browser-item" href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener">
+            <span class="browser-icon">🌐</span>
+            <span>Google Chrome</span>
+          </a>
+          <a class="browser-item" href="https://support.mozilla.org/es/kb/habilitar-y-deshabilitar-cookies-sitios-web" target="_blank" rel="noopener">
+            <span class="browser-icon">🦊</span>
+            <span>Mozilla Firefox</span>
+          </a>
+          <a class="browser-item" href="https://support.apple.com/es-es/guide/safari/sfri11471/mac" target="_blank" rel="noopener">
+            <span class="browser-icon">🧭</span>
+            <span>Safari</span>
+          </a>
+          <a class="browser-item" href="https://support.microsoft.com/es-es/windows/eliminar-y-administrar-cookies-168dab11-0753-043d-7c16-ede5947fc64d" target="_blank" rel="noopener">
+            <span class="browser-icon">🔵</span>
+            <span>Microsoft Edge</span>
+          </a>
         </div>
+        <p style="margin-top:0.8rem;">
+          También puedes revocar tu consentimiento en cualquier momento limpiando los datos
+          del sitio en tu navegador. El banner de cookies volverá a aparecer en tu próxima visita.
+        </p>
       </div>
 
-      <div class="section-block">
-        <h2>6. Tu consentimiento</h2>
-        <p>Al usar RedUT, aceptas el uso de cookies esenciales necesarias para el funcionamiento de la plataforma. Las cookies funcionales y analíticas solo se activan con tu consentimiento explícito, el cual puedes gestionar desde <em>Configuración → Privacidad</em> dentro de la aplicación.</p>
-        <p>Tienes derecho a retirar tu consentimiento en cualquier momento sin que ello afecte a la licitud del tratamiento basado en el consentimiento previo a su retirada.</p>
+      <div class="legal-group">
+        <h2>7. Consentimiento</h2>
+        <p>
+          Al hacer clic en <strong>"Aceptar todas"</strong> en el banner de cookies, consientes
+          el uso de cookies analíticas además de las esenciales. Si eliges <strong>"Solo esenciales"</strong>,
+          únicamente se usarán las cookies estrictamente necesarias para el funcionamiento de la plataforma.
+          Tu elección se guarda en el almacenamiento local de tu navegador.
+        </p>
       </div>
 
-      <div class="section-block">
-        <h2>7. Cambios en esta política</h2>
-        <p>RedUT puede actualizar esta Política de Cookies periódicamente para reflejar cambios tecnológicos, legales o de servicio. Te notificaremos de cambios importantes a través de la plataforma. La fecha de última actualización siempre aparecerá al inicio de este documento.</p>
-      </div>
-
-      <div class="section-block">
+      <div class="legal-group">
         <h2>8. Contacto</h2>
-        <p>Si tienes preguntas sobre el uso de cookies en RedUT, puedes contactarnos en: <strong>contacto@redut.com.mx</strong></p>
+        <p>
+          Si tienes preguntas sobre el uso de cookies en RedUT, contáctanos en:
+          <a href="mailto:contacto@redut.com.mx">contacto@redut.com.mx</a>.
+        </p>
+        <p class="update-date">Última actualización: Octubre 2026</p>
       </div>
-
     </div>
-  </section>
+  </div>
 </template>
 
+<script setup>
+// Sin lógica adicional
+</script>
+
 <style scoped>
+.page-bg {
+  background: #011f1c;
+  min-height: calc(100vh - 60px);
+  padding: 2.5rem 1rem 4rem;
+}
+
 .page-section {
-  max-width: 1000px;
-  margin: 3rem auto;
-  padding: 2rem;
-  background: #03837b;
-  border-radius: 12px;
-  color: white;
-  line-height: 1.7;
+  max-width: 900px;
+  margin: 0 auto;
 }
 
 h1 {
-  color: white;
+  color: #ffffff;
   font-size: 1.9rem;
-  margin-bottom: 0.25rem;
-}
-
-.date {
-  color: #b2dfdb;
-  font-size: 0.9rem;
-  margin-bottom: 2rem;
-}
-
-.content {
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-}
-
-.section-block {
-  background: #015f59;
-  border-radius: 10px;
-  padding: 1.5rem;
-}
-
-.section-block h2 {
-  color: #80cbc4;
-  font-size: 1rem;
+  margin-bottom: 0.6rem;
   font-weight: 700;
+}
+
+.intro {
+  color: #b2dfdb;
+  font-size: 1.05rem;
+  margin-bottom: 2rem;
+  line-height: 1.7;
+}
+
+.legal-group {
+  background: #015f59;
+  border-radius: 12px;
+  padding: 1.5rem 1.8rem;
+  margin-bottom: 1.2rem;
+}
+
+.legal-group h2 {
+  color: #80cbc4;
+  font-size: 0.95rem;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 1rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.9rem;
+  font-weight: 700;
 }
 
-.section-block p {
-  font-size: 0.93rem;
-  color: #d4edea;
-  margin-bottom: 0.75rem;
+.legal-group p {
+  color: #e0f2ef;
+  margin-bottom: 0.8rem;
+  font-size: 0.97rem;
+  line-height: 1.7;
 }
 
-.section-block p:last-child {
-  margin-bottom: 0;
+.legal-group p:last-child { margin-bottom: 0; }
+
+.legal-group a {
+  color: #80cbc4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-/* Cookie table */
-.cookie-table,
-.specific-table {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+.cookie-table {
+  margin-top: 0.5rem;
   border-radius: 8px;
   overflow: hidden;
-  font-size: 0.88rem;
+  border: 1px solid rgba(128, 203, 196, 0.2);
 }
 
-.cookie-row,
-.spec-row {
+.cookie-row {
   display: grid;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid #027068;
+  grid-template-columns: 160px 130px 1fr 150px;
+  gap: 0;
+  border-bottom: 1px solid rgba(128, 203, 196, 0.12);
 }
 
-.cookie-row { grid-template-columns: 120px 1fr 130px 80px; }
-.spec-row { grid-template-columns: 160px 90px 1fr 150px; }
+.cookie-row--3col {
+  grid-template-columns: 200px 1fr 160px;
+}
 
-.cookie-row.header,
-.spec-row.header {
-  background: #027068;
+.cookie-row:last-child { border-bottom: none; }
+
+.cookie-header {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.cookie-row > span {
+  padding: 0.6rem 0.8rem;
+  font-size: 0.88rem;
+  color: #c5e6e0;
+  line-height: 1.5;
+  border-right: 1px solid rgba(128, 203, 196, 0.1);
+}
+
+.cookie-row > span:last-child { border-right: none; }
+
+.cookie-header > span {
+  color: #80cbc4;
   font-weight: 700;
   font-size: 0.8rem;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: #80cbc4;
+  letter-spacing: 0.05em;
 }
 
-.cookie-row:last-child,
-.spec-row:last-child {
-  border-bottom: none;
+.cookie-name {
+  font-family: monospace;
+  font-size: 0.82rem !important;
+  color: #80cbc4 !important;
+  word-break: break-all;
 }
 
-.cookie-row:not(.header),
-.spec-row:not(.header) {
-  background: #01504b;
-  color: #d4edea;
-  align-items: start;
-}
-
-.tag {
-  display: inline-block;
-  border-radius: 6px;
-  padding: 0.2rem 0.6rem;
-  font-weight: 700;
-  font-size: 0.8rem;
-  align-self: start;
-}
-
-.essential { background: #b71c1c; color: #fff; }
-.functional { background: #1565c0; color: #fff; }
-.analytics  { background: #6a1b9a; color: #fff; }
-
-.yes { color: #80cbc4; font-weight: 700; }
-.no  { color: #ef9a9a; font-weight: 700; }
-
-code {
-  font-family: 'Courier New', monospace;
-  background: #027068;
-  padding: 0.15rem 0.45rem;
-  border-radius: 4px;
-  font-size: 0.83rem;
-  color: #b2dfdb;
-  align-self: start;
-}
-
-/* Browser list */
-.browser-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin: 1rem 0;
+.browser-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.5rem;
 }
 
 .browser-item {
-  background: #027068;
-  border-radius: 8px;
-  padding: 0.6rem 1rem;
   display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  font-size: 0.88rem;
-}
-
-.browser-item strong {
-  color: #ffffff;
-  white-space: nowrap;
-}
-
-.browser-item span {
-  color: #b2dfdb;
-}
-
-/* Warning */
-.warning-box {
-  background: #7f3b0020;
-  border: 1px solid #f97316;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(0, 0, 0, 0.2);
   border-radius: 8px;
-  padding: 1rem;
-  font-size: 0.88rem;
-  color: #ffd09e;
-  margin-top: 1rem;
+  padding: 0.9rem;
+  text-decoration: none;
+  color: #e0f2ef;
+  font-size: 0.85rem;
+  text-align: center;
+  transition: background 0.2s;
+}
+
+.browser-item:hover {
+  background: rgba(128, 203, 196, 0.15);
+  color: #80cbc4;
+}
+
+.browser-icon { font-size: 1.4rem; }
+
+.update-date {
+  color: #80cbc4;
+  font-size: 0.85rem;
+  font-style: italic;
 }
 
 @media (max-width: 700px) {
-  .cookie-row { grid-template-columns: 1fr 1fr; }
-  .spec-row { grid-template-columns: 1fr 1fr; }
-  .cookie-row.header span:nth-child(3),
-  .cookie-row.header span:nth-child(4),
-  .spec-row.header span:nth-child(3),
-  .spec-row.header span:nth-child(4) {
-    display: none;
+  .cookie-row {
+    grid-template-columns: 1fr;
   }
-  .cookie-row span:nth-child(3),
-  .cookie-row span:nth-child(4),
-  .spec-row span:nth-child(3),
-  .spec-row span:nth-child(4) {
-    display: none;
+  .cookie-row > span {
+    border-right: none;
+    border-bottom: 1px solid rgba(128, 203, 196, 0.1);
   }
+  .cookie-row > span:last-child { border-bottom: none; }
+  .cookie-header { display: none; }
+  .cookie-row--3col { grid-template-columns: 1fr; }
 }
 </style>

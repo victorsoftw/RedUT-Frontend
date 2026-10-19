@@ -40,8 +40,6 @@ export const createProduct = async (productData) => {
  * Actualizar producto (Vendedor)
  */
 export const updateProduct = async (id, data) => {
-  // Nota: si usas FormData con PUT en Laravel, a menudo requiere enviar un campo `_method: 'PUT'` usando POST.
-  // Por precaución apuntamos a PUT, si falla envíalo por POST con append('_method', 'PUT').
   const response = await api.put(`/marketplace/${id}`, data)
   return response.data
 }
@@ -99,5 +97,41 @@ export const getSavedProducts = async () => {
  */
 export const storeReview = async (productId, rating, comment) => {
   const response = await api.post(`/marketplace/${productId}/reviews`, { rating, comment })
+  return response.data
+}
+
+// ─── C2: Categorías y sistema de permisos ────────────────────────────
+
+/**
+ * Obtener todas las categorías con su estado de restricción.
+ * Retorna: [{ id, nombre, restringida, evento_activo, mi_solicitud }]
+ */
+export const getCategories = async () => {
+  const response = await api.get('/marketplace/categories')
+  return response.data
+}
+
+/**
+ * Obtener el estado de mi solicitud de permiso para una categoría.
+ * Retorna: { status: null|'pendiente'|'aprobada'|'rechazada', ... }
+ */
+export const getMySolicitudStatus = async (categoryId) => {
+  const response = await api.get('/marketplace/permission-requests/my-status', {
+    params: { category_id: categoryId }
+  })
+  return response.data
+}
+
+/**
+ * Enviar (o reenviar) solicitud de permiso individual para publicar
+ * en una categoría restringida.
+ * @param {number} categoryId
+ * @param {string} razon  — mínimo 20 chars, máximo 500
+ */
+export const sendPermissionRequest = async (categoryId, razon) => {
+  const response = await api.post('/marketplace/permission-requests', {
+    category_id: categoryId,
+    razon,
+  })
   return response.data
 }

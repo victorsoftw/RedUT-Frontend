@@ -23,7 +23,9 @@ import TerminosUso from '../views/TerminosUso.vue'
 import PoliticaPrivacidad from '../views/PoliticaPrivacidad.vue'
 import Cookies from '../views/Cookies.vue'
 import Contacto from '../views/Contacto.vue'
+import AvisoLegal from '../views/AvisoLegal.vue'
 import FriendsView from '@/views/FriendsView.vue'
+import NotFound from '../views/NotFound.vue'
 const routes = [
     // ==========================================
     // RUTAS PÚBLICAS
@@ -103,6 +105,7 @@ const routes = [
         name: 'Contacto',
         component: Contacto
     },
+    { path: '/aviso-legal', name: 'AvisoLegal', component: AvisoLegal },
     // ==========================================
     // RUTAS DE ESTUDIANTES (SOLO rol_id = 3)
     // ==========================================
@@ -452,7 +455,8 @@ const routes = [
     // ==========================================
     {
         path: '/:pathMatch(.*)*',
-        redirect: '/'
+        name: 'NotFound',
+        component: NotFound
     }
 ]
 const router = createRouter({
@@ -533,7 +537,7 @@ router.beforeEach(async (to, from, next) => {
             // 🔴 BLOQUEO: Personal universitario no puede acceder a rutas restringidas
             const universidadBlockedRoutes = [
                 'AdminPosts', 'AdminComments', 'AdminGlobalChat',
-                'AdminMarketplace', 'AdminLogs'
+                'AdminLogs'
             ]
             if (userRol === 2 && user.tipo_admin === 'universidad' && universidadBlockedRoutes.includes(to.name)) {
                 console.log('🚫 UNIVERSIDAD BLOQUEADO - Solo Dashboard, Usuarios, Reportes, Sanciones')

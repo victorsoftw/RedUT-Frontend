@@ -18,12 +18,9 @@ export function useAvatar(user) {
         return fotoUrl
       }
       
-      // Si es una ruta relativa, agregar el dominio del backend
-      if (fotoUrl.startsWith('/storage/')) {
-        return `${import.meta.env.VITE_API_URL}${fotoUrl}`
-      }
-      
-      return fotoUrl
+      // Si es una ruta relativa al backend, servir vía /media/file
+      const base = import.meta.env.VITE_API_URL?.replace('/api', '') || ''
+      return `${base}/media/file?path=${fotoUrl}`
     }
     
     // Si no tiene foto, usar SVG por defecto

@@ -389,7 +389,7 @@ const getAvatar = (user) => {
   if (!user.foto) return '/avatar-default.svg'
   if (user.foto.startsWith('http')) return user.foto
   const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
-  return `${base}/storage/${user.foto}`
+  return `${base}/media/file?path=${user.foto}`
 }
 
 const getStatusClass = (estado) => {

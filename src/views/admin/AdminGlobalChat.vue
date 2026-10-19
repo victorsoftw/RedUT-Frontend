@@ -126,13 +126,13 @@ const getAvatar = (user) => {
   if (!user?.foto) return '/avatar-default.svg'
   if (user.foto.startsWith('http')) return user.foto
   const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
-  return `${base}/storage/${user.foto}`
+  return `${base}/media/file?path=${user.foto}`
 }
 const getImageUrl = (path) => {
   if (!path) return ''
   if (path.startsWith('http')) return path
   const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
-  return `${base}/storage/${path}`
+  return `${base}/media/file?path=${path}`
 }
 const formatDate = (d) => d ? new Date(d).toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
 

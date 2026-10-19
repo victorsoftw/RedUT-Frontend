@@ -64,7 +64,7 @@ export const quickSearch = async (query) => {
           type: 'event',
           name: e.titulo,
           description: `Evento · ${e.categoria || ''}`,
-          foto: e.imagen_portada ? (import.meta.env.VITE_API_URL.replace('/api', '') + '/storage/' + e.imagen_portada) : null,
+          foto: e.imagen_portada ? (import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + e.imagen_portada) : null,
           username: null
         }))
     }
@@ -78,7 +78,7 @@ export const quickSearch = async (query) => {
           type: 'news',
           name: n.titulo,
           description: `${n.tipo === 'anuncio' ? 'Anuncio' : 'Noticia'}`,
-          foto: n.imagen_portada ? (import.meta.env.VITE_API_URL.replace('/api', '') + '/storage/' + n.imagen_portada) : null,
+          foto: n.imagen_portada ? (import.meta.env.VITE_API_URL.replace('/api', '') + '/media/file?path=' + n.imagen_portada) : null,
           username: null
         }))
     }

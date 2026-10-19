@@ -93,7 +93,8 @@ const getIconEmoji = (notif) => {
     'new_reply':            '↩️',
     'marketplace_question': '❓',
     'marketplace_answer':   '🛍️',
-    'marketplace_review':   '⭐',
+    'marketplace_review':    '⭐',
+    'marketplace_permission': '🛍️',
     'new_follower':         '👤',
     'friendship_unlocked':  '🤝',
     'report_status':        '🚩',
@@ -178,6 +179,8 @@ const handleNotificationClick = async (notif) => {
     route = '/settings'
   } else if (tipo === 'new_event' || tipo === 'new_news') {
     route = '/eventos'
+  } else if (tipo === 'marketplace_permission') {
+    route = '/notificaciones'
   } else if (tipo.startsWith('marketplace')) {
     route = '/mercado'
   } else if (['post_like', 'post_reaction', 'post_mention', 'new_comment', 'new_reply', 'comment_like'].includes(tipo)) {
@@ -403,7 +406,7 @@ onUnmounted(() => {
 .icon-post_like, .icon-post_reaction, .icon-comment_like { background: #fce4ec; }
 .icon-new_comment, .icon-new_reply, .icon-post_mention { background: #e3f2fd; }
 .icon-new_message { background: #f3e5f5; }
-.icon-marketplace_question, .icon-marketplace_answer, .icon-marketplace_review { background: #fff8e1; }
+.icon-marketplace_question, .icon-marketplace_answer, .icon-marketplace_review, .icon-marketplace_permission { background: #fff8e1; }
 .icon-report_status, .icon-security_alert { background: #ffebee; }
 
 .notif-content { flex: 1; min-width: 0; }

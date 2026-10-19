@@ -1,4 +1,5 @@
 <template>
+  <CookieBanner />
   <component :is="layout">
     <router-view v-slot="{ Component }">
       <keep-alive include="DashboardView">
@@ -10,6 +11,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import CookieBanner from './components/CookieBanner.vue'
 import { useRoute } from 'vue-router'
 import MainLayout from './layouts/MainLayout.vue'
 import CoordinatorLayout from './layouts/CoordinatorLayout.vue'

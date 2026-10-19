@@ -1,233 +1,462 @@
 <template>
-  <section class="page-section">
-    <h1>Preguntas Frecuentes</h1>
-    <p class="intro">Todo lo que necesitas saber sobre RedUT, respondido de forma clara y directa.</p>
+  <div class="page-bg">
+    <div class="page-section">
+      <h1>Preguntas Frecuentes</h1>
+      <p class="intro">
+        Respuestas a las dudas más comunes sobre el uso de <strong>RedUT</strong>.
+        Si no encuentras lo que buscas, visita nuestro <router-link to="/ayuda">Centro de Ayuda</router-link>
+        o escríbenos a <a href="mailto:contacto@redut.com.mx">contacto@redut.com.mx</a>.
+      </p>
 
-    <div class="faq-categories">
+      <!-- REGISTRO Y ACCESO -->
+      <div class="faq-section">
+        <h2>🔐 Registro y acceso</h2>
 
-      <div class="faq-group">
-        <h2>🏫 Sobre RedUT</h2>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q1')" :class="{ open: open === 'q1' }">
+            ¿Quién puede registrarse en RedUT?
+            <span class="faq-arrow">{{ open === 'q1' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q1'">
+            <p>
+              Solo los <strong>estudiantes activos de la Universidad Tecnológica de la Costa (UTC)</strong>
+              con correo institucional <strong>@utdelacosta.edu.mx</strong> vigente. Al registrarte
+              el sistema detecta automáticamente tu carrera, dirección académica y año de ingreso
+              a partir de tu correo. No se aceptan correos personales de Gmail, Hotmail u otros proveedores.
+            </p>
+          </div>
+        </div>
 
-        <details class="faq-item">
-          <summary>¿Qué es RedUT?</summary>
-          <p>RedUT es una red social universitaria exclusiva para estudiantes activos de Universidades Tecnológicas. Es un espacio digital diseñado para conectar a la comunidad estudiantil: compartir publicaciones, intercambiar mensajes, participar en el chat universitario y comprar o vender artículos en el mercado estudiantil.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q2')" :class="{ open: open === 'q2' }">
+            ¿Puedo registrarme con mi cuenta de Google?
+            <span class="faq-arrow">{{ open === 'q2' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q2'">
+            <p>
+              Sí, puedes usar el botón <strong>"Continuar con Google"</strong> tanto en el registro
+              como en el inicio de sesión. Sin embargo, debes vincular tu cuenta de Google con tu
+              correo institucional <strong>@utdelacosta.edu.mx</strong>. Si Google detecta que tu
+              cuenta no es institucional, el acceso será rechazado.
+            </p>
+          </div>
+        </div>
 
-        <details class="faq-item">
-          <summary>¿Quién puede usar RedUT?</summary>
-          <p>RedUT está dirigida exclusivamente a estudiantes activos registrados con correo institucional universitario. Los coordinadores y administradores de las universidades también tienen acceso a un panel de gestión con funciones específicas.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q3')" :class="{ open: open === 'q3' }">
+            ¿Qué es la matrícula y cómo se genera?
+            <span class="faq-arrow">{{ open === 'q3' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q3'">
+            <p>
+              La matrícula se genera automáticamente a partir de tu correo institucional.
+              Por ejemplo, si tu correo es <code>al05-023-0323@utdelacosta.edu.mx</code>,
+              el sistema extrae tu carrera (05 = Desarrollo de Software), tu número de inscripción (023)
+              y tu año de ingreso (2023). La matrícula resultante identifica tu perfil académico
+              en la plataforma y se genera únicamente después de verificar tu correo de registro.
+            </p>
+          </div>
+        </div>
 
-        <details class="faq-item">
-          <summary>¿RedUT es gratuita?</summary>
-          <p>Sí, el acceso y uso de RedUT es completamente gratuito para todos los estudiantes universitarios registrados. No se requiere ningún pago ni suscripción para usar las funciones principales de la plataforma.</p>
-        </details>
-
-        <details class="faq-item">
-          <summary>¿En qué universidades está disponible RedUT?</summary>
-          <p>RedUT está disponible en todas las Universidades Tecnológicas (UT) adscritas al sistema nacional de Universidades Tecnológicas y Politécnicas de México. Si tu universidad aún no está registrada, puedes contactarnos para solicitar la incorporación.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q4')" :class="{ open: open === 'q4' }">
+            No recibí el correo de verificación, ¿qué hago?
+            <span class="faq-arrow">{{ open === 'q4' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q4'">
+            <p>
+              Revisa la carpeta de spam o correo no deseado de tu cuenta institucional.
+              Si no lo encuentras, en la pantalla de verificación hay un botón para
+              <strong>reenviar el correo</strong>. Si el problema persiste, contáctanos en
+              <a href="mailto:contacto@redut.com.mx">contacto@redut.com.mx</a>.
+            </p>
+          </div>
+        </div>
       </div>
 
-      <div class="faq-group">
-        <h2>🔑 Registro y cuenta</h2>
+      <!-- PERFIL Y PRIVACIDAD -->
+      <div class="faq-section">
+        <h2>👤 Perfil y privacidad</h2>
 
-        <details class="faq-item">
-          <summary>¿Cómo me registro en RedUT?</summary>
-          <p>Para registrarte necesitas un correo institucional activo. Ve a la página de inicio, selecciona "Crear cuenta" y sigue las instrucciones: ingresa tu correo, crea una contraseña segura y completa tu perfil con tu nombre, carrera y matrícula.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q5')" :class="{ open: open === 'q5' }">
+            ¿Qué información de mi perfil es pública y cuál puedo ocultar?
+            <span class="faq-arrow">{{ open === 'q5' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q5'">
+            <p>
+              Tu <strong>carrera, dirección académica y universidad</strong> siempre son visibles
+              para todos en RedUT — son la base de tu identidad universitaria y no pueden ocultarse.
+            </p>
+            <p>
+              Los siguientes datos pueden configurarse como privados desde
+              <strong>Configuración &gt; Privacidad</strong>:
+              nombre, matrícula, correo electrónico, fecha de cumpleaños, género, estado sentimental,
+              seguidores y seguidos.
+            </p>
+          </div>
+        </div>
 
-        <details class="faq-item">
-          <summary>¿Qué hago si olvidé mi contraseña?</summary>
-          <p>En la pantalla de inicio de sesión, haz clic en "¿Olvidaste tu contraseña?". Ingresa tu correo institucional y recibirás un enlace para restablecerla. Revisa también tu carpeta de spam si no lo encuentras en tu bandeja principal.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q6')" :class="{ open: open === 'q6' }">
+            ¿Puedo ocultar mi nombre en mis publicaciones?
+            <span class="faq-arrow">{{ open === 'q6' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q6'">
+            <p>
+              Sí. Si configuras tu nombre como privado en <strong>Configuración &gt; Privacidad</strong>,
+              tu nombre no aparecerá de forma pública en tu perfil. Sin embargo, el chat universitario
+              puede en el futuro contar con una opción de publicación anónima. Los administradores
+              sí pueden ver la identidad real de todos los usuarios por motivos de moderación.
+            </p>
+          </div>
+        </div>
 
-        <details class="faq-item">
-          <summary>¿Puedo cambiar mi nombre de usuario?</summary>
-          <p>Sí. Puedes cambiar tu nombre de usuario desde <em>Configuración → Cuenta → Nombre de usuario</em>. Ten en cuenta que los cambios pueden estar limitados en frecuencia para mantener la consistencia de la plataforma.</p>
-        </details>
-
-        <details class="faq-item">
-          <summary>¿Cómo elimino mi cuenta permanentemente?</summary>
-          <p>Ve a <em>Configuración → Cuenta → Eliminar cuenta</em>. Esta acción es irreversible: toda tu información, publicaciones e historial serán eliminados de forma permanente. Te recomendamos descargar tus datos antes si lo necesitas.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q7')" :class="{ open: open === 'q7' }">
+            ¿Quién puede ver mis publicaciones?
+            <span class="faq-arrow">{{ open === 'q7' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q7'">
+            <p>
+              Puedes configurar la visibilidad de tus publicaciones desde
+              <strong>Configuración &gt; Privacidad</strong>: <strong>todos los usuarios</strong>
+              de RedUT, o solo tus <strong>amigos (seguimiento mutuo)</strong>.
+              RedUT es una plataforma cerrada — ningún usuario externo a la UTC puede ver tu contenido.
+            </p>
+          </div>
+        </div>
       </div>
 
-      <div class="faq-group">
-        <h2>📱 Publicaciones y comunidad</h2>
+      <!-- PUBLICACIONES -->
+      <div class="faq-section">
+        <h2>📝 Publicaciones</h2>
 
-        <details class="faq-item">
-          <summary>¿Qué tipo de contenido puedo publicar?</summary>
-          <p>Puedes publicar textos, imágenes y contenido relevante para la comunidad universitaria: noticias, eventos, notas académicas, oportunidades laborales, humor estudiantil y más. Todo el contenido debe cumplir con las normas de convivencia y los Términos de Uso de RedUT.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q8')" :class="{ open: open === 'q8' }">
+            ¿Cuántos caracteres e imágenes puede tener una publicación?
+            <span class="faq-arrow">{{ open === 'q8' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q8'">
+            <p>
+              Cada publicación admite hasta <strong>600 caracteres</strong> de texto (puedes incluir emojis)
+              y hasta <strong>4 imágenes</strong>. Los videos estarán disponibles en una versión futura de
+              la plataforma.
+            </p>
+          </div>
+        </div>
 
-        <details class="faq-item">
-          <summary>¿Puedo publicar de forma anónima?</summary>
-          <p>Sí. En el chat universitario y en el chat nacional tienes la opción de enviar un mensaje anónimo por día. Esta función está pensada para que puedas expresarte libremente, aunque el anonimato no exime de responsabilidad en caso de contenido inapropiado.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q9')" :class="{ open: open === 'q9' }">
+            ¿Puedo publicar solo texto sin imágenes?
+            <span class="faq-arrow">{{ open === 'q9' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q9'">
+            <p>
+              Actualmente el sistema requiere al menos una imagen para publicar. La opción de
+              publicar <strong>solo texto</strong> (como Twitter/X) está planificada para una
+              actualización próxima.
+            </p>
+          </div>
+        </div>
 
-        <details class="faq-item">
-          <summary>¿Cómo reporto una publicación o usuario inapropiado?</summary>
-          <p>Usa el botón de tres puntos (⋮) en cualquier publicación, comentario o perfil y selecciona "Reportar". Describe brevemente el motivo. Nuestro equipo de moderación revisará el reporte en un plazo de 24 a 72 horas.</p>
-        </details>
-
-        <details class="faq-item">
-          <summary>¿Por qué mi publicación fue rechazada?</summary>
-          <p>Las publicaciones son revisadas automáticamente por nuestro sistema de moderación de contenido. Si una publicación contiene lenguaje inapropiado, contenido prohibido o infringe las normas de la comunidad, no será publicada. Puedes editarla y volver a intentarlo.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q10')" :class="{ open: open === 'q10' }">
+            ¿Cómo reporto una publicación o usuario inapropiado?
+            <span class="faq-arrow">{{ open === 'q10' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q10'">
+            <p>
+              En cualquier publicación o perfil encontrarás el menú de tres puntos (⋮).
+              Selecciona <strong>"Reportar"</strong>, elige la razón (contenido sexual, acoso,
+              spam, desinformación, suplantación, etc.) y añade una descripción opcional.
+              El equipo de moderación revisará el reporte y te notificará el resultado.
+            </p>
+          </div>
+        </div>
       </div>
 
-      <div class="faq-group">
-        <h2>🛒 Mercado Estudiantil</h2>
+      <!-- MENSAJERÍA -->
+      <div class="faq-section">
+        <h2>💬 Mensajería</h2>
 
-        <details class="faq-item">
-          <summary>¿Cómo publico un artículo en el mercado?</summary>
-          <p>Ve a la sección "Mercado" y selecciona "Nueva publicación". Completa el título, descripción, precio, categoría y sube entre 1 y 4 fotos del artículo. Una vez publicado, otros estudiantes podrán contactarte para concretar la venta.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q11')" :class="{ open: open === 'q11' }">
+            ¿Puedo enviar mensajes a cualquier estudiante?
+            <span class="faq-arrow">{{ open === 'q11' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q11'">
+            <p>
+              Para chatear libremente, deben tener <strong>seguimiento mutuo</strong> (ambos se siguen).
+              Si no son amigos, puedes enviar hasta <strong>dos mensajes de solicitud</strong>,
+              siempre que el otro usuario tenga activada la opción de recibir solicitudes de mensaje.
+              Una vez que haya seguimiento mutuo no hay límite de mensajes.
+            </p>
+          </div>
+        </div>
 
-        <details class="faq-item">
-          <summary>¿RedUT cobra comisión por las ventas?</summary>
-          <p>No. RedUT es únicamente un espacio para conectar compradores y vendedores dentro de la comunidad universitaria. No intermediamos en transacciones ni cobramos comisiones. Cada transacción es responsabilidad de las partes involucradas.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q12')" :class="{ open: open === 'q12' }">
+            ¿Qué pasa con mis mensajes cuando alguien egresa?
+            <span class="faq-arrow">{{ open === 'q12' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q12'">
+            <p>
+              Si tú o la persona con quien chateas deja de ser estudiante activo, la
+              <strong>conversación privada completa se elimina automáticamente</strong>.
+              Los mensajes privados no se conservan para proteger la privacidad del egresado.
+            </p>
+            <p>
+              En cambio, los mensajes del <strong>chat universitario (UTC)</strong> se preservan
+              indefinidamente como memoria histórica de la comunidad. Los mensajes de un egresado
+              aparecerán con el indicador "Egresado" y avatar genérico.
+            </p>
+          </div>
+        </div>
 
-        <details class="faq-item">
-          <summary>¿Hay algún límite de publicaciones en el mercado?</summary>
-          <p>Los estudiantes pueden tener múltiples publicaciones activas en el mercado. Sin embargo, publicar contenido falso, engañoso o fuera de las categorías permitidas puede resultar en la eliminación de las publicaciones y restricción de la cuenta.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q13')" :class="{ open: open === 'q13' }">
+            ¿Qué es el chat universitario?
+            <span class="faq-arrow">{{ open === 'q13' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q13'">
+            <p>
+              Es un <strong>chat grupal en tiempo real</strong> donde todos los estudiantes activos
+              de la UTC pueden participar simultáneamente, similar a un grupo de WhatsApp de toda
+              la universidad. Los mensajes se muestran al instante sin necesidad de recargar la página
+              (tecnología WebSockets con Laravel Reverb).
+            </p>
+          </div>
+        </div>
       </div>
 
-      <div class="faq-group">
-        <h2>🔒 Privacidad y seguridad</h2>
+      <!-- MARKETPLACE -->
+      <div class="faq-section">
+        <h2>🛒 MarketplaceUT</h2>
 
-        <details class="faq-item">
-          <summary>¿Mis datos están seguros en RedUT?</summary>
-          <p>Sí. RedUT aplica medidas de seguridad para proteger tu información personal, incluyendo cifrado de contraseñas y comunicaciones seguras (HTTPS). Consulta nuestra Política de Privacidad para conocer en detalle cómo manejamos tus datos.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q14')" :class="{ open: open === 'q14' }">
+            ¿Qué puedo vender en MarketplaceUT?
+            <span class="faq-arrow">{{ open === 'q14' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q14'">
+            <p>
+              Puedes publicar cualquier producto o servicio legal dentro de las categorías disponibles.
+              <strong>Excepción: alimentos y bebidas</strong> requieren autorización previa del
+              administrador de RedUT, excepto en eventos universitarios autorizados (semana cultural,
+              día del estudiante, eventos deportivos, etc.), donde puedes vender libremente.
+            </p>
+          </div>
+        </div>
 
-        <details class="faq-item">
-          <summary>¿Cómo bloqueo a un usuario?</summary>
-          <p>Ingresa al perfil del usuario, toca los tres puntos (⋮) y selecciona "Bloquear". Una vez bloqueado, ese usuario no podrá ver tu perfil, publicaciones ni enviarte mensajes. Puedes desbloquear desde tu configuración de privacidad.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q15')" :class="{ open: open === 'q15' }">
+            ¿RedUT garantiza las transacciones del Marketplace?
+            <span class="faq-arrow">{{ open === 'q15' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q15'">
+            <p>
+              No. RedUT actúa como intermediario tecnológico y <strong>no garantiza</strong> las
+              transacciones entre estudiantes. La responsabilidad del intercambio es exclusiva del
+              vendedor y el comprador. Si tienes un problema con una venta, puedes reportar al
+              usuario a través de la plataforma.
+            </p>
+          </div>
+        </div>
 
-        <details class="faq-item">
-          <summary>¿RedUT vende mi información a terceros?</summary>
-          <p>No. RedUT no vende ni comparte tu información personal con terceros con fines comerciales. Tus datos se usan exclusivamente para operar la plataforma y mejorar tu experiencia. Lee nuestra Política de Privacidad para más detalles.</p>
-        </details>
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q16')" :class="{ open: open === 'q16' }">
+            ¿Cómo contacto a un vendedor?
+            <span class="faq-arrow">{{ open === 'q16' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q16'">
+            <p>
+              Desde la publicación del producto hay un botón de <strong>"Contactar vendedor"</strong>
+              que abre un mensaje directo con esa persona. El vendedor también puede incluir en la
+              descripción su número de WhatsApp u otras formas de contacto alternativas.
+            </p>
+          </div>
+        </div>
       </div>
 
+      <!-- CUENTA -->
+      <div class="faq-section">
+        <h2>⚙️ Cuenta y datos</h2>
+
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q17')" :class="{ open: open === 'q17' }">
+            ¿Qué pasa con mi cuenta cuando me gradúo?
+            <span class="faq-arrow">{{ open === 'q17' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q17'">
+            <p>
+              RedUT calcula automáticamente tu fecha de graduación según tu plan de estudios.
+              <strong>Una semana después</strong> de esa fecha tienes acceso para despedirte
+              y descargar lo que necesites. Pasado ese período, tu cuenta pasa al estado
+              "Egresado": tu perfil, publicaciones y conversaciones privadas se eliminan
+              automáticamente. Tus mensajes en el chat universitario quedan como "Egresado"
+              con avatar genérico.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q18')" :class="{ open: open === 'q18' }">
+            ¿Puedo eliminar mi cuenta antes de graduarme?
+            <span class="faq-arrow">{{ open === 'q18' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q18'">
+            <p>
+              Sí. En <strong>Configuración &gt; Eliminar cuenta</strong> puedes solicitar la
+              eliminación permanente en cualquier momento. Esta acción es <strong>irreversible</strong>
+              y elimina todos tus datos, publicaciones y conversaciones. También puedes desactivar
+              tu cuenta temporalmente si prefieres una pausa.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" @click="toggle('q19')" :class="{ open: open === 'q19' }">
+            ¿Cómo cierro sesión en todos mis dispositivos?
+            <span class="faq-arrow">{{ open === 'q19' ? '▲' : '▼' }}</span>
+          </button>
+          <div class="faq-answer" v-show="open === 'q19'">
+            <p>
+              Desde <strong>Configuración &gt; Sesiones activas</strong> puedes ver todos los
+              dispositivos donde tienes sesión iniciada y cerrar sesión en cualquiera de ellos
+              de forma individual, o en todos a la vez con el botón "Cerrar todas las sesiones".
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <div class="still-help">
-      <p>¿No encontraste la respuesta que buscabas? Visita nuestro <a href="/ayuda">Centro de Ayuda</a> o escríbenos a <strong>contacto@redut.com.mx</strong></p>
-    </div>
-
-  </section>
+  </div>
 </template>
 
+<script setup>
+import { ref } from 'vue'
+
+const open = ref(null)
+
+function toggle(id) {
+  open.value = open.value === id ? null : id
+}
+</script>
+
 <style scoped>
+.page-bg {
+  background: #011f1c;
+  min-height: calc(100vh - 60px);
+  padding: 2.5rem 1rem 4rem;
+}
+
 .page-section {
-  max-width: 1000px;
-  margin: 3rem auto;
-  padding: 2rem;
-  color: #e0f2ef;
-  line-height: 1.7;
+  max-width: 900px;
+  margin: 0 auto;
 }
 
 h1 {
   color: #ffffff;
   font-size: 1.9rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.6rem;
+  font-weight: 700;
 }
 
 .intro {
   color: #b2dfdb;
   font-size: 1.05rem;
-  margin-bottom: 2.5rem;
+  margin-bottom: 2rem;
+  line-height: 1.7;
 }
 
-.faq-categories {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
+.intro a {
+  color: #80cbc4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.faq-group {
-  background: #015f59;
-  border-radius: 12px;
-  padding: 1.5rem 1.5rem 0.75rem;
+code {
+  background: rgba(128, 203, 196, 0.15);
+  color: #80cbc4;
+  padding: 0.1em 0.4em;
+  border-radius: 4px;
+  font-size: 0.9em;
+  font-family: monospace;
 }
 
-.faq-group h2 {
+.faq-section {
+  margin-bottom: 1.8rem;
+}
+
+.faq-section h2 {
   color: #80cbc4;
   font-size: 1rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 1rem;
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgba(128, 203, 196, 0.2);
 }
 
 .faq-item {
-  border-bottom: 1px solid #027068;
-  margin-bottom: 0.25rem;
+  background: #015f59;
+  border-radius: 10px;
+  margin-bottom: 0.6rem;
+  overflow: hidden;
 }
 
-.faq-item:last-child {
-  border-bottom: none;
-}
-
-.faq-item summary {
-  cursor: pointer;
-  padding: 0.85rem 0;
+.faq-question {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #e0f2ef;
+  font-size: 0.97rem;
   font-weight: 600;
-  color: #ffffff;
-  list-style: none;
+  text-align: left;
+  padding: 1rem 1.2rem;
+  cursor: pointer;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.95rem;
-  user-select: none;
+  gap: 0.8rem;
+  transition: background 0.15s;
+  line-height: 1.5;
 }
 
-.faq-item summary::after {
-  content: '＋';
-  font-size: 1.1rem;
+.faq-question:hover {
+  background: rgba(128, 203, 196, 0.1);
+}
+
+.faq-question.open {
   color: #80cbc4;
+  background: rgba(128, 203, 196, 0.08);
+}
+
+.faq-arrow {
+  color: #80cbc4;
+  font-size: 0.75rem;
   flex-shrink: 0;
-  margin-left: 1rem;
 }
 
-.faq-item[open] summary::after {
-  content: '－';
+.faq-answer {
+  padding: 0 1.2rem 1rem;
+  border-top: 1px solid rgba(128, 203, 196, 0.12);
 }
 
-.faq-item[open] summary {
-  color: #80cbc4;
+.faq-answer p {
+  color: #c5e6e0;
+  font-size: 0.94rem;
+  line-height: 1.7;
+  margin-top: 0.8rem;
+  margin-bottom: 0;
 }
 
-.faq-item p {
-  padding: 0 0 1rem;
-  margin: 0;
-  font-size: 0.93rem;
-  color: #d4edea;
+.faq-answer p + p {
+  margin-top: 0.6rem;
 }
 
-.still-help {
-  margin-top: 2.5rem;
-  text-align: center;
-  background: #015f59;
-  border-radius: 12px;
-  padding: 1.5rem;
-  font-size: 0.95rem;
-  color: #b2dfdb;
-}
-
-.still-help a {
+.faq-answer a {
   color: #80cbc4;
   text-decoration: underline;
-  font-weight: 600;
-}
-
-.still-help strong {
-  color: #ffffff;
+  text-underline-offset: 3px;
 }
 </style>

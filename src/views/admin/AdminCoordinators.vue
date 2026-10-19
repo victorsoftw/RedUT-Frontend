@@ -74,7 +74,7 @@
           <div class="fg"><label>Apellidos *</label><input v-model="form.apellidos" class="fi" /></div>
           <div class="fg"><label>Username *</label><input v-model="form.username" class="fi" /></div>
           <div class="fg"><label>Email *</label><input v-model="form.email" type="email" class="fi" /></div>
-          <div class="fg"><label>Carrera ID</label><input v-model="form.carrera_id" type="number" class="fi" /></div>
+          <!-- <div class="fg"><label>Carrera ID</label><input v-model="form.carrera_id" type="number" class="fi" /></div> -->
           <div v-if="!editingId" class="fg"><label>Contraseña *</label><input v-model="form.password" type="password" class="fi" placeholder="Mínimo 8 caracteres" /></div>
           <div v-if="!editingId" class="fg"><label>Confirmar contraseña *</label><input v-model="form.password_confirmation" type="password" class="fi" placeholder="Repite la contraseña" /></div>
           <div v-if="formErr" class="ferr"><AlertTriangle :size="14" /> {{ formErr }}</div>

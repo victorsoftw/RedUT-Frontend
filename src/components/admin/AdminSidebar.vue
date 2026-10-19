@@ -41,9 +41,9 @@
         <span class="nav-text" v-if="!isCollapsed">Chat Universitario</span>
       </router-link>
 
-      <router-link v-if="!isUniversidadAdmin" to="/admin/marketplace" class="nav-item">
+      <router-link to="/admin/marketplace" class="nav-item">
         <ShoppingBag class="nav-icon w-5 h-5 inline-icon" />
-        <span class="nav-text" v-if="!isCollapsed">Marketplace</span>
+        <span class="nav-text" v-if="!isCollapsed">{{ isUniversidadAdmin ? 'Permisos Marketplace' : 'Marketplace' }}</span>
       </router-link>
 
       <!-- ============================================== -->

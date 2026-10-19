@@ -142,6 +142,12 @@ export const suspendUser = (data) =>
 export const reactivateUser = (id) =>
   api.post(`/admin/sanctions/${id}/reactivate`).then(r => r.data)
 
+export const getAppeals = (params = {}) =>
+  api.get('/admin/sanctions/appeals', { params }).then(r => r.data)
+
+export const resolveAppeal = (id, data) =>
+  api.post(`/admin/sanctions/appeals/${id}/resolve`, data).then(r => r.data)
+
 // ============================================
 // ADMIN - MÓDULO 11: PERFIL DE ADMINISTRADOR
 // ============================================

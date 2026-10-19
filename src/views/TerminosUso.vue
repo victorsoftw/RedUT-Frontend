@@ -1,181 +1,370 @@
 <template>
-  <section class="page-section">
-    <h1>Términos de Uso de RedUT</h1>
-    <p class="date"><strong>Fecha de entrada en vigor:</strong> 1 de octubre de 2025</p>
+  <div class="page-bg">
+    <div class="page-section">
+      <h1>Términos de Uso</h1>
+      <p class="intro">
+        Al registrarte y usar <strong>RedUT</strong> aceptas los presentes Términos de Uso.
+        Léelos cuidadosamente — regulan tu relación con la plataforma y con la comunidad
+        universitaria de la UTC.
+      </p>
 
-    <div class="content">
-
-      <div class="section-block">
-        <h2>1. Partes y aceptación</h2>
-        <p>Estos Términos de Uso ("Términos") regulan el acceso y uso de la plataforma RedUT (sitio web y aplicaciones web) operada por el equipo de desarrollo de RedUT ("RedUT", "nosotros", "nuestro"). Al registrarte o usar la plataforma, aceptas estos Términos y la Política de Privacidad en su totalidad.</p>
-        <p>Si no estás de acuerdo con alguna parte de estos Términos, no debes usar la plataforma.</p>
-      </div>
-
-      <div class="section-block">
-        <h2>2. Descripción del servicio</h2>
-        <p>RedUT es una red social universitaria destinada exclusivamente a estudiantes activos de Universidades Tecnológicas (UT) de México. Ofrecemos funcionalidades como perfiles de usuario, publicaciones, comentarios, mensajería, chat universitario, mercado estudiantil y otras características de comunidad.</p>
-        <p>Podemos modificar, suspender o interrumpir características de la plataforma, con o sin previo aviso, cuando lo consideremos necesario para la operación del servicio.</p>
-      </div>
-
-      <div class="section-block">
-        <h2>3. Requisitos de elegibilidad</h2>
-        <p>Para usar RedUT debes:</p>
-        <ul>
-          <li>Ser estudiante activo de una Universidad Tecnológica reconocida.</li>
-          <li>Contar con un correo institucional universitario válido.</li>
-          <li>Tener al menos 18 años de edad, o la mayoría de edad en tu jurisdicción.</li>
-          <li>No tener una cuenta previamente suspendida o cancelada por violaciones a estos Términos.</li>
+      <div class="legal-group">
+        <h2>1. Quién puede usar RedUT</h2>
+        <p>
+          El acceso a RedUT está restringido exclusivamente a:
+        </p>
+        <ul class="terms-list">
+          <li>Estudiantes activos de la <strong>Universidad Tecnológica de la Costa (UTC)</strong> con correo institucional <strong>@utdelacosta.edu.mx</strong> vigente</li>
+          <li>Coordinadores y personal administrativo de la UTC debidamente registrados</li>
         </ul>
-        <p>Si eres menor de 18 años, tu representante legal debe autorizar el uso de la plataforma y aceptar estos Términos en tu nombre.</p>
+        <p>
+          El sistema valida automáticamente tu identidad mediante el correo institucional.
+          Compartir, ceder o prestar tu cuenta a terceros está estrictamente prohibido.
+          Tu matrícula y datos académicos se extraen únicamente después de que confirmes
+          tu correo de verificación.
+        </p>
       </div>
 
-      <div class="section-block">
-        <h2>4. Registro, cuenta y seguridad</h2>
-        <ul>
-          <li>Debes proporcionar información veraz, completa y actualizada durante el registro.</li>
-          <li>Eres responsable de mantener la confidencialidad de tus credenciales de acceso (correo y contraseña).</li>
-          <li>Debes notificarnos inmediatamente si detectas un uso no autorizado de tu cuenta.</li>
-          <li>Podemos revocar el acceso si detectamos uso indebido, cuentas duplicadas o información falsa.</li>
-          <li>Está prohibido compartir tu cuenta con otras personas.</li>
+      <div class="legal-group">
+        <h2>2. Registro y cuenta</h2>
+        <ul class="terms-list">
+          <li>Al registrarte debes proporcionar información verídica y mantenerla actualizada</li>
+          <li>Eres responsable de mantener la confidencialidad de tu contraseña y de toda la actividad que ocurra en tu cuenta</li>
+          <li>Debes notificar de inmediato cualquier uso no autorizado de tu cuenta a <a href="mailto:contacto@redut.com.mx">contacto@redut.com.mx</a></li>
+          <li>Se permite una sola cuenta por estudiante; crear cuentas duplicadas puede resultar en la suspensión de ambas</li>
+          <li>La matrícula se genera automáticamente a partir de tu correo institucional y no puede modificarse manualmente</li>
         </ul>
       </div>
 
-      <div class="section-block">
-        <h2>5. Propiedad intelectual</h2>
-        <p><strong>Contenido de RedUT:</strong> El código, diseños, marcas, logotipos, nombres, gráficos e interfaz de RedUT son propiedad exclusiva del equipo de RedUT o se usan bajo licencia. Queda prohibida su reproducción, distribución o uso sin autorización expresa por escrito.</p>
-        <p><strong>Contenido generado por usuarios (UGC):</strong> Los usuarios conservan los derechos sobre su propio contenido (textos, imágenes, publicaciones). Al publicar contenido en RedUT, otorgas a la plataforma una licencia no exclusiva, mundial y libre de regalías para usar, reproducir, mostrar y distribuir dicho contenido en el marco de la operación del servicio. Esta licencia se revoca cuando eliminas el contenido, salvo copias en sistemas de respaldo.</p>
+      <div class="legal-group">
+        <h2>3. Contenido permitido</h2>
+        <p>
+          En RedUT puedes compartir contenido académico, de interés universitario, emprendimiento
+          estudiantil y social. Los límites técnicos de las publicaciones son:
+        </p>
+        <div class="limits-grid">
+          <div class="limit-item">
+            <span class="limit-icon">📝</span>
+            <div>
+              <strong>Texto</strong>
+              <span>Máximo 600 caracteres por publicación</span>
+            </div>
+          </div>
+          <div class="limit-item">
+            <span class="limit-icon">🖼️</span>
+            <div>
+              <strong>Imágenes</strong>
+              <span>Máximo 4 imágenes por publicación</span>
+            </div>
+          </div>
+          <div class="limit-item">
+            <span class="limit-icon">💬</span>
+            <div>
+              <strong>Comentarios</strong>
+              <span>Permitidos con texto y emojis, respuestas anidadas</span>
+            </div>
+          </div>
+          <div class="limit-item">
+            <span class="limit-icon">🛒</span>
+            <div>
+              <strong>MarketplaceUT</strong>
+              <span>Máximo 4 imágenes por producto, precio obligatorio</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="section-block">
-        <h2>6. Conducta y normas de la comunidad</h2>
-        <p>Al usar RedUT te comprometes a no publicar, compartir ni transmitir contenido que:</p>
-        <ul>
-          <li>Infrinja derechos de autor, marcas registradas u otros derechos de terceros.</li>
-          <li>Promueva la violencia, el odio, la discriminación o la pornografía.</li>
-          <li>Acose, intimide o dañe la dignidad de otras personas (cyberbullying).</li>
-          <li>Contenga información falsa, difamatoria o engañosa.</li>
-          <li>Facilite actividades ilegales o violaciones a la ley mexicana.</li>
-          <li>Contenga malware, virus o código dañino.</li>
-          <li>Suplante la identidad de otras personas o entidades.</li>
-          <li>Infrinja la privacidad de terceros sin su consentimiento.</li>
+      <div class="legal-group">
+        <h2>4. Conducta prohibida</h2>
+        <p>Queda estrictamente prohibido en RedUT:</p>
+        <ul class="prohibited-list">
+          <li>
+            <span class="prohibited-icon">🚫</span>
+            <div><strong>Contenido sexual o pornográfico</strong> de cualquier índole, incluyendo publicaciones, imágenes o mensajes</div>
+          </li>
+          <li>
+            <span class="prohibited-icon">🚫</span>
+            <div><strong>Acoso, hostigamiento o bullying</strong> hacia cualquier miembro de la comunidad universitaria</div>
+          </li>
+          <li>
+            <span class="prohibited-icon">🚫</span>
+            <div><strong>Lenguaje ofensivo, insultos o groserías</strong> dirigidos a personas o a la institución</div>
+          </li>
+          <li>
+            <span class="prohibited-icon">🚫</span>
+            <div><strong>Spam o publicidad no deseada</strong> en publicaciones, comentarios o mensajes directos</div>
+          </li>
+          <li>
+            <span class="prohibited-icon">🚫</span>
+            <div><strong>Desinformación</strong> o publicación de noticias falsas que puedan perjudicar a la comunidad</div>
+          </li>
+          <li>
+            <span class="prohibited-icon">🚫</span>
+            <div><strong>Suplantación de identidad</strong> de otro estudiante, docente o personal de la UTC</div>
+          </li>
+          <li>
+            <span class="prohibited-icon">🚫</span>
+            <div><strong>Venta de alimentos o bebidas en MarketplaceUT</strong> sin autorización previa del administrador (excepto en eventos universitarios autorizados)</div>
+          </li>
+          <li>
+            <span class="prohibited-icon">🚫</span>
+            <div><strong>Publicación de productos o servicios ilegales</strong> o que violen la normativa universitaria</div>
+          </li>
+        </ul>
+        <p>
+          Los usuarios pueden reportar cualquier contenido que viole estas normas. El equipo
+          de moderación revisará cada reporte y tomará las acciones correspondientes.
+        </p>
+      </div>
+
+      <div class="legal-group">
+        <h2>5. MarketplaceUT — Reglas especiales</h2>
+        <ul class="terms-list">
+          <li>El MarketplaceUT es exclusivamente para compraventa entre estudiantes activos de la UTC</li>
+          <li>La venta de alimentos y bebidas requiere autorización previa del administrador, excepto en eventos universitarios (semana cultural, día del estudiante, eventos deportivos, etc.)</li>
+          <li>RedUT actúa como intermediario tecnológico y <strong>no garantiza</strong> las transacciones; la responsabilidad es exclusiva de vendedor y comprador</li>
+          <li>Los vendedores deben cumplir con sus compromisos de venta; la acumulación de incumplimientos puede resultar en la suspensión de la cuenta de vendedor</li>
+          <li>Se prohíbe la venta de artículos que compitan directamente con los servicios comerciales de la UTC sin autorización institucional</li>
         </ul>
       </div>
 
-      <div class="section-block">
-        <h2>7. Moderación, reportes y remoción</h2>
-        <p>RedUT puede moderar, bloquear, editar o eliminar contenido o cuentas que violen estos Términos, a su entera discreción y sin necesidad de previo aviso.</p>
-        <p>Los usuarios pueden reportar contenido inapropiado usando las herramientas integradas en la plataforma (botón "Reportar"). Nuestro equipo revisará los reportes en un plazo razonable.</p>
-        <p>Para reportes de infracción de derechos de autor, envía una notificación a <strong>contacto@redut.com.mx</strong> indicando: identificación del material protegido, tus datos de contacto y una declaración bajo protesta de decir verdad.</p>
+      <div class="legal-group">
+        <h2>6. Mensajería y chat universitario</h2>
+        <ul class="terms-list">
+          <li>La mensajería privada está disponible entre usuarios con seguimiento mutuo (ambos se siguen)</li>
+          <li>Es posible enviar hasta dos mensajes de solicitud a usuarios con los que no hay seguimiento mutuo, siempre que ese usuario tenga activada la opción de recibir solicitudes</li>
+          <li>En el chat universitario (UTC) se aplican las mismas normas de conducta que en el resto de la plataforma</li>
+          <li>Los mensajes del chat universitario se preservan indefinidamente como memoria histórica de la comunidad</li>
+          <li>Las conversaciones privadas se eliminan automáticamente cuando alguno de los participantes egresa</li>
+        </ul>
       </div>
 
-      <div class="section-block">
-        <h2>8. Mercado Estudiantil</h2>
-        <p>RedUT ofrece un espacio de compraventa entre estudiantes (Mercado Estudiantil). RedUT actúa únicamente como intermediario y no es parte de las transacciones entre usuarios. No garantizamos la calidad, legalidad ni veracidad de las publicaciones del mercado.</p>
-        <p>Está prohibido publicar en el mercado: productos ilegales, medicamentos sin prescripción, alcohol, tabaco, armas u objetos robados. Las categorías restringidas (como alimentos y bebidas) requieren autorización expresa del administrador universitario.</p>
+      <div class="legal-group">
+        <h2>7. Privacidad y configuración</h2>
+        <p>
+          Puedes configurar la visibilidad de tu nombre, matrícula y correo electrónico desde
+          <strong>Configuración &gt; Privacidad</strong>. Sin embargo, tu carrera, dirección
+          académica y universidad <strong>siempre serán visibles</strong> para todos los
+          usuarios de RedUT, ya que son la base de la identidad universitaria en la plataforma.
+        </p>
       </div>
 
-      <div class="section-block">
+      <div class="legal-group">
+        <h2>8. Suspensión y eliminación de cuenta</h2>
+        <div class="sanction-grid">
+          <div class="sanction-item sanction-warning">
+            <span class="sanction-title">⚠️ Advertencia</span>
+            <p>Primera infracción leve: aviso formal por correo y notificación en la plataforma</p>
+          </div>
+          <div class="sanction-item sanction-suspension">
+            <span class="sanction-title">⏸️ Suspensión temporal</span>
+            <p>Infracciones repetidas o graves: cuenta bloqueada por período determinado</p>
+          </div>
+          <div class="sanction-item sanction-ban">
+            <span class="sanction-title">🚫 Eliminación permanente</span>
+            <p>Infracciones muy graves o reincidentes: cuenta eliminada definitivamente sin posibilidad de recuperación</p>
+          </div>
+        </div>
+        <p style="margin-top:1rem;">
+          Los egresados pierden el acceso automáticamente una semana después de su fecha de
+          graduación según el plan de estudios de su carrera.
+        </p>
+      </div>
+
+      <div class="legal-group">
         <h2>9. Limitación de responsabilidad</h2>
-        <p>En la medida máxima permitida por la ley, RedUT no será responsable por:</p>
-        <ul>
-          <li>Daños indirectos, incidentales o consecuentes derivados del uso de la plataforma.</li>
-          <li>Pérdida de datos, interrupciones del servicio o fallas técnicas.</li>
-          <li>Contenido publicado por otros usuarios.</li>
-          <li>Transacciones realizadas en el Mercado Estudiantil.</li>
-        </ul>
+        <p>
+          RedUT no garantiza la disponibilidad ininterrumpida del servicio ni se hace responsable
+          de las transacciones del MarketplaceUT, el contenido publicado por los usuarios ni los
+          daños derivados del uso indebido de la plataforma por terceros.
+        </p>
       </div>
 
-      <div class="section-block">
-        <h2>10. Indemnización</h2>
-        <p>Aceptas indemnizar y mantener indemne a RedUT y a su equipo de desarrollo de cualquier reclamación, demanda, daño, pérdida o gasto (incluyendo honorarios legales razonables) que surja de tu uso de la plataforma, la violación de estos Términos o el contenido que publiques.</p>
+      <div class="legal-group">
+        <h2>10. Modificaciones</h2>
+        <p>
+          RedUT puede modificar estos Términos de Uso en cualquier momento. Los cambios
+          se notificarán a través de la plataforma. El uso continuado de RedUT tras la
+          publicación de cambios implica su aceptación.
+        </p>
+        <p class="update-date">Última actualización: Octubre 2026</p>
       </div>
-
-      <div class="section-block">
-        <h2>11. Terminación</h2>
-        <p>RedUT puede suspender o cancelar tu cuenta, con o sin causa, y con o sin previo aviso, en caso de violación a estos Términos o por razones operativas. Al cancelar tu cuenta, tu derecho de acceso cesa de inmediato. Podemos retener información conforme a la ley aplicable.</p>
-      </div>
-
-      <div class="section-block">
-        <h2>12. Cambios en los Términos</h2>
-        <p>Podemos actualizar estos Términos periódicamente. Notificaremos cambios importantes a través de la plataforma con al menos 15 días de anticipación. El uso continuado de RedUT después de la notificación constituye aceptación de los nuevos Términos.</p>
-      </div>
-
-      <div class="section-block">
-        <h2>13. Ley aplicable y jurisdicción</h2>
-        <p>Estos Términos se rigen por las leyes de los Estados Unidos Mexicanos. Cualquier controversia derivada de su interpretación o cumplimiento será resuelta ante los tribunales competentes del estado de Nayarit, México, a los que las partes se someten expresamente, renunciando a cualquier otro fuero que pudiera corresponderles.</p>
-      </div>
-
-      <div class="section-block">
-        <h2>14. Contacto</h2>
-        <p>Si tienes preguntas, comentarios o reportes sobre estos Términos, escríbenos a: <strong>contacto@redut.com.mx</strong></p>
-      </div>
-
     </div>
-  </section>
+  </div>
 </template>
 
+<script setup>
+// Sin lógica adicional
+</script>
+
 <style scoped>
+.page-bg {
+  background: #011f1c;
+  min-height: calc(100vh - 60px);
+  padding: 2.5rem 1rem 4rem;
+}
+
 .page-section {
-  max-width: 1000px;
-  margin: 3rem auto;
-  padding: 2rem;
-  background: #03837b;
-  border-radius: 12px;
-  color: white;
-  line-height: 1.7;
+  max-width: 900px;
+  margin: 0 auto;
 }
 
 h1 {
-  color: white;
+  color: #ffffff;
   font-size: 1.9rem;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.6rem;
+  font-weight: 700;
 }
 
-.date {
+.intro {
   color: #b2dfdb;
-  font-size: 0.9rem;
+  font-size: 1.05rem;
   margin-bottom: 2rem;
+  line-height: 1.7;
 }
 
-.content {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.section-block {
+.legal-group {
   background: #015f59;
-  border-radius: 10px;
-  padding: 1.25rem 1.5rem;
+  border-radius: 12px;
+  padding: 1.5rem 1.8rem;
+  margin-bottom: 1.2rem;
 }
 
-.section-block h2 {
+.legal-group h2 {
   color: #80cbc4;
   font-size: 0.95rem;
-  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 0.75rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.9rem;
+  font-weight: 700;
 }
 
-.section-block p {
-  font-size: 0.93rem;
-  color: #d4edea;
-  margin-bottom: 0.6rem;
+.legal-group p {
+  color: #e0f2ef;
+  margin-bottom: 0.8rem;
+  font-size: 0.97rem;
+  line-height: 1.7;
 }
 
-.section-block p:last-child {
-  margin-bottom: 0;
+.legal-group p:last-child { margin-bottom: 0; }
+
+.legal-group a {
+  color: #80cbc4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.section-block ul {
-  margin: 0.5rem 0 0.6rem 1.25rem;
+.terms-list {
+  list-style: none;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 0.8rem;
 }
 
-.section-block ul li {
-  font-size: 0.92rem;
-  color: #d4edea;
-  margin-bottom: 0.35rem;
+.terms-list li {
+  color: #e0f2ef;
+  font-size: 0.95rem;
+  padding-left: 1.2rem;
+  position: relative;
+  line-height: 1.6;
+}
+
+.terms-list li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  color: #80cbc4;
+  font-weight: 700;
+}
+
+.limits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.7rem;
+  margin: 0.6rem 0;
+}
+
+.limit-item {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  padding: 0.8rem;
+}
+
+.limit-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+.limit-item strong {
+  display: block;
+  color: #80cbc4;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.limit-item span {
+  color: #c5e6e0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.prohibited-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-bottom: 0.8rem;
+}
+
+.prohibited-list li {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  color: #e0f2ef;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.prohibited-icon { font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
+
+.sanction-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.7rem;
+  margin-top: 0.3rem;
+}
+
+.sanction-item {
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+}
+
+.sanction-warning  { background: rgba(255, 193, 7, 0.1); border-left: 3px solid #ffc107; }
+.sanction-suspension { background: rgba(255, 152, 0, 0.1); border-left: 3px solid #ff9800; }
+.sanction-ban { background: rgba(244, 67, 54, 0.1); border-left: 3px solid #f44336; }
+
+.sanction-title {
+  display: block;
+  color: #e0f2ef;
+  font-weight: 700;
+  font-size: 0.88rem;
+  margin-bottom: 0.4rem;
+}
+
+.sanction-item p {
+  color: #b2dfdb;
+  font-size: 0.87rem;
+  margin-bottom: 0;
+  line-height: 1.5;
+}
+
+.update-date {
+  color: #80cbc4;
+  font-size: 0.85rem;
+  font-style: italic;
 }
 </style>

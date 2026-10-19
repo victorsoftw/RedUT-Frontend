@@ -121,6 +121,7 @@ const typeAliases = {
   'marketplace_question': 'marketplace',
   'marketplace_answer': 'marketplace',
   'marketplace_review': 'marketplace',
+  'marketplace_permission': 'marketplace',
   'report_status': 'report',
   'security_alert': 'report',
   'mass_notification': 'system',
@@ -156,7 +157,8 @@ const getIconComponent = (notif) => {
     'new_reply':            CornerDownRight,
     'marketplace_question': HelpCircle,
     'marketplace_answer':   ShoppingBag,
-    'marketplace_review':   Star,
+    'marketplace_review':    Star,
+    'marketplace_permission': ShoppingBag,
     'new_follower':         User,
     'friendship_unlocked':  Handshake,
     'report_status':        Flag,
@@ -188,7 +190,8 @@ const getTypeLabel = (notif) => {
     'new_reply':            'Respuesta',
     'marketplace_question': 'Pregunta de producto',
     'marketplace_answer':   'Respuesta a tu pregunta',
-    'marketplace_review':   'Calificación',
+    'marketplace_review':    'Calificación',
+    'marketplace_permission': 'Permiso de Marketplace',
     'new_follower':         'Nuevo seguidor',
     'friendship_unlocked':  'Amistad',
     'report_status':        'Estado de reporte',
@@ -483,7 +486,7 @@ onMounted(() => loadData())
 .bg-post_like, .bg-post_reaction, .bg-comment_like { background: #fce4ec; color: #c2185b; }
 .bg-new_comment, .bg-new_reply, .bg-post_mention { background: #e3f2fd; color: #1565c0; }
 .bg-new_message { background: #f3e5f5; color: #6a1b9a; }
-.bg-marketplace_question, .bg-marketplace_answer, .bg-marketplace_review { background: #fff8e1; color: #f57f17; }
+.bg-marketplace_question, .bg-marketplace_answer, .bg-marketplace_review, .bg-marketplace_permission { background: #fff8e1; color: #f57f17; }
 .bg-report_status, .bg-security_alert { background: #ffebee; color: #c62828; }
 
 .notif-body { flex: 1; min-width: 0; }
