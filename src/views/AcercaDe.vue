@@ -129,10 +129,8 @@
 
             <div class="avatar-wrap">
               <div class="avatar-fallback">??</div><!-- → reemplaza ?? con 2 iniciales ← -->
-              <!--
-                FOTO: pon el nombre de archivo real en src.
-                Ejemplo: src="../assets/brandon.jpeg"
-              -->
+              
+              <!--FOTO-->
               <img
                 src="../assets/brandon.jpeg"
                 alt=""
