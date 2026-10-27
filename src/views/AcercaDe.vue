@@ -87,7 +87,7 @@
           <div class="team-card team-card--founder">
 
             <div class="avatar-wrap avatar-wrap--founder">
-              <div class="avatar-fallback">??</div><!-- → reemplaza ?? con 2 iniciales ← -->
+              <div class="avatar-fallback">VB</div><!-- → reemplaza ?? con 2 iniciales ← -->
               <!--
                 FOTO DEL FUNDADOR: pon el nombre de archivo real en src.
                 Ejemplo: src="../assets/victor.jpeg"
