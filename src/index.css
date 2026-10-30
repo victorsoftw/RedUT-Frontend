@@ -22,6 +22,7 @@
   --primary-color: #03837b;
   --hover-bg: #f0f2f5;
   --shadow-color: rgba(0, 180, 157, 0.3);
+  --danger-color: #e41e3f;
   
   /* Badges */
   --badge-academic-bg: rgba(59, 130, 246, 0.15);
@@ -46,6 +47,7 @@
   --primary-color: #03837b;
   --hover-bg: rgba(255, 255, 255, 0.05);
   --shadow-color: rgba(0, 0, 0, 0.5);
+  --danger-color: #f0546a;
 
   /* Badges */
   --badge-academic-bg: rgba(96, 165, 250, 0.2);

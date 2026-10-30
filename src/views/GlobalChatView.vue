@@ -142,11 +142,11 @@
         <!-- Toggle Anónimo -->
         <div class="anon-toggle-wrapper">
           <label class="toggle-switch">
-             <input type="checkbox" v-model="useAnonymous" :disabled="!canSendAnonymous">
+             <input type="checkbox" v-model="useAnonymous" :disabled="!canSendAnonymous && !useAnonymous">
              <span class="slider round"></span>
           </label>
           <span class="toggle-label" :class="{ 'active': useAnonymous, 'disabled': !canSendAnonymous }">
-            👻 Modo Anónimo
+            👻 Modo Anónimo<template v-if="!canSendAnonymous && !useAnonymous"> · ya usado hoy</template>
           </span>
         </div>
 
@@ -175,7 +175,7 @@
               Lenguaje no permitido en RedUT
             </p>
           </div>
-          <button class="btn-send" @click="sendMessage" :disabled="!newMessage.trim() || sending || chatFilterError">
+          <button class="btn-send" :class="{ 'btn-send-anon': useAnonymous }" @click="sendMessage" :disabled="!newMessage.trim() || sending || chatFilterError" :title="useAnonymous ? 'Enviar como anónimo' : 'Enviar'">
             <span v-if="sending" class="spinner-small"></span>
             <svg v-else viewBox="0 0 24 24" fill="currentColor">
               <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
@@ -297,6 +297,11 @@ const canSendAnonymous = computed(() => {
   return anonRemaining.value[currentChannel.value] > 0
 })
 
+// Si ya no quedan anónimos en este canal, apagar el modo para no quedar atorado
+watch(canSendAnonymous, (can) => {
+  if (!can) useAnonymous.value = false
+})
+
 const switchChannel = (chan) => {
   if(currentChannel.value === chan) return
   currentChannel.value = chan
@@ -389,7 +394,8 @@ const sendMessage = async () => {
     let newMsg;
     if (useAnonymous.value) {
       newMsg = await sendGlobalMessageAnonymous(payload)
-      anonRemaining.value[currentChannel.value]--
+      anonRemaining.value[currentChannel.value] = Math.max(0, anonRemaining.value[currentChannel.value] - 1)
+      useAnonymous.value = false
     } else {
       newMsg = await sendGlobalMessage(payload)
     }
@@ -400,7 +406,16 @@ const sendMessage = async () => {
     scrollToBottom()
   } catch (error) {
     console.error('Error sending message', error)
-    alert(error.response?.data?.message || 'Error al enviar mensaje, si es anónimo asegurate de tener intentos disponibles.')
+    const status = error.response?.status
+    const backendMsg = error.response?.data?.error || error.response?.data?.message
+    if (useAnonymous.value && status === 429) {
+      // Cuota anónima agotada: apagar el modo; el texto escrito se conserva para enviarlo normal
+      anonRemaining.value[currentChannel.value] = 0
+      useAnonymous.value = false
+      alert((backendMsg || 'Ya usaste tu mensaje anónimo de hoy en este canal.') + ' El modo anónimo se desactivó; puedes enviar tu mensaje de forma normal.')
+    } else {
+      alert(backendMsg || 'No se pudo enviar el mensaje. Intenta de nuevo.')
+    }
   } finally {
     sending.value = false
   }
@@ -965,7 +980,8 @@ input:checked + .slider:before { transform: translateX(20px); }
   transition: background 0.2s;
   flex-shrink: 0;
 }
-.btn-send:hover:not(:disabled) { background: var(--hover-bg); }
+.btn-send:hover:not(:disabled) { filter: brightness(1.12); }
+.btn-send-anon { background: var(--danger-color); }
 .btn-send:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn-send svg { width: 20px; height: 20px; margin-left: 2px;}
 
