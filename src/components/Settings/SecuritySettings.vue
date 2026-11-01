@@ -34,7 +34,7 @@
               id="new_password"
               v-model="passwordForm.new_password"
               :type="showNewPwd ? 'text' : 'password'"
-              placeholder="Mín. 8 caracteres (A-Z, a-z, 0-9, !@#...)"
+              placeholder="Mín. 8 caracteres y una mayúscula"
               required
             />
             <button type="button" class="eye-btn" @click="showNewPwd = !showNewPwd">
@@ -228,7 +228,7 @@ const handleChangePassword = async () => {
 
   const passwordRegex = /^(?=.*[A-Z]).{8,}$/;
   if (!passwordRegex.test(passwordForm.value.new_password)) {
-    passwordError.value = 'La contraseña debe tener al menos 8 caracteres y una mayúscula.'
+    passwordError.value = 'La contraseña debe tener al menos 8 caracteres e incluir al menos una letra mayúscula.'
     return
   }
 

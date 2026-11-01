@@ -30,7 +30,7 @@
                 id="password"
                 v-model="form.password"
                 :type="showPassword ? 'text' : 'password'"
-                placeholder="Mín. 8 caracteres (A-Z, a-z, 0-9, !@#...)"
+                placeholder="Mín. 8 caracteres y una mayúscula"
                 required
                 :disabled="loading"
                 @input="validatePassword"
@@ -154,9 +154,9 @@ const validatePassword = () => {
     return
   }
 
-  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._-])[A-Za-z\d@$!%*?&._-]{8,}$/;
+  const passwordRegex = /^(?=.*[A-Z]).{8,}$/;
   if (!passwordRegex.test(pwd)) {
-    passwordError.value = 'Debe incluir al menos una mayúscula, minúscula, número y carácter especial.'
+    passwordError.value = 'La contraseña debe tener al menos 8 caracteres e incluir al menos una letra mayúscula.'
   }
 }
 
