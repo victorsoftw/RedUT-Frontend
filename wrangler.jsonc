@@ -1,0 +1,13 @@
+// Despliegue del frontend de RedUT en Cloudflare Workers (static assets).
+// Cloudflare ejecuta `npm run build` y luego `npx wrangler deploy`, que publica la carpeta dist/.
+// Sin este archivo, wrangler intenta autoconfigurarse leyendo vite.config.js y falla.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "redut-frontend",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    // Vue Router usa rutas tipo /perfil/usuario: cualquier ruta desconocida sirve index.html
+    "not_found_handling": "single-page-application"
+  }
+}
