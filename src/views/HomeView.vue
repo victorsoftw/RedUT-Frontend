@@ -39,7 +39,8 @@
             <div class="welcome-content">
               <h1 class="main-title">Bienvenido a RedUT</h1>
               <p class="subtitle">
-              Una propuesta de plataforma digital para conectar y mejorar la comunidad universitaria de la Universidad Tecnologica de la Costa
+              Una propuesta de plataforma digital para conectar y mejorar la comunidad universitaria de las universidades tecnologicas de mexico, dando inicio en 
+              la Universidad Tecnologica de la Costa
               </p>
               
               <!-- Estadísticas visuales -->
@@ -83,8 +84,8 @@
             <h3 class="card-title">¡Bienvenido a RedUT!</h3>
             
             <p class="card-description">
-              RedUT es una propuesta de red social universitaria que conecta a estudiantes 
-              de la UT de la Costa. Comparte experiencias, colabora en proyectos y mantente 
+              RedUT es una propuesta de red social universitaria que conectara a estudiantes 
+              de las universidades tecnologicas de mexico, empezando por la UT de la Costa. Comparte experiencias, colabora en proyectos y mantente 
               conectado con tu comunidad universitaria.
             </p>
 
