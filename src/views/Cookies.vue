@@ -63,8 +63,23 @@
             <span>Duración</span>
           </div>
           <div class="cookie-row cookie-row--3col">
+            <span class="cookie-name">access_token</span>
+            <span>Token de acceso que mantiene tu sesión iniciada en la aplicación</span>
+            <span>Hasta que cierres sesión</span>
+          </div>
+          <div class="cookie-row cookie-row--3col">
+            <span class="cookie-name">user</span>
+            <span>Datos básicos de tu perfil (nombre, usuario, foto) para mostrarlos sin volver a pedirlos al servidor</span>
+            <span>Hasta que cierres sesión</span>
+          </div>
+          <div class="cookie-row cookie-row--3col">
+            <span class="cookie-name">last_events_viewed</span>
+            <span>Recuerda cuándo revisaste los eventos para marcar los nuevos</span>
+            <span>Permanente (hasta limpiar datos del navegador)</span>
+          </div>
+          <div class="cookie-row cookie-row--3col">
             <span class="cookie-name">redut_cookie_consent</span>
-            <span>Recuerda si aceptaste o rechazaste las cookies analíticas para no volver a mostrarte el banner</span>
+            <span>Recuerda que ya viste el aviso de cookies para no volver a mostrártelo</span>
             <span>Permanente (hasta limpiar datos del navegador)</span>
           </div>
           <div class="cookie-row cookie-row--3col">
@@ -78,28 +93,26 @@
       <div class="legal-group">
         <h2>4. ¿Usamos cookies analíticas o de publicidad?</h2>
         <p>
-          RedUT <strong>no utiliza cookies de publicidad</strong>. No mostramos anuncios de terceros
-          ni vendemos datos a redes publicitarias.
+          <strong>No.</strong> RedUT no utiliza cookies analíticas, de publicidad ni de rastreo.
+          No mostramos anuncios de terceros ni vendemos datos a redes publicitarias.
         </p>
         <p>
-          Actualmente, RedUT puede utilizar cookies analíticas propias de forma agregada y
-          anónima para entender el uso general de la plataforma (páginas más visitadas,
-          errores técnicos, rendimiento). Estos datos <strong>no identifican a usuarios
-          individuales</strong> y no se comparten con terceros.
+          Para conocer el uso general del sitio (por ejemplo, cuántas visitas recibe) podemos
+          usar estadísticas agregadas de nuestro proveedor de infraestructura, Cloudflare,
+          que <strong>no usan cookies ni identifican a usuarios individuales</strong>.
         </p>
       </div>
 
       <div class="legal-group">
         <h2>5. Cookies de terceros</h2>
         <p>
-          Al usar la autenticación con <strong>Google OAuth</strong>, Google puede establecer sus
-          propias cookies en tu navegador para gestionar el proceso de inicio de sesión.
-          Estas cookies están sujetas a la
-          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
-            Política de Privacidad de Google
+          RedUT se sirve a través de <strong>Cloudflare</strong>, que puede establecer cookies
+          técnicas de seguridad (por ejemplo, <code>__cf_bm</code>) para proteger el sitio contra
+          tráfico automatizado. Son estrictamente necesarias y no se usan para publicidad.
+          Más información en la
+          <a href="https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/" target="_blank" rel="noopener noreferrer">
+            documentación de cookies de Cloudflare
           </a>.
-          RedUT no tiene control sobre estas cookies y solo las utiliza durante el proceso
-          de autenticación.
         </p>
       </div>
 
@@ -149,7 +162,7 @@
           Si tienes preguntas sobre el uso de cookies en RedUT, contáctanos en:
           <a href="mailto:contacto@redut.com.mx">contacto@redut.com.mx</a>.
         </p>
-        <p class="update-date">Última actualización: Octubre 2026</p>
+        <p class="update-date">Última actualización: Noviembre 2026</p>
       </div>
     </div>
   </div>

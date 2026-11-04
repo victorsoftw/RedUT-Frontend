@@ -5,14 +5,14 @@
         <div class="cookie-text">
           <span class="cookie-icon">🍪</span>
           <p>
-            Usamos cookies esenciales para el funcionamiento de RedUT y cookies analíticas
-            para mejorar tu experiencia. Consulta nuestra
+            RedUT solo usa cookies y almacenamiento esenciales para mantener tu sesión
+            iniciada y recordar tus preferencias. No usamos cookies de publicidad ni de rastreo.
+            Más información en nuestra
             <RouterLink to="/cookies" class="cookie-link">Política de Cookies</RouterLink>.
           </p>
         </div>
         <div class="cookie-actions">
-          <button class="btn-reject" @click="reject">Solo esenciales</button>
-          <button class="btn-accept" @click="accept">Aceptar todas</button>
+          <button class="btn-accept" @click="acknowledge">Entendido</button>
         </div>
       </div>
     </div>
@@ -35,12 +35,10 @@ onMounted(() => {
   }
 })
 
-function accept() {
-  save('all')
-}
-
-function reject() {
-  save('essential')
+// Aviso informativo: RedUT no usa cookies opcionales, así que no hay nada que aceptar
+// o rechazar; solo se recuerda que el usuario ya vio el aviso.
+function acknowledge() {
+  save('informed')
 }
 
 function save(choice) {
@@ -105,23 +103,7 @@ function save(choice) {
   flex-shrink: 0;
 }
 
-.btn-reject {
-  background: transparent;
-  color: #80cbc4;
-  border: 1.5px solid #80cbc4;
-  border-radius: 7px;
-  padding: 0.5rem 1.1rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-  white-space: nowrap;
-}
 
-.btn-reject:hover {
-  background: #80cbc4;
-  color: #013a36;
-}
 
 .btn-accept {
   background: #80cbc4;
