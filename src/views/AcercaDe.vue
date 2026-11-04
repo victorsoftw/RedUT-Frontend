@@ -3,7 +3,7 @@
     <div class="page-section">
       <h1>Acerca de RedUT</h1>
       <p class="lead">
-        RedUT es la red social universitaria de la Universidad Tecnológica de la Costa —
+        RedUT es una red social universitaria que dará inicio en la Universidad Tecnológica de la Costa,
         un espacio digital exclusivo, seguro y creado por estudiantes, para estudiantes.
       </p>
 
@@ -11,7 +11,7 @@
         <h2>¿Qué es RedUT?</h2>
         <p>
           <strong>RedUT</strong> (Red Universidad Tecnológica) es una plataforma web de red social diseñada
-          exclusivamente para la comunidad estudiantil de la <strong>Universidad Tecnológica de la Costa (UTC)</strong>,
+          exclusivamente para la comunidad estudiantil de las universidades tecnológicas de la costa, dando inicio en la <strong>Universidad Tecnológica de la Costa</strong>,
           ubicada en Santiago Ixcuintla, Nayarit, México.
         </p>
         <p>
@@ -103,7 +103,7 @@
 
             <div class="member-info">
               <h3 class="member-name member-name--founder">Victor Saul Bautista Filomeno</h3><!-- → editar nombre ← -->
-              <span class="member-role">CEO</span><!-- → editar rol ← -->
+              <span class="member-role">CEO y Fundador</span><!-- → editar rol ← -->
               <!-- → editar correo en href Y en el texto ← -->
               <a class="member-email" href="mailto:correo@utdelacosta.edu.mx">al05-023-0323@utdelacosta.edu.mx</a>
 
@@ -172,7 +172,7 @@
         <h2>¿Qué hace RedUT?</h2>
         <ul class="feature-list">
           <li>
-            <span class="icon">📢</span>
+          
             <div>
               <strong>Visibilidad de eventos y anuncios:</strong> centraliza toda la información universitaria
               (conferencias, becas, convocatorias, expociencias) en un solo lugar al que todos los estudiantes
@@ -180,21 +180,21 @@
             </div>
           </li>
           <li>
-            <span class="icon">🛒</span>
+          
             <div>
               <strong>Emprendimiento estudiantil:</strong> el MarketplaceUT ofrece a los estudiantes
               un canal oficial para promocionar y vender sus productos o servicios dentro de la comunidad.
             </div>
           </li>
           <li>
-            <span class="icon">🏫</span>
+          
             <div>
               <strong>Identidad universitaria:</strong> crea un espacio digital que refuerza el sentido de
               pertenencia y comunidad, conectando a estudiantes de todas las carreras y generaciones.
             </div>
           </li>
           <li>
-            <span class="icon">🔒</span>
+          
             <div>
               <strong>Privacidad y seguridad:</strong> al estar restringida a correos institucionales,
               los estudiantes interactúan en un entorno libre de usuarios externos y con moderación activa.
@@ -255,7 +255,7 @@
         </div>
         -->
         <p class="ai-note">
-          🤖 <strong>Uso de IA en el desarrollo:</strong> Durante el desarrollo de RedUT se utilizó
+          <strong>Uso de IA en el desarrollo:</strong> Durante el desarrollo de RedUT se utilizó
           inteligencia artificial (Claude de Anthropic) como asistente de programación para acelerar
           la escritura de código, revisar lógica, depurar errores y generar documentación técnica.
           La IA actuó como herramienta de apoyo; toda la arquitectura, decisiones de diseño y
