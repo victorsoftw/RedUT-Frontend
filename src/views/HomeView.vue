@@ -93,25 +93,25 @@
               <div class="feature-item">
                 <div class="feature-icon">👥</div>
                 <div class="feature-text">
-                  <strong>Conectar</strong> con estudiantes de tu carrera y universidad
+                  <strong>Conecta</strong> con estudiantes de tu carrera y universidad
                 </div>
               </div>
               <div class="feature-item">
                 <div class="feature-icon">📚</div>
                 <div class="feature-text">
-                  <strong>Colaborar</strong> en proyectos académicos y personales
+                  <strong>Colabora</strong> en proyectos académicos y personales
                 </div>
               </div>
               <div class="feature-item">
                 <div class="feature-icon">📅</div>
                 <div class="feature-text">
-                  <strong>Mantenerte al día</strong> con eventos y noticias universitarias
+                  <strong>Mantente al día</strong> con eventos y noticias universitarias
                 </div>
               </div>
               <div class="feature-item">
                 <div class="feature-icon">💬</div>
                 <div class="feature-text">
-                  <strong>Participar</strong> en eventos y discusiones 
+                  <strong>Participa</strong> en eventos y discusiones 
                 </div>
               </div>
               <div class="feature-item">

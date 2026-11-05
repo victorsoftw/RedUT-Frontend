@@ -9,7 +9,7 @@
         <div class="footer-column">
           <h4 class="footer-title">RedUT</h4>
           <p class="footer-description">
-            Red social universitaria de la Universidad Tecnológica de la Costa
+            Red social universitaria de las Universidades Tecnológicas de México
           </p>
           <div class="footer-logos">
             <div class="footer-logo">
