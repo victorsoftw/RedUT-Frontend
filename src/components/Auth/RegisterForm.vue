@@ -334,7 +334,7 @@ export default {
       }
 
       if (!this.emailValid) {
-        this.error = 'Por favor ingresa un correo institucional válido'
+        this.error = 'Por favor, ingresa un correo institucional válido.'
         return
       }
 

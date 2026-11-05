@@ -39,8 +39,8 @@
             <div class="welcome-content">
               <h1 class="main-title">Bienvenido a RedUT</h1>
               <p class="subtitle">
-              Una propuesta de plataforma digital para conectar y mejorar la comunidad universitaria de las universidades tecnologicas de mexico, dando inicio en 
-              la Universidad Tecnologica de la Costa
+              Una propuesta de plataforma digital para conectar y mejorar la comunidad universitaria de las universidades tecnológicas de México, dando inicio en 
+              la Universidad Tecnológica de la Costa.
               </p>
               
               <!-- Estadísticas visuales -->
@@ -53,7 +53,7 @@
                 <div class="stat-item">
                   <div class="stat-icon">📚</div>
                   <div class="stat-number">3</div>
-                  <div class="stat-label">Direcciones academicas</div>
+                  <div class="stat-label">Direcciones académicas</div>
                 </div>
                 <div class="stat-item">
                   <div class="stat-icon">🎓</div>
@@ -84,8 +84,8 @@
             <h3 class="card-title">¡Bienvenido a RedUT!</h3>
             
             <p class="card-description">
-              RedUT es una propuesta de red social universitaria que conectara a estudiantes 
-              de las universidades tecnologicas de mexico, empezando por la UT de la Costa. Comparte experiencias, colabora en proyectos y mantente 
+              RedUT es una propuesta de red social universitaria que conectará a estudiantes 
+              de las universidades tecnológicas de México, empezando por la UT de la Costa. Comparte experiencias, colabora en proyectos y mantente 
               conectado con tu comunidad universitaria.
             </p>
 
@@ -99,7 +99,7 @@
               <div class="feature-item">
                 <div class="feature-icon">📚</div>
                 <div class="feature-text">
-                  <strong>Colaborar</strong> en proyectos academicos y personales
+                  <strong>Colaborar</strong> en proyectos académicos y personales
                 </div>
               </div>
               <div class="feature-item">
@@ -111,7 +111,7 @@
               <div class="feature-item">
                 <div class="feature-icon">💬</div>
                 <div class="feature-text">
-                  <strong>Participar</strong> en eventos y discusiónes 
+                  <strong>Participar</strong> en eventos y discusiones 
                 </div>
               </div>
               <div class="feature-item">
