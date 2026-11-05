@@ -56,7 +56,7 @@
             
             <!-- Dropdown menu -->
             <transition name="dropdown">
-              <div v-if="showUserMenu" class="dropdown-menu" @click.stop>
+              <div v-if="showUserMenu" class="dropdown-menu" :style="userMenuStyle" @click.stop>
                 <RouterLink to="/perfil" class="dropdown-item" @click="showUserMenu = false">
                   <User class="menu-icon-inline" /> Mi Perfil
                 </RouterLink>
@@ -373,7 +373,29 @@ const carreraName = computed(() => {
 })
 
 // Métodos
-const toggleUserMenu = () => { showUserMenu.value = !showUserMenu.value }
+// En móvil el avatar queda cerca del borde izquierdo: el menú se coloca
+// según la posición del avatar para que nunca se salga de la pantalla.
+const userMenuStyle = ref({})
+const toggleUserMenu = (event) => {
+  showUserMenu.value = !showUserMenu.value
+  if (!showUserMenu.value || !isMobileView.value) {
+    userMenuStyle.value = {}
+    return
+  }
+  const rect = event.currentTarget.getBoundingClientRect()
+  const margin = 12
+  const width = Math.min(250, window.innerWidth - margin * 2)
+  const left = Math.min(Math.max(margin, rect.right - width), window.innerWidth - width - margin)
+  userMenuStyle.value = {
+    position: 'fixed',
+    top: `${rect.bottom + 8}px`,
+    left: `${left}px`,
+    right: 'auto',
+    width: `${width}px`,
+    minWidth: '0',
+    marginTop: '0'
+  }
+}
 const toggleLeftSidebar = () => { isLeftSidebarOpen.value = !isLeftSidebarOpen.value }
 const toggleRightSidebar = () => { 
   isRightSidebarOpen.value = !isRightSidebarOpen.value
