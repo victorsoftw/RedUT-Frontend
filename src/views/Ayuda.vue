@@ -15,7 +15,7 @@
           <h3>¿Cómo me registro en RedUT?</h3>
           <ol class="steps">
             <li>Entra a RedUT e ingresa tu <strong>correo institucional</strong> (<em>alXX-XXX-XXXX@utdelacosta.edu.mx</em>)</li>
-            <li>Crea una contraseña segura o elige <strong>Continuar con Google</strong> si usas tu cuenta institucional de Google</li>
+            <li>Crea una contraseña segura</li>
             <li>Revisa tu correo — recibirás un <strong>enlace de verificación</strong>; haz clic en él para activar tu cuenta</li>
             <li>Una vez verificado, tu matrícula y datos académicos se cargan automáticamente desde tu correo</li>
           </ol>

@@ -131,7 +131,6 @@
         </p>
         <ul class="privacy-list">
           <li><strong>Proveedores de infraestructura:</strong> Railway (hosting del servidor) y Cloudflare (CDN, Pages y almacenamiento de medios R2) para operar la plataforma</li>
-          <li><strong>Google OAuth:</strong> Si eliges autenticarte con Google, Google procesa tu correo institucional para verificar tu identidad; no compartimos datos adicionales</li>
           <li><strong>Autoridades:</strong> Solo cuando sea requerido por ley o resolución judicial</li>
         </ul>
       </div>

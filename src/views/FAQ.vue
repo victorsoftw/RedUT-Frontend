@@ -28,21 +28,6 @@
         </div>
 
         <div class="faq-item">
-          <button class="faq-question" @click="toggle('q2')" :class="{ open: open === 'q2' }">
-            ¿Puedo registrarme con mi cuenta de Google?
-            <span class="faq-arrow">{{ open === 'q2' ? '▲' : '▼' }}</span>
-          </button>
-          <div class="faq-answer" v-show="open === 'q2'">
-            <p>
-              Sí, puedes usar el botón <strong>"Continuar con Google"</strong> tanto en el registro
-              como en el inicio de sesión. Sin embargo, debes vincular tu cuenta de Google con tu
-              correo institucional <strong>@utdelacosta.edu.mx</strong>. Si Google detecta que tu
-              cuenta no es institucional, el acceso será rechazado.
-            </p>
-          </div>
-        </div>
-
-        <div class="faq-item">
           <button class="faq-question" @click="toggle('q3')" :class="{ open: open === 'q3' }">
             ¿Qué es la matrícula y cómo se genera?
             <span class="faq-arrow">{{ open === 'q3' ? '▲' : '▼' }}</span>
