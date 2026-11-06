@@ -83,6 +83,11 @@
             <span>Permanente (hasta limpiar datos del navegador)</span>
           </div>
           <div class="cookie-row cookie-row--3col">
+            <span class="cookie-name">redut_device_id</span>
+            <span>Identificador aleatorio de este navegador para reconocer tus dispositivos y avisarte solo cuando alguien entra desde uno nuevo</span>
+            <span>Permanente (hasta limpiar datos del navegador)</span>
+          </div>
+          <div class="cookie-row cookie-row--3col">
             <span class="cookie-name">theme</span>
             <span>Guarda tu preferencia de tema visual (claro/oscuro) si usas la opción del sistema</span>
             <span>Permanente</span>

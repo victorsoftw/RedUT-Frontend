@@ -2,17 +2,13 @@
   <div class="page-bg">
     <div class="page-section">
       <h1>Acerca de RedUT</h1>
-      <p class="lead">
-        RedUT es una red social universitaria que dará inicio en la Universidad Tecnológica de la Costa,
-        un espacio digital exclusivo, seguro y creado por estudiantes, para estudiantes.
-      </p>
 
       <div class="card">
         <h2>¿Qué es RedUT?</h2>
         <p>
-          <strong>RedUT</strong> (Red Universidad Tecnológica) es una plataforma web de red social diseñada
-          exclusivamente para la comunidad estudiantil de las universidades tecnológicas de la costa, dando inicio en la <strong>Universidad Tecnológica de la Costa</strong>,
-          ubicada en Santiago Ixcuintla, Nayarit, México.
+          <strong>RedUT</strong> es una plataforma web de tipo red social diseñada
+          exclusivamente para la comunidad de las universidades tecnológicas de México, que dará inicio en la <strong>Universidad Tecnológica de la Costa</strong>,
+          un espacio digital exclusivo, seguro y <strong>creado por estudiantes, para estudiantes</strong>.
         </p>
         <p>
           A diferencia de redes sociales públicas como Facebook o Instagram, RedUT está restringida
@@ -33,7 +29,7 @@
           <strong>Ingeniería en Desarrollo y Gestión de Software (IDGS)</strong>
           de la Universidad Tecnológica de la Costa.
         </p>
-        <span class="member-role">IDGS · UTC Generación 2023</span><!-- → editar rol ← -->
+        <span class="member-role">IDGS · UTC Generación 2023 - 2027</span><!-- → editar rol ← -->
         <br></br><br></br>
 
         <div class="team-grid">
