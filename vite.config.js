@@ -14,7 +14,14 @@ export default defineConfig({
 
   ],
   build: {
-    emptyOutDir: false,
+    emptyOutDir: true,
+  },
+  // En la compilación de producción se eliminan TODAS las llamadas a console.*
+  // y los debugger. Así el navegador y la consola no muestran ninguna pista
+  // (rutas, si hay token, estados internos). En desarrollo (npm run dev) siguen
+  // apareciendo con normalidad.
+  esbuild: {
+    drop: ['console', 'debugger'],
   },
   resolve: {
     alias: {
