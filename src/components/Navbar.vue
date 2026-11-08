@@ -11,7 +11,7 @@
       <!-- Links de navegación -->
       <div class="nav-links">
         <RouterLink to="/" class="nav-link">Inicio</RouterLink>
-        <RouterLink to="/acerca" class="nav-link">Acerca de</RouterLink>
+        <RouterLink to="/acerca" class="nav-link"><strong>Acerca de</strong></RouterLink>
         <RouterLink to="/ayuda" class="nav-link">Ayuda</RouterLink>
         <RouterLink to="/faq" class="nav-link">FAQ</RouterLink>
       </div>

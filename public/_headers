@@ -1,0 +1,12 @@
+# Cabeceras de seguridad para todo redut.com.mx (Cloudflare las aplica al publicar).
+# - X-Frame-Options: nadie puede mostrar RedUT dentro de otra página (clickjacking).
+# - X-Content-Type-Options: el navegador no "adivina" el tipo de un archivo.
+# - Referrer-Policy: a otros sitios solo se les dice que el visitante vino de redut.com.mx.
+# - Permissions-Policy: RedUT no usa cámara, micrófono ni ubicación.
+# - Strict-Transport-Security: el navegador siempre usa https.
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains

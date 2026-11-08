@@ -25,7 +25,7 @@
         <div class="footer-column">
           <h4 class="footer-title">Enlaces</h4>
           <ul class="footer-links">
-            <li><RouterLink to="/acerca" class="footer-link">Acerca de</RouterLink></li>
+            <li><RouterLink to="/acerca" class="footer-link"><strong>Acerca de</strong></RouterLink></li>
             <li><RouterLink to="/ayuda" class="footer-link">Ayuda</RouterLink></li>
             <li><RouterLink to="/faq" class="footer-link">FAQ</RouterLink></li>
           </ul>
