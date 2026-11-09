@@ -39,8 +39,8 @@
             <div class="welcome-content">
               <h1 class="main-title">Bienvenido a RedUT</h1>
               <p class="subtitle">
-              Una propuesta de plataforma digital para conectar y mejorar la comunidad universitaria de las universidades tecnológicas de México, dando inicio en 
-              la Universidad Tecnológica de la Costa.
+              <strong>Una propuesta de plataforma digital para conectar y mejorar la comunidad universitaria de las universidades tecnológicas de México, dando inicio en 
+              la Universidad Tecnológica de la Costa.</strong>
               </p>
               
               <!-- Estadísticas visuales -->
@@ -244,7 +244,7 @@ const handleForgotPassword = () => {
 
 .subtitle {
   font-size: 1.05rem;
-  color: #c8e6d9;
+  color: #f8f9f8;
   margin-bottom: 2rem;
   line-height: 1.5;
   font-weight: 300;
