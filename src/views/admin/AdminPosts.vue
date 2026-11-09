@@ -18,8 +18,8 @@
       </div>
       <select v-model="filterStatus" @change="loadPosts" class="filter-select">
         <option value="">Todos</option>
-        <option value="active">Activas</option>
-        <option value="hidden">Ocultas</option>
+        <option value="activo">Activas</option>
+        <option value="oculto">Ocultas</option>
       </select>
     </div>
 
@@ -37,7 +37,7 @@
       </div>
       <div v-else>
         <div class="posts-list">
-          <div v-for="post in posts" :key="post.id" class="post-item" :class="{ 'post-hidden': post.hidden }">
+          <div v-for="post in posts" :key="post.id" class="post-item" :class="{ 'post-hidden': isHidden(post) }">
             <div class="post-header">
               <div class="post-user">
                 <img :src="getAvatar(post.user)" class="post-avatar" />
@@ -48,8 +48,8 @@
               </div>
               <div class="post-meta">
                 <span class="post-id">#{{ post.id }}</span>
-                <span class="status-pill" :class="post.hidden ? 'status-hidden' : 'status-active'">
-                  {{ post.hidden ? 'Oculta' : 'Activa' }}
+                <span class="status-pill" :class="isHidden(post) ? 'status-hidden' : 'status-active'">
+                  {{ isHidden(post) ? 'Oculta' : 'Activa' }}
                 </span>
               </div>
             </div>
@@ -64,7 +64,7 @@
               <span><Flag :size="13" class="stat-icon" /> {{ post.reports_count || 0 }} reportes</span>
             </div>
             <div class="post-actions">
-              <button v-if="!post.hidden" @click="confirmHide(post)" class="action-btn btn-warn">
+              <button v-if="!isHidden(post)" @click="confirmHide(post)" class="action-btn btn-warn">
                 <EyeOff :size="14" /> Ocultar
               </button>
               <button v-else @click="doRestore(post.id)" class="action-btn btn-restore">
@@ -96,8 +96,8 @@
         <div class="modal-body">
           <p>{{ confirmModal.message }}</p>
           <div v-if="confirmModal.showReason" class="reason-wrap">
-            <label>Motivo (opcional)</label>
-            <textarea v-model="hideReason" placeholder="Escribe el motivo..." class="reason-input"></textarea>
+            <label>Motivo (el autor lo verá en sus notificaciones)</label>
+            <textarea v-model="hideReason" maxlength="500" placeholder="Ej. Lenguaje ofensivo hacia otros estudiantes" class="reason-input"></textarea>
           </div>
         </div>
         <div class="modal-footer">
@@ -138,7 +138,7 @@ const loadPosts = async () => {
   try {
     const params = { page: currentPage.value }
     if (search.value) params.search = search.value
-    if (filterStatus.value) params.status = filterStatus.value
+    if (filterStatus.value) params.estado = filterStatus.value
     const res = await getPosts(params)
     const data = res.data || res
     posts.value = data.data || data
@@ -155,7 +155,7 @@ const confirmHide = (post) => {
   hideReason.value = ''
   confirmModal.value = {
     show: true, title: 'Ocultar publicación', showReason: true,
-    message: `¿Ocultar la publicación #${post.id} de @${post.user?.username}?`,
+    message: `¿Ocultar la publicación #${post.id} de @${post.user?.username}? Dejará de verse en RedUT hasta que la restaures.`,
     confirmText: 'Ocultar', danger: true,
     action: () => doHide(post.id)
   }
@@ -174,7 +174,7 @@ const doRestore = async (id) => {
 const confirmDelete = (post) => {
   confirmModal.value = {
     show: true, title: 'Eliminar publicación', showReason: false,
-    message: `¿Eliminar permanentemente la publicación #${post.id}? Esta acción no se puede deshacer.`,
+    message: `¿Eliminar permanentemente la publicación #${post.id}? Se borran también sus comentarios y reacciones, y se avisará al autor. Esta acción no se puede deshacer.`,
     confirmText: 'Eliminar', danger: true,
     action: () => doDelete(post.id)
   }
@@ -197,6 +197,7 @@ const getImageUrl = (path) => {
   const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
   return `${base}/media/file?path=${path}`
 }
+const isHidden = (post) => post.estado === 'oculto'
 const truncate = (text, len) => text && text.length > len ? text.slice(0, len) + '…' : (text || '—')
 const formatDate = (d) => d ? new Date(d).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'
 
