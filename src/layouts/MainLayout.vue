@@ -7,8 +7,10 @@
       <div class="navbar-container">
         
         <!-- Botón Menú Izquierdo (Móvil) -->
-        <button class="mobile-menu-btn left-btn" @click="toggleLeftSidebar" v-show="isMobileView">
+        <button class="mobile-menu-btn left-btn" @click="toggleLeftSidebar" v-show="isMobileView" aria-label="Abrir menú">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+          <!-- Punto rojo fijo para que los estudiantes noten que el menú tiene más secciones -->
+          <span class="menu-dot" aria-hidden="true"></span>
         </button>
 
         <!-- Logo y nombre -->
@@ -872,6 +874,32 @@ onUnmounted(() => {
 }
 
 .mobile-menu-btn svg { width: 28px; height: 28px; }
+
+/* Punto rojo del menú: siempre visible, con un pulso suave para llamar la atención */
+.mobile-menu-btn { position: relative; }
+
+.menu-dot {
+  position: absolute;
+  top: 7px;
+  right: 5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--danger-color, #e41e3f);
+  border: 2px solid var(--navbar-bg, #033d3c);
+  pointer-events: none;
+  animation: menu-dot-pulse 1.8s ease-out infinite;
+}
+
+@keyframes menu-dot-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(228, 30, 63, 0.75); }
+  70%  { box-shadow: 0 0 0 8px rgba(228, 30, 63, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(228, 30, 63, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-dot { animation: none; }
+}
 
 .mobile-floating-btn {
   position: fixed;
