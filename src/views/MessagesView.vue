@@ -635,13 +635,15 @@ const sendMessage = async () => {
 const handleAcceptRequest = async () => {
   acceptingRequest.value = true
   try {
-    const requestId = activeConversation.value.id
+    // request_id = id de la solicitud; si no viene (versión anterior), el backend acepta el de la conversación
+    const requestId = activeConversation.value.request_id ?? activeConversation.value.id
     await acceptRequest(requestId)
     activeConversation.value.is_request = false
     alert('Solicitud aceptada.')
     loadConversationsSilent()
   } catch (error) {
     console.error('Error al aceptar solicitud:', error)
+    alert(error.response?.data?.message || 'No se pudo aceptar la solicitud. Intenta de nuevo.')
   } finally {
     acceptingRequest.value = false
   }
@@ -651,12 +653,13 @@ const handleRejectRequest = async () => {
   if (!confirm('¿Rechazar solicitud de mensajes? Se eliminará la conversación.')) return
   acceptingRequest.value = true
   try {
-    await rejectRequest(activeConversation.value.id)
+    await rejectRequest(activeConversation.value.request_id ?? activeConversation.value.id)
     activeConversation.value = null
     alert('Solicitud rechazada.')
     loadConversationsSilent()
   } catch (error) {
     console.error('Error al rechazar solicitud:', error)
+    alert(error.response?.data?.message || 'No se pudo rechazar la solicitud. Intenta de nuevo.')
   } finally {
     acceptingRequest.value = false
   }
