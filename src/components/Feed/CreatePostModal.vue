@@ -56,13 +56,48 @@
         </div>
       </div>
 
+      <!-- Preview del video -->
+      <div v-if="selectedVideo" class="video-preview">
+        <video :src="selectedVideo.preview" controls playsinline preload="metadata"></video>
+        <span v-if="selectedVideo.duration" class="video-duration">{{ selectedVideo.duration.toFixed(1) }} s</span>
+        <button class="remove-image-btn" @click="removeVideo" :disabled="loading">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- ¿Quién la puede ver? -->
+      <div class="alcance-selector" role="radiogroup" aria-label="Quién puede ver la publicación">
+        <span class="alcance-label">Visible para:</span>
+        <button
+          type="button"
+          :class="['alcance-btn', { active: alcance === 'todas' }]"
+          :aria-pressed="alcance === 'todas'"
+          @click="alcance = 'todas'"
+          :disabled="loading"
+        >🌎 Todas las universidades</button>
+        <button
+          type="button"
+          :class="['alcance-btn', { active: alcance === 'universidad' }]"
+          :aria-pressed="alcance === 'universidad'"
+          @click="alcance = 'universidad'"
+          :disabled="loading"
+        >🏫 Solo {{ miUniversidad }}</button>
+      </div>
+
       <!-- Agregar contenido -->
       <div class="add-options">
         <p class="options-label">Agregar a tu publicación</p>
         <div class="options-buttons">
-          <button class="option-btn" @click="triggerImageUpload" :disabled="selectedImages.length >= 4">
+          <button class="option-btn" @click="triggerImageUpload" :disabled="selectedImages.length >= 4 || !!selectedVideo">
             <Camera class="option-icon w-5 h-5" />
             <span>Foto</span>
+          </button>
+
+          <button class="option-btn" @click="triggerVideoUpload" :disabled="selectedImages.length > 0 || !!selectedVideo" title="Video de máximo 15 segundos">
+            <Video class="option-icon w-5 h-5" />
+            <span>Video</span>
           </button>
           
           <div class="emoji-picker-wrapper">
@@ -94,13 +129,21 @@
         style="display: none"
       />
 
+      <input
+        type="file"
+        ref="videoInputRef"
+        accept="video/mp4,video/quicktime,video/x-m4v,.mp4,.mov,.m4v"
+        @change="handleVideoSelect"
+        style="display: none"
+      />
+
       <!-- Botón publicar -->
       <button 
         class="publish-btn" 
         :disabled="!canPublish || loading || !!filterError"
         @click="handlePublish"
       >
-        {{ loading ? 'Publicando...' : 'Publicar' }}
+        {{ loading ? (uploadProgress !== null && selectedVideo ? `Subiendo video… ${uploadProgress}%` : 'Publicando...') : 'Publicar' }}
       </button>
 
       <!-- Error -->
@@ -113,17 +156,37 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { createPost } from '@/services/posts'
-import { Camera, Smile } from 'lucide-vue-next'
+import { Camera, Smile, Video } from 'lucide-vue-next'
 import EmojiPicker from '../Common/EmojiPicker.vue'
 import { checkContent } from '@/composables/useContentFilter'
 
 const emit = defineEmits(['close', 'created'])
+
+// Desde "Mi Universidad" / "Mi Carrera" se publica solo para tu universidad;
+// desde "Todos" / "Siguiendo", para todas. El estudiante lo puede cambiar.
+const props = defineProps({
+  alcanceInicial: { type: String, default: 'todas' }
+})
+const alcance = ref(props.alcanceInicial === 'universidad' ? 'universidad' : 'todas')
+
+const miUniversidad = (() => {
+  try {
+    const u = JSON.parse(localStorage.getItem('user') || '{}')
+    return u.universidad_corto || 'mi universidad'
+  } catch (e) { return 'mi universidad' }
+})()
 
 const apiUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:8000'
 
 const currentUser = ref(null)
 const postText = ref('')
 const selectedImages = ref([])
+const selectedVideo = ref(null) // { file, preview, duration }
+const uploadProgress = ref(null)
+
+// Mismos límites que el backend
+const VIDEO_MAX_SECONDS = 15
+const VIDEO_MAX_MB = 50
 const loading = ref(false)
 const error = ref(null)
 const filterError = ref(false)
@@ -131,6 +194,7 @@ const showEmojiPicker = ref(false)
 
 const textareaRef = ref(null)
 const imageInputRef = ref(null)
+const videoInputRef = ref(null)
 
 onMounted(() => {
   const userData = localStorage.getItem('user')
@@ -151,7 +215,7 @@ const userAvatar = computed(() => {
 })
 
 const canPublish = computed(() => {
-  return postText.value.trim().length > 0 || selectedImages.value.length > 0
+  return postText.value.trim().length > 0 || selectedImages.value.length > 0 || !!selectedVideo.value
 })
 
 // Vigilar el texto para filtrar en tiempo real
@@ -166,7 +230,9 @@ watch(postText, (newVal) => {
 
 // Métodos
 const handleClose = () => {
+  if (loading.value) return // no cerrar a media subida
   showEmojiPicker.value = false
+  releaseVideoPreview()
   emit('close')
 }
 
@@ -197,7 +263,7 @@ const handleImageSelect = (event) => {
     }
     
     if (file.size > 10 * 1024 * 1024) {
-      error.value = 'Las imágenes no deben superar los 5MB'
+      error.value = 'Las imágenes no deben superar los 10 MB'
       return
     }
     
@@ -214,6 +280,62 @@ const handleImageSelect = (event) => {
   event.target.value = ''
 }
 
+const triggerVideoUpload = () => {
+  if (videoInputRef.value) {
+    videoInputRef.value.click()
+  }
+}
+
+// Lee la duración del video en el navegador antes de subirlo
+const readVideoDuration = (url) => new Promise((resolve) => {
+  const v = document.createElement('video')
+  v.preload = 'metadata'
+  v.muted = true
+  v.onloadedmetadata = () => resolve(Number.isFinite(v.duration) ? v.duration : null)
+  v.onerror = () => resolve(null) // algunos formatos (p. ej. HEVC en ciertos navegadores) no se pueden leer aquí; el servidor lo revisa
+  v.src = url
+})
+
+const handleVideoSelect = async (event) => {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (!file) return
+  error.value = null
+
+  const okType = ['video/mp4', 'video/quicktime', 'video/x-m4v'].includes(file.type) || /\.(mp4|mov|m4v)$/i.test(file.name)
+  if (!okType) {
+    error.value = 'El video debe ser MP4 o MOV'
+    return
+  }
+
+  if (file.size > VIDEO_MAX_MB * 1024 * 1024) {
+    error.value = `El video no debe pesar más de ${VIDEO_MAX_MB} MB. Grábalo en 1080p o menos.`
+    return
+  }
+
+  const preview = URL.createObjectURL(file)
+  const duration = await readVideoDuration(preview)
+
+  if (duration !== null && duration > VIDEO_MAX_SECONDS + 0.5) {
+    URL.revokeObjectURL(preview)
+    error.value = `Tu video dura ${duration.toFixed(1)} segundos. El máximo es ${VIDEO_MAX_SECONDS} segundos.`
+    return
+  }
+
+  releaseVideoPreview()
+  selectedVideo.value = { file, preview, duration }
+}
+
+const releaseVideoPreview = () => {
+  if (selectedVideo.value?.preview) URL.revokeObjectURL(selectedVideo.value.preview)
+}
+
+const removeVideo = () => {
+  releaseVideoPreview()
+  selectedVideo.value = null
+  error.value = null
+}
+
 const removeImage = (index) => {
   selectedImages.value.splice(index, 1)
   error.value = null
@@ -228,20 +350,32 @@ const handlePublish = async () => {
   try {
     const formData = new FormData()
     formData.append('texto', postText.value.trim())
+    formData.append('alcance', alcance.value)
     
     selectedImages.value.forEach((image) => {
       formData.append(`imagenes[]`, image.file)
     })
+
+    if (selectedVideo.value) {
+      formData.append('video', selectedVideo.value.file)
+    }
+
+    uploadProgress.value = 0
+    const response = await createPost(formData, (pct) => { uploadProgress.value = pct })
     
-    const response = await createPost(formData)
-    
+    loading.value = false
+    releaseVideoPreview()
     emit('created', response.post)
     emit('close')
     
   } catch (err) {
     console.error('Error al publicar:', err)
     
-    if (err.response?.data?.errors) {
+    if (err.response?.status === 413) {
+      error.value = `El archivo es demasiado pesado. El video no debe pesar más de ${VIDEO_MAX_MB} MB.`
+    } else if (err.response?.data?.message && err.response?.status === 422) {
+      error.value = err.response.data.message
+    } else if (err.response?.data?.errors) {
       const errors = err.response.data.errors
       error.value = Object.values(errors).flat().join(', ')
     } else if (err.response?.data?.message) {
@@ -251,6 +385,7 @@ const handlePublish = async () => {
     }
   } finally {
     loading.value = false
+    uploadProgress.value = null
   }
 }
 </script>
@@ -467,6 +602,62 @@ const handlePublish = async () => {
   width: 16px;
   height: 16px;
   color: white;
+}
+
+.alcance-selector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 1rem 0.75rem;
+}
+
+.alcance-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-right: 0.15rem;
+}
+
+.alcance-btn {
+  padding: 0.3rem 0.7rem;
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  background: var(--hover-bg);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.alcance-btn.active {
+  background: #03837b;
+  border-color: #03837b;
+  color: #fff;
+  font-weight: 600;
+}
+
+.video-preview {
+  position: relative;
+  margin: 0 1rem 1rem;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+}
+
+.video-preview video {
+  width: 100%;
+  max-height: 320px;
+  display: block;
+}
+
+.video-duration {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 0.75rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
 }
 
 .add-options {

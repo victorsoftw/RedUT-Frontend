@@ -18,6 +18,9 @@
             <div class="footer-utc">
               <img src="../assets/logo_ut.png" alt="UT de la Costa" class="footer-utc-img" />
             </div>
+            <div class="footer-utyp">
+              <img src="../assets/LOGOUTYP.png" alt="UT de la Costa" class="footer-utyp-img" />
+            </div>
           </div>
         </div>
 
@@ -140,6 +143,11 @@ const gmailComposeUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=la.redut.
 
 .footer-utc-img{
   width: 80px;
+  height: auto;
+  opacity: 0.8;
+}
+.footer-utyp-img{
+  width: 100px;
   height: auto;
   opacity: 0.8;
 }

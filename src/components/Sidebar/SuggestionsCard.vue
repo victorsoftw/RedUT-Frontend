@@ -12,17 +12,25 @@
     
     <div class="filter-controls">
       <button 
+        :class="['filter-btn', { active: filter === 'todo' }]"
+        @click="changeFilter('todo')"
+      >Todo</button>
+      <button 
+        :class="['filter-btn', { active: filter === 'universidad' }]"
+        @click="changeFilter('universidad')"
+      >Mi Universidad</button>
+      <button 
         :class="['filter-btn', { active: filter === 'carrera' }]"
         @click="changeFilter('carrera')"
       >Mi Carrera</button>
-      <button 
-        :class="['filter-btn', { active: filter === 'otras' }]"
-        @click="changeFilter('otras')"
-      >Otras Carreras</button>
     </div>
 
     <p class="card-subtitle">
-      {{ filter === 'carrera' ? 'Conoce más estudiantes de tu área' : 'Conoce estudiantes de otras carreras' }}
+      {{ {
+        todo: 'Conoce estudiantes de todas las universidades',
+        universidad: 'Conoce estudiantes de tu universidad',
+        carrera: 'Conoce más estudiantes de tu área',
+      }[filter] }}
     </p>
 
     <!-- Loading state -->
@@ -235,8 +243,9 @@ onMounted(() => {
   background: var(--bg-layout);
   color: var(--text-secondary);
   border-radius: 6px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s;
 }

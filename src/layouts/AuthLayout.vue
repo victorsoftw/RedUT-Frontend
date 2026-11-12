@@ -78,19 +78,30 @@
       </div>
 
     </div>
+
+    <!-- Bienvenida y novedades (también antes de iniciar sesión) -->
+    <NovedadesModal invitado @registrarse="irARegistro" />
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import RegisterForm from '../components/Auth/RegisterForm.vue'
 import LoginForm from '../components/Auth/LoginForm.vue'
+import NovedadesModal from '../components/Common/NovedadesModal.vue'
 
 const route = useRoute()
 
 // Determinar qué mostrar según la ruta
 const showRegister = ref(route.path === '/register')
+
+// Botón "Crear mi cuenta" de la ventana de novedades
+const router = useRouter()
+const irARegistro = () => {
+  showRegister.value = true
+  if (route.path !== '/register') router.push('/register')
+}
 </script>
 
 <style scoped>

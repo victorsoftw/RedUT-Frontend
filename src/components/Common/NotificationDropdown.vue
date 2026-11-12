@@ -105,6 +105,11 @@ const getIconEmoji = (notif) => {
 
 // Carga silenciosa (solo conteo) o completa (al abrir)
 const loadUnreadCount = async () => {
+  // Sin sesión no se consulta (evita el 401 al cerrar sesión)
+  if (!localStorage.getItem('access_token')) {
+    if (pollingInterval) { clearInterval(pollingInterval); pollingInterval = null }
+    return
+  }
   try {
     unreadCount.value = await getUnreadCount()
   } catch (e) {

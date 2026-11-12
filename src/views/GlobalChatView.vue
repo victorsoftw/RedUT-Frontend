@@ -21,7 +21,7 @@
           </div>
         </button>
 
-        <!-- Chat Global oculto para v1
+        <!-- Chat General: estudiantes de todas las universidades -->
         <button 
           class="channel-btn" 
           :class="{ active: currentChannel === 'global' }"
@@ -29,11 +29,10 @@
         >
           <div class="channel-icon global-icon">🌍</div>
           <div class="channel-info">
-            <span class="channel-name">Chat Global</span>
-            <span class="channel-desc">Todas las instituciones</span>
+            <span class="channel-name">Chat General</span>
+            <span class="channel-desc">Todas las universidades</span>
           </div>
         </button>
-        -->
       </nav>
 
       <!-- Panel informativo sobre Chat Anónimo -->
@@ -46,10 +45,10 @@
              <span class="stat-label">Universitario:</span>
              <span class="stat-val" :class="{'depleted': anonRemaining.utc === 0}">{{ anonRemaining.utc }}/1</span>
           </div>
-          <!-- <div class="stat-item">
-             <span class="stat-label">Global:</span>
+          <div class="stat-item">
+             <span class="stat-label">General:</span>
              <span class="stat-val" :class="{'depleted': anonRemaining.global === 0}">{{ anonRemaining.global }}/1</span>
-          </div> -->
+          </div>
         </div>
       </div>
     </aside>
@@ -59,7 +58,7 @@
       <!-- Header de Canal -->
       <header class="chat-area-header">
         <div class="current-channel-info">
-          <h2>{{ currentChannel === 'utc' ? 'Chat Universitario' : 'Chat Global RedUT' }}</h2>
+          <h2>{{ currentChannel === 'utc' ? 'Chat Universitario' : 'Chat General' }}</h2>
           <p>{{ currentChannel === 'utc' ? 'Conéctate con tu comunidad local' : 'Conoce estudiantes de todo el país' }}</p>
         </div>
       </header>
@@ -108,6 +107,8 @@
                 <span class="msg-author" :class="{'author-anon': msg.is_anonymous}">
                   {{ msg.is_anonymous ? 'Alguien Anónimo' : (isMyMessage(msg) ? 'Tú' : (msg.sender?.nombre || msg.sender?.username)) }}
                 </span>
+                <!-- En el chat general se ve de qué universidad es cada quien -->
+                <span v-if="currentChannel === 'global' && msg.sender?.universidad" class="msg-uni">{{ msg.sender.universidad }}</span>
                 <span class="msg-time">{{ formatTime(msg.created_at) }}</span>
                 <!-- Dropdown -->
                 <div class="msg-options" v-if="!isMyMessage(msg)">
@@ -439,21 +440,30 @@ const formatTime = (dateStr) => {
 }
 
 // Conexión básica de Laravel Echo (Reverb) para tiempo real
+const subscribedChannels = []
+
 const setupWebSocket = () => {
-  if (window.Echo) {
-    // Si usas Reverb, el ecosistema suele estar en window.Echo
-    window.Echo.channel('chat.global')
-      .listen('.message.sent', (event) => {
-        // Evento proveniente del backend
-        if (event.message && event.message.scope === currentChannel.value) {
-          // Validamos para no duplicar el mensaje si fuimos nosotros quienes lo emitimos
-          const exists = messages.value.find(m => m.id === event.message.id)
-          if (!exists) {
-            messages.value.push(event.message)
-            scrollToBottom()
-          }
-        }
-      })
+  if (!window.Echo) return
+
+  const onMessage = (event) => {
+    // Evento proveniente del backend
+    if (event.message && event.message.scope === currentChannel.value) {
+      // Validamos para no duplicar el mensaje si fuimos nosotros quienes lo emitimos
+      const exists = messages.value.find(m => m.id === event.message.id)
+      if (!exists) {
+        messages.value.push(event.message)
+        scrollToBottom()
+      }
+    }
+  }
+
+  // Chat nacional + chat de MI universidad (cada UT tiene el suyo)
+  let universidadId = 1
+  try { universidadId = JSON.parse(localStorage.getItem('user') || '{}').universidad_id || 1 } catch (e) {}
+
+  for (const name of ['chat.global', `chat.universidad.${universidadId}`]) {
+    window.Echo.channel(name).listen('.message.sent', onMessage)
+    subscribedChannels.push(name)
   }
 }
 
@@ -466,6 +476,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   document.removeEventListener('click', closeOptions)
+  if (window.Echo) subscribedChannels.forEach(name => window.Echo.leave(name))
 })
 </script>
 
@@ -839,6 +850,16 @@ onUnmounted(() => {
   align-items: baseline;
   gap: 0.5rem;
   margin-bottom: 0.25rem;
+}
+
+.msg-uni {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #fff;
+  background: #03837b;
+  border-radius: 4px;
+  padding: 0 0.3rem;
+  line-height: 1.5;
 }
 
 .msg-author {

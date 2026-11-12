@@ -200,6 +200,9 @@
     <!-- Feedback Modal -->
     <FeedbackModal v-if="showFeedbackModal" @close="showFeedbackModal = false" />
 
+    <!-- Bienvenida y novedades (una vez por versión) -->
+    <NovedadesModal />
+
   </div>
 </template>
 
@@ -211,6 +214,7 @@ import NotificationDropdown from '@/components/Common/NotificationDropdown.vue'
 import { logout } from '../services/auth'
 import SuggestionsCard from '../components/Sidebar/SuggestionsCard.vue'
 import FeedbackModal from '@/components/Common/FeedbackModal.vue'
+import NovedadesModal from '@/components/Common/NovedadesModal.vue'
 import { getNewsAndEvents } from '@/services/events'
 import { useGlobalUnread } from '@/composables/useGlobalUnread'
 import { 
@@ -416,6 +420,7 @@ const closeAllSidebars = () => {
 const handleLogout = async () => {
   const confirmed = window.confirm('¿Estás seguro de que quieres cerrar sesión?')
   if (!confirmed) return
+  stopPolling() // dejar de consultar avisos antes de cerrar la sesión
   try {
     await logout()
   } catch (err) {

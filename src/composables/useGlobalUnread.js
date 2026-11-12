@@ -24,6 +24,11 @@ const checkIsUnread = (key, newDateStr) => {
 export const useGlobalUnread = () => {
   
   const checkUpdates = async () => {
+    // Sin sesión (p. ej. justo después de cerrar sesión) no se consulta nada
+    if (!localStorage.getItem('access_token')) {
+      stopPolling()
+      return
+    }
     try {
       // 1. Dashboard (Posts)
       const resPosts = await api.get('/posts?limit=1')
@@ -62,6 +67,11 @@ export const useGlobalUnread = () => {
         unreadState.marketplace = checkIsUnread('marketplace', resMarket.data.data[0].created_at)
       }
     } catch (error) {
+      // 401 = la sesión ya se cerró: detener el sondeo sin ensuciar la consola
+      if (error?.response?.status === 401) {
+        stopPolling()
+        return
+      }
       console.error('Error fetching global unread status:', error)
     }
   }

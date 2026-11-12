@@ -58,6 +58,9 @@
               <img v-for="img in post.images.slice(0, 3)" :key="img.id" :src="getImageUrl(img.imagen_url)" class="post-thumbnail" />
               <span v-if="post.images.length > 3" class="more-images">+{{ post.images.length - 3 }}</span>
             </div>
+            <div v-if="post.video?.url" class="post-images">
+              <video :src="post.video.url" class="post-video-admin" controls playsinline preload="metadata"></video>
+            </div>
             <div class="post-stats">
               <span><Heart :size="13" class="stat-icon" /> {{ post.likes_count || 0 }}</span>
               <span><MessageCircle :size="13" class="stat-icon" /> {{ post.comments_count || 0 }}</span>
@@ -277,6 +280,7 @@ onMounted(loadPosts)
 .reason-wrap label { font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; }
 .reason-input { width: 100%; padding: 0.6rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-layout); color: var(--text-main); font-size: 0.9rem; resize: vertical; min-height: 80px; }
 
+.post-video-admin { width: 100%; max-width: 320px; max-height: 240px; border-radius: 6px; background: #000; }
 .post-images { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
 .post-thumbnail { height: 80px; width: auto; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-color); }
 .more-images { display: flex; align-items: center; justify-content: center; height: 80px; width: 60px; background: var(--bg-layout); border-radius: 8px; color: var(--text-secondary); font-weight: bold; font-size: 0.9rem; }

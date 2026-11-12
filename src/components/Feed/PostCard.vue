@@ -12,6 +12,8 @@
           {{ getAuthorDisplayName() }}
         </router-link>
         <p class="post-meta">
+          <span v-if="post.author.universidad" class="post-uni">{{ post.author.universidad }}</span>
+          <span v-if="post.alcance === 'universidad'" class="post-alcance" :title="`Solo la ven estudiantes de ${post.author.universidad || 'su universidad'}`">🏫 Solo {{ post.author.universidad || 'su universidad' }}</span>
           <span class="post-career">{{ post.author.carrera }}</span>
           <span class="post-separator">·</span>
           <span class="post-time">{{ post.created_at }}</span>
@@ -55,6 +57,30 @@
           @click="lightboxSrc = image.url || image"
           style="cursor: pointer;"
         />
+      </div>
+
+      <!-- Video corto (máximo 15 s) -->
+      <div v-if="post.video?.url" class="post-video-wrapper" @click="togglePlay">
+        <video
+          ref="videoRef"
+          :src="post.video.url"
+          class="post-video"
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          disablepictureinpicture
+        ></video>
+        <span v-if="!playing" class="video-play-icon">▶</span>
+        <button
+          type="button"
+          class="video-mute-btn"
+          :aria-label="muted ? 'Activar sonido' : 'Silenciar'"
+          @click.stop="toggleMute"
+        >
+          <VolumeX v-if="muted" :size="18" />
+          <Volume2 v-else :size="18" />
+        </button>
       </div>
     </div>
 
@@ -158,6 +184,8 @@ import ReactionPicker from './ReactionPicker.vue'
 import ReactionsModal from './ReactionsModal.vue'
 import ReportModal from '../Common/ReportModal.vue'
 import { reactToPost, removeReaction } from '@/services/posts'
+import { Volume2, VolumeX } from 'lucide-vue-next'
+import { useAutoplayVideo } from '@/composables/useAutoplayVideo'
 
 const props = defineProps({
   post: {
@@ -173,6 +201,8 @@ const showComments = ref(false)
 const showReactionPicker = ref(false)
 const showReactionsModal = ref(false)
 const showReportModal = ref(false)
+// Video estilo TikTok/Facebook: se reproduce solo al verse en pantalla
+const { videoRef, playing, muted, togglePlay, toggleMute } = useAutoplayVideo()
 const lightboxSrc = ref(null)
 const totalComments = ref(props.post.comments_count || 0)
 
@@ -379,6 +409,33 @@ const handleReplyDeleted = () => {
   font-weight: 500;
 }
 
+.post-alcance {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 0 0.35rem;
+  margin-right: 0.35rem;
+  line-height: 1.4;
+  vertical-align: 1px;
+}
+
+/* Universidad del autor (el feed "Todo" mezcla publicaciones de todas las UTs) */
+.post-uni {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  background: #03837b;
+  border-radius: 4px;
+  padding: 0 0.35rem;
+  margin-right: 0.35rem;
+  line-height: 1.4;
+  vertical-align: 1px;
+}
+
 .post-separator {
   margin: 0 0.3rem;
 }
@@ -491,6 +548,59 @@ const handleReplyDeleted = () => {
   object-fit: cover;
   border-radius: 4px;
   background: #f0f2f5;
+}
+
+.post-video-wrapper {
+  position: relative;
+  margin-top: 0.75rem;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.post-video {
+  width: 100%;
+  max-height: 560px;
+  object-fit: contain;   /* videos verticales (celular) se ven completos */
+  display: block;
+  background: #000;
+}
+
+.video-play-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 4px;
+  pointer-events: none;
+}
+
+.video-mute-btn {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
 .post-stats {

@@ -22,55 +22,66 @@
         id="email"
         v-model="form.email"
         type="email"
-        placeholder="tu correo @utdelacosta.edu.mx"
+        placeholder="tu correo institucional de estudiante"
         required
         :disabled="loading"
         @blur="validateEmailFormat"
         @input="clearValidation"
       />
       <p v-if="emailError" class="field-error">{{ emailError }}</p>
-      <p v-if="emailValid" class="field-success">✓ Formato de correo válido</p>
+      <p v-if="checkingEmail" class="field-hint">Revisando tu correo…</p>
+      <p v-if="emailValid" class="field-success">✓ Correo institucional válido</p>
     </div>
 
-    <!-- Información detectada (solo si email es válido) -->
+    <!-- Datos que el correo no trae (p. ej. UTNay: año de ingreso y, a veces, carrera) -->
+    <div v-if="opciones.anios.length" class="extra-fields">
+      <p class="field-hint">Tu correo no indica {{ opciones.carreras.length ? 'tu carrera ni tu año de ingreso' : 'tu año de ingreso' }}. Selecciónalo{{ opciones.carreras.length ? 's' : '' }}:</p>
+      <div v-if="opciones.carreras.length" class="form-group">
+        <label for="carrera">Carrera</label>
+        <select id="carrera" v-model="form.carrera_id" :disabled="loading" @change="validateEmailFormat(true)">
+          <option :value="null" disabled>Selecciona tu carrera</option>
+          <option v-for="c in opciones.carreras" :key="c.id" :value="c.id">{{ c.nombre }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="anio">Año de ingreso (septiembre)</label>
+        <select id="anio" v-model="form.anio_ingreso" :disabled="loading" @change="validateEmailFormat(true)">
+          <option :value="null" disabled>Selecciona tu año de ingreso</option>
+          <option v-for="a in opciones.anios" :key="a" :value="a">{{ a }}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Información detectada (la calcula el backend para cualquier universidad) -->
     <transition name="fade">
-      <div v-if="emailValid && matriculaInfo" class="info-box">
+      <div v-if="emailValid && detectado" class="info-box">
         <h4>📋 Información detectada:</h4>
         <div class="info-grid">
           <div class="info-item">
             <span class="info-label">Universidad:</span>
-            <span class="info-value">UT de la Costa</span>
+            <span class="info-value">{{ detectado.universidad }}</span>
           </div>
-          <div class="info-item" v-if="carreraInfo">
+          <div class="info-item" v-if="detectado.direccion">
             <span class="info-label">Dirección Académica:</span>
-            <span class="info-value">{{ carreraInfo.direccion }}</span>
+            <span class="info-value">{{ detectado.direccion }}</span>
           </div>
-          <div class="info-item" v-if="carreraInfo">
+          <div class="info-item" v-if="detectado.carrera">
             <span class="info-label">Carrera:</span>
-            <span class="info-value highlight-career">
-              {{ vigenciaInfo && vigenciaInfo.nivelActual !== 'TSU' ? carreraInfo.nombre_ing : carreraInfo.nombre_tsu }}
-              <br v-if="vigenciaInfo">
-              <!-- <small v-if="vigenciaInfo" class="level-badge">
-                {{ vigenciaInfo.nivelActual }}
-              </small> -->
-            </span>
+            <span class="info-value highlight-career">{{ detectado.carrera }}</span>
           </div>
-          <div class="info-item">
+          <div class="info-item" v-if="detectado.anio_ingreso">
             <span class="info-label">Año de ingreso:</span>
-            <span class="info-value">{{ matriculaInfo.anio_completo }}</span>
+            <span class="info-value">{{ detectado.anio_ingreso }}</span>
           </div>
-          <div class="info-item">
+          <div class="info-item" v-if="detectado.tipo_plan">
             <span class="info-label">Plan de estudios:</span>
-            <span class="info-value">{{ vigenciaInfo?.planEstudios === 'nuevo' ? 'Nuevo (3a 4m)' : 'Antiguo (3a 8m)' }}</span>
+            <span class="info-value">{{ detectado.tipo_plan }}</span>
           </div>
-          <div class="info-item" v-if="vigenciaInfo?.fechaEgreso">
+          <div class="info-item" v-if="detectado.graduacion">
             <span class="info-label">Graduación estimada:</span>
-            <span class="info-value graduation-date">🎓 {{ formatDate(vigenciaInfo.fechaEgreso) }}</span>
+            <span class="info-value graduation-date">🎓 {{ detectado.graduacion }}</span>
           </div>
         </div>
-        <p v-if="vigenciaInfo?.esEgresado" class="warning-egresado">
-          ⚠️ Estudiante egresado ({{ formatDate(vigenciaInfo.fechaEgreso) }}) — No puede registrarse
-        </p>
       </div>
     </transition>
 
@@ -116,7 +127,7 @@
     <button 
       type="submit" 
       class="btn-primary" 
-      :disabled="loading || !emailValid || (vigenciaInfo && vigenciaInfo.esEgresado)">
+      :disabled="loading || checkingEmail || !emailValid">
       {{ loading ? 'Creando cuenta...' : 'Crear Cuenta' }}
     </button>
 
@@ -201,11 +212,8 @@
 <script>
 import { 
   register, 
-  validateInstitutionalEmail, 
-  parseMatricula, 
+  detectarCorreo,
   getGoogleAuthUrl,
-  calcularVigencia,
-  getCarreraInfo,
   resendVerificationEmail as resendEmail // ✅ Importar correctamente
 } from '../../services/auth'
 import { Eye, EyeOff } from 'lucide-vue-next'
@@ -225,15 +233,19 @@ export default {
         email: '',
         password: '',
         password_confirmation: '',
+        anio_ingreso: null,   // solo universidades cuyo correo no trae el año (UTNay)
+        carrera_id: null,     // solo si el prefijo del correo no identifica la carrera
       },
+      requiere: [],
+      opciones: { anios: [], carreras: [] },
       
       showPassword: false,
       showConfirmPassword: false,
       
-      // Información de matrícula
-      matriculaInfo: null,
-      carreraInfo: null,
-      vigenciaInfo: null,
+      // Datos detectados desde el correo (los calcula el backend)
+      detectado: null,
+      checkingEmail: false,
+      lastCheckedEmail: null,
       preview: null,
       
       // Validación de email
@@ -263,48 +275,73 @@ export default {
   },
   
   methods: {
-    validateEmailFormat() {
+    async validateEmailFormat(force = false) {
+      const email = (this.form.email || '').trim().toLowerCase()
+      if (!email) {
+        this.emailError = null
+        this.emailValid = false
+        this.detectado = null
+        this.requiere = []
+        return
+      }
+      if (!force && email === this.lastCheckedEmail && (this.emailValid || this.emailError)) return
+
       this.emailError = null
       this.emailValid = false
-      this.matriculaInfo = null
-      this.vigenciaInfo = null
-      
-      if (!this.form.email) return
+      this.detectado = null
 
-      // Validar formato
-      if (!validateInstitutionalEmail(this.form.email)) {
-        this.emailError = 'Formato inválido. Debe ser: al00-000-0000@utdelacosta.edu.mx'
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        this.emailError = 'Escribe un correo válido.'
         return
       }
 
-      // Extraer datos de matrícula
-      const data = parseMatricula(this.form.email)
-      if (!data) {
-        this.emailError = 'No se pudo procesar la matrícula'
-        return
+      // El backend sabe el formato de cada universidad (UTC, UTNay, …)
+      this.checkingEmail = true
+      this.lastCheckedEmail = email
+      try {
+        const data = await detectarCorreo(email, {
+          anio_ingreso: this.form.anio_ingreso,
+          carrera_id: this.form.carrera_id,
+        })
+        if (this.form.email.trim().toLowerCase() !== email) return // cambió mientras revisábamos
+        this.detectado = data.preview
+        if (data.completo === false) {
+          // Correo válido; falta que elija año y/o carrera
+          this.requiere = data.requiere || []
+          const op = data.opciones || {}
+          this.opciones = {
+            anios: op.anios || [],
+            // conservar la lista de carreras si ya se mostró
+            carreras: (op.carreras && op.carreras.length) ? op.carreras : this.opciones.carreras,
+          }
+          this.emailValid = false
+        } else {
+          this.requiere = []
+          this.emailValid = true
+        }
+      } catch (err) {
+        if (this.form.email.trim().toLowerCase() !== email) return
+        if (err.response?.status === 429) {
+          this.emailError = 'Demasiados intentos. Espera un minuto e inténtalo de nuevo.'
+          this.lastCheckedEmail = null
+        } else {
+          this.emailError = err.response?.data?.message || 'No pudimos revisar tu correo. Intenta de nuevo.'
+          if (!err.response) this.lastCheckedEmail = null
+        }
+      } finally {
+        this.checkingEmail = false
       }
-
-      this.matriculaInfo = data
-      this.carreraInfo = getCarreraInfo(data.prefijo)
-
-      // Calcular vigencia
-      this.vigenciaInfo = calcularVigencia(data.anio_completo, data.prefijo)
-
-      if (this.vigenciaInfo.esEgresado) {
-        this.emailError = `Estudiante egresado (fecha de egreso: ${this.vigenciaInfo.fechaEgreso}). No puedes registrarte.`
-        return
-      }
-
-      this.emailValid = true
     },
 
     clearValidation() {
-      if (this.emailValid) {
-        this.emailValid = false
-        this.matriculaInfo = null
-        this.carreraInfo = null
-        this.vigenciaInfo = null
-      }
+      this.emailValid = false
+      this.emailError = null
+      this.detectado = null
+      this.lastCheckedEmail = null
+      this.requiere = []
+      this.opciones = { anios: [], carreras: [] }
+      this.form.anio_ingreso = null
+      this.form.carrera_id = null
     },
 
     async handleSubmit() {
@@ -334,13 +371,13 @@ export default {
       }
 
       if (!this.emailValid) {
-        this.error = 'Por favor, ingresa un correo institucional válido.'
-        return
-      }
-
-      if (this.vigenciaInfo && this.vigenciaInfo.esEgresado) {
-        this.error = 'Estudiantes egresados no pueden registrarse'
-        return
+        await this.validateEmailFormat()
+        if (!this.emailValid) {
+          this.error = this.requiere.length
+            ? 'Selecciona tu año de ingreso' + (this.requiere.includes('carrera_id') ? ' y tu carrera.' : '.')
+            : (this.emailError || 'Por favor, ingresa un correo institucional válido.')
+          return
+        }
       }
 
       this.loading = true
@@ -351,6 +388,8 @@ export default {
           email: this.form.email,
           password: this.form.password,
           password_confirmation: this.form.password_confirmation,
+          anio_ingreso: this.form.anio_ingreso,
+          carrera_id: this.form.carrera_id,
         }
 
         const response = await register(payload)
@@ -437,10 +476,14 @@ export default {
         email: '',
         password: '',
         password_confirmation: '',
+        anio_ingreso: null,
+        carrera_id: null,
       }
+      this.opciones = { anios: [], carreras: [] }
       this.emailValid = false
-      this.matriculaInfo = null
-      this.vigenciaInfo = null
+      this.detectado = null
+      this.lastCheckedEmail = null
+      this.requiere = []
       this.preview = null
       
       // ✅ Resetear estados de reenvío
@@ -551,6 +594,31 @@ input::placeholder {
   color: #ff6b6b;
   font-size: 0.8rem;
   margin-top: -0.25rem;
+}
+
+.extra-fields > .field-hint {
+  color: rgba(255, 255, 255, 0.85);
+  margin: -0.25rem 0 0.75rem;
+}
+
+.extra-fields select {
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font-size: 0.95rem;
+}
+
+.extra-fields select option {
+  color: #1c1e21;
+}
+
+.field-hint {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #65676b);
+  margin-top: 0.25rem;
 }
 
 .field-success {

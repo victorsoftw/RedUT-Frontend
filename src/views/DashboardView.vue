@@ -27,18 +27,28 @@
         <span>Todos</span>
       </button>
       <button 
-        :class="['filter-btn', { active: feedFilter === 'siguiendo' }]" 
-        @click="changeFeedFilter('siguiendo')"
+        :class="['filter-btn', { active: feedFilter === 'mi_universidad' }]" 
+        @click="changeFeedFilter('mi_universidad')"
+        title="Mi universidad"
       >
-        <Users class="filter-icon w-5 h-5" />
-        <span>Siguiendo</span>
+        <School class="filter-icon w-5 h-5" />
+        <span>Mi Universidad</span>
       </button>
       <button 
         :class="['filter-btn', { active: feedFilter === 'mi_carrera' }]" 
         @click="changeFeedFilter('mi_carrera')"
+        title="Mi carrera"
       >
         <GraduationCap class="filter-icon w-5 h-5" />
         <span>Mi Carrera</span>
+      </button>
+      <button 
+        :class="['filter-btn', { active: feedFilter === 'siguiendo' }]" 
+        @click="changeFeedFilter('siguiendo')"
+        title="Siguiendo"
+      >
+        <Users class="filter-icon w-5 h-5" />
+        <span>Siguiendo</span>
       </button>
     </div>
 
@@ -82,6 +92,7 @@
     <Teleport to="body">
       <CreatePostModal 
         v-if="showCreatePostModal" 
+        :alcance-inicial="['mi_universidad', 'mi_carrera'].includes(feedFilter) ? 'universidad' : 'todas'"
         @close="showCreatePostModal = false"
         @created="handlePostCreated"
       />
@@ -96,7 +107,7 @@ import { onBeforeRouteLeave } from 'vue-router'
 import { getPosts, deletePost } from '../services/posts'
 import PostCard from '../components/Feed/PostCard.vue'
 import CreatePostModal from '../components/Feed/CreatePostModal.vue'
-import { Camera, Globe, Users, GraduationCap, Mailbox, Sparkles } from 'lucide-vue-next'
+import { Camera, Globe, Users, GraduationCap, School, Mailbox, Sparkles } from 'lucide-vue-next'
 
 const currentUser = ref(null)
 const posts = ref([])
@@ -223,7 +234,10 @@ const handleDelete = async (postId) => {
 }
 
 const handlePostCreated = (newPost) => {
-  if (newPost) {
+  // En "Todos" solo van las publicaciones para todas las universidades;
+  // una "solo mi universidad" aparece en Mi Universidad / Mi Carrera
+  const vaEnEsteFeed = !(feedFilter.value === 'todos' && newPost?.alcance === 'universidad')
+  if (newPost && vaEnEsteFeed) {
     posts.value.unshift(newPost)
   }
   showCreatePostModal.value = false
@@ -245,6 +259,7 @@ const getEmptyStateMessage = () => {
   const messages = {
     siguiendo: 'Sigue a más usuarios para ver sus publicaciones aquí',
     mi_carrera: 'Aún no hay publicaciones de tu carrera',
+    mi_universidad: 'Aún no hay publicaciones de tu universidad',
     todos: 'Sé el primero en compartir algo con la comunidad'
   }
   return messages[feedFilter.value] || messages.todos
@@ -329,7 +344,7 @@ const getEmptyStateMessage = () => {
 
 .feed-filters {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 12px;
@@ -342,7 +357,8 @@ const getEmptyStateMessage = () => {
 }
 
 .filter-btn {
-  padding: 0.625rem 1rem;
+  padding: 0.625rem 0.5rem;
+  white-space: nowrap;
   background: transparent;
   border: none;
   border-radius: 8px;

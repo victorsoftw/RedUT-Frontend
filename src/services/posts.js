@@ -35,12 +35,18 @@ export const getUserPosts = async (userId) => {
 
 /**
  * Crear un nuevo post
- * @param {FormData} formData - Debe contener: texto, imagenes[]
+ * @param {FormData} formData - Debe contener: texto, imagenes[] o video
+ * @param {Function} onProgress - (opcional) recibe el porcentaje subido
  */
-export const createPost = async (formData) => {
+export const createPost = async (formData, onProgress = null) => {
   const response = await api.post('/posts', formData, {
     headers: {
       'Content-Type': 'multipart/form-data'
+    },
+    // Los videos tardan más en subir: sin límite de tiempo y con porcentaje de avance
+    timeout: 0,
+    onUploadProgress: (e) => {
+      if (onProgress && e.total) onProgress(Math.round((e.loaded * 100) / e.total))
     }
   })
   return response.data

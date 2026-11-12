@@ -194,6 +194,16 @@ export const getCurrentUser = async () => {
   return response.data
 }
 
+/**
+ * Detectar universidad, carrera y graduación desde el correo institucional.
+ * Lo calcula el backend, que conoce el formato de cada universidad (UTC, UTNay, …).
+ * Responde 422 con { message } si el correo no es válido.
+ */
+export const detectarCorreo = async (email, extra = {}) => {
+  const response = await api.post('/register/detectar', { email, ...extra })
+  return response.data
+}
+
 // ============================================
 // VALIDACIÓN DE EMAIL Y MATRÍCULA
 // ============================================

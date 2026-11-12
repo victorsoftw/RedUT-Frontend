@@ -218,7 +218,7 @@
           <!-- Petición de mensajes (Si es solicitud recibida y no aceptada) -->
           <div v-if="activeConversation.is_request" class="request-actions">
             <p class="request-text">Si aceptas, este usuario podrá enviarte mensajes sin límite y confirmarás que lo leíste.
-              Si lo rechazas solo podran mandarse mensaje hasta seguirse mutuamente.
+              Si lo rechazas, solo podrán mandarse mensajes hasta que se sigan mutuamente.
             </p>
             <div class="request-buttons">
               <button class="btn-accept" @click="handleAcceptRequest" :disabled="acceptingRequest">
@@ -1551,8 +1551,8 @@ const truncate = (text, length) => {
 /* Solicitudes de mensajes */
 .request-actions {
   padding: 1.5rem;
-  background: #fdfdfd;
-  border-top: 1px solid #e0e0e0;
+  background: var(--bg-card);              /* se adapta a tema claro/oscuro */
+  border-top: 1px solid var(--border-color);
   text-align: center;
 }
 
@@ -1588,12 +1588,13 @@ const truncate = (text, length) => {
 }
 
 .btn-reject {
-  background: #f0f2f5;
+  background: var(--hover-bg);
   color: var(--text-main);
+  border: 1px solid var(--border-color);
 }
 
 .btn-reject:hover:not(:disabled) {
-  background: #e4e6eb;
+  background: var(--border-color);
 }
 
 .btn-accept:disabled, .btn-reject:disabled {

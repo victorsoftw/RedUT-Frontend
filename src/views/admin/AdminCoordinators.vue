@@ -24,11 +24,12 @@
         <div v-else-if="!coordinators.length" class="table-state"><GraduationCap :size="48" style="opacity:0.25;color:var(--text-secondary)" /><p>Sin coordinadores.</p></div>
         <div v-else class="tw">
           <table class="data-table">
-            <thead><tr><th>Coordinador</th><th>Email</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <thead><tr><th>Coordinador</th><th>Email</th><th>Universidad</th><th>Estado</th><th>Acciones</th></tr></thead>
             <tbody>
               <tr v-for="c in coordinators" :key="c.id" class="table-row">
                 <td><div class="user-cell"><img :src="avatar(c)" class="user-thumb" /><div><p class="un">{{ c.nombre }} {{ c.apellidos }}</p><p class="us">@{{ c.username }}</p></div></div></td>
                 <td class="sm-text">{{ c.email }}</td>
+                <td class="sm-text">{{ c.universidad?.nombre_corto || 'UTC' }}</td>
                 <td><span class="sp" :class="'s-'+c.estado">{{ c.estado }}</span></td>
                 <td><div class="ab">
                   <button @click="openDetail(c)" class="ab-btn" title="Estadísticas"><BarChart2 :size="14" /></button>
@@ -74,6 +75,11 @@
           <div class="fg"><label>Apellidos *</label><input v-model="form.apellidos" class="fi" /></div>
           <div class="fg"><label>Username *</label><input v-model="form.username" class="fi" /></div>
           <div class="fg"><label>Email *</label><input v-model="form.email" type="email" class="fi" /></div>
+          <div class="fg"><label>Universidad *</label>
+            <select v-model="form.universidad_id" class="fi">
+              <option v-for="u in universidades" :key="u.id" :value="u.id">{{ u.nombre }}</option>
+            </select>
+          </div>
           <!-- <div class="fg"><label>Carrera ID</label><input v-model="form.carrera_id" type="number" class="fi" /></div> -->
           <div v-if="!editingId" class="fg"><label>Contraseña *</label><input v-model="form.password" type="password" class="fi" placeholder="Mínimo 8 caracteres" /></div>
           <div v-if="!editingId" class="fg"><label>Confirmar contraseña *</label><input v-model="form.password_confirmation" type="password" class="fi" placeholder="Repite la contraseña" /></div>
@@ -145,7 +151,8 @@ const showModal = ref(false)
 const editingId = ref(null)
 const saving = ref(false)
 const formErr = ref('')
-const form = ref({ nombre: '', apellidos: '', username: '', email: '', password: '', password_confirmation: '', carrera_id: '' })
+const form = ref({ nombre: '', apellidos: '', username: '', email: '', password: '', password_confirmation: '', carrera_id: '', universidad_id: 1 })
+const universidades = ref([{ id: 1, nombre: 'Universidad Tecnológica de la Costa', nombre_corto: 'UTC' }])
 const showDetail = ref(false)
 const detailData = ref(null)
 const showPw = ref(false)
@@ -169,6 +176,7 @@ const load = async () => {
     if (search.value) p.search = search.value
     if (filterStatus.value) p.estado = filterStatus.value
     const res = await getCoordinators(p)
+    if (res.universidades?.length) universidades.value = res.universidades
     const d = res.data || res
     coordinators.value = d.data || d
     if (d.last_page) pagination.value = { current_page: d.current_page, last_page: d.last_page, total: d.total }
@@ -184,12 +192,12 @@ const loadAllActivity = async () => {
 
 const openCreate = () => {
   editingId.value = null; formErr.value = ''
-  form.value = { nombre: '', apellidos: '', username: '', email: '', password: '', password_confirmation: '', carrera_id: '' }
+  form.value = { nombre: '', apellidos: '', username: '', email: '', password: '', password_confirmation: '', carrera_id: '', universidad_id: 1 }
   showModal.value = true
 }
 const openEdit = (c) => {
   editingId.value = c.id; formErr.value = ''
-  form.value = { nombre: c.nombre, apellidos: c.apellidos, username: c.username, email: c.email, carrera_id: c.carrera_id }
+  form.value = { nombre: c.nombre, apellidos: c.apellidos, username: c.username, email: c.email, carrera_id: c.carrera_id, universidad_id: c.universidad_id || 1 }
   showModal.value = true
 }
 const save = async () => {

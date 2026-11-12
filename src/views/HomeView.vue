@@ -141,6 +141,9 @@
 
     <!-- Footer -->
     <Footer />
+
+    <!-- Bienvenida y novedades (también antes de iniciar sesión) -->
+    <NovedadesModal invitado @registrarse="showRegister = true; showLogin = false" />
   </div>
 </template>
 
@@ -151,6 +154,7 @@ import LoginForm from '../components/Auth/LoginForm.vue'
 import RegisterForm from '../components/Auth/RegisterForm.vue'
 import Navbar from '../components/Navbar.vue'
 import Footer from '../components/Footer.vue'
+import NovedadesModal from '../components/Common/NovedadesModal.vue'
 
 // Estado reactivo para controlar qué formulario mostrar
 const showLogin = ref(false)
