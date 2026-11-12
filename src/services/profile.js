@@ -49,17 +49,35 @@ export const deleteProfilePhoto = async () => {
 }
 
 /**
- * Actualizar foto de portada
+ * Subir / cambiar foto de portada (banner). posicion: 0 (arriba) a 100 (abajo)
  */
-export const updateCoverPhoto = async (file) => {
+export const updateCoverPhoto = async (file, posicion = 50) => {
   const formData = new FormData()
   formData.append('foto_portada', file)
-  
+  formData.append('posicion', String(Math.round(posicion)))
+
   const response = await api.post('/perfil/foto-portada', formData, {
     headers: {
       'Content-Type': 'multipart/form-data'
-    }
+    },
+    timeout: 0
   })
+  return response.data
+}
+
+/**
+ * Ajustar la posición de la portada sin volver a subirla
+ */
+export const updateCoverPosition = async (posicion) => {
+  const response = await api.put('/perfil/foto-portada/posicion', { posicion: Math.round(posicion) })
+  return response.data
+}
+
+/**
+ * Quitar la foto de portada (vuelve el fondo verde)
+ */
+export const deleteCoverPhoto = async () => {
+  const response = await api.delete('/perfil/foto-portada')
   return response.data
 }
 
@@ -120,6 +138,8 @@ export default {
   updateProfilePhoto,
   deleteProfilePhoto,
   updateCoverPhoto,
+  updateCoverPosition,
+  deleteCoverPhoto,
   getMyHobbies,
   addHobby,
   removeHobby,

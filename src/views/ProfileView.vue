@@ -16,9 +16,25 @@
     </div>
     <!-- Profile content -->
     <template v-else>
-      <!-- Cover con gradiente fijo -->
-      <div class="profile-cover">
+      <!-- Portada: foto del estudiante o el verde por defecto -->
+      <div class="profile-cover" :class="{ 'has-photo': coverUrl }">
+        <img
+          v-if="coverUrl"
+          :src="coverUrl"
+          alt="Foto de portada"
+          class="cover-photo"
+          :style="{ objectPosition: `center ${coverPos}%` }"
+          @click="lightboxSrc = coverUrl"
+        />
         <div class="cover-gradient"></div>
+        <button
+          v-if="isOwnProfile && !previewMode"
+          class="edit-cover-btn"
+          @click="showCoverModal = true"
+        >
+          <Camera class="w-4 h-4" />
+          <span>{{ coverUrl ? 'Editar portada' : 'Agregar portada' }}</span>
+        </button>
       </div>
       <!-- Profile Header - REDISEÑADO -->
       <div class="profile-header">
@@ -416,6 +432,13 @@
           @uploaded="handlePhotoUploaded"
           @deleted="handlePhotoDeleted"
         />
+        <CoverPhotoModal
+          v-if="showCoverModal"
+          :current-url="coverUrl"
+          :current-pos="coverPos"
+          @close="showCoverModal = false"
+          @saved="handleCoverSaved"
+        />
         <ReportModal
           v-if="showReportModal"
           target-type="user"
@@ -455,11 +478,12 @@ import { blockUser, unblockUser } from '../services/friends'
 import { getUserPosts, deletePost } from '../services/posts'
 import EditProfileForm from '../components/Profile/EditProfileForm.vue'
 import PhotoUploadModal from '../components/Profile/PhotoUploadModal.vue'
+import CoverPhotoModal from '../components/Profile/CoverPhotoModal.vue'
 import HobbiesModal from '../components/Profile/HobbiesModal.vue'
 import FollowersModal from '../components/Profile/FollowersModal.vue'
 import ReportModal from '../components/Common/ReportModal.vue'
 import PostCard from '../components/Feed/PostCard.vue'
-import { Frown, Flag, Ban, Lock, User, Mail, GraduationCap, Smartphone, Cake, MapPin, Globe, Heart, Target, FileText, Users, UserPlus } from 'lucide-vue-next'
+import { Camera, Frown, Flag, Ban, Lock, User, Mail, GraduationCap, Smartphone, Cake, MapPin, Globe, Heart, Target, FileText, Users, UserPlus } from 'lucide-vue-next'
 const route = useRoute()
 const router = useRouter()
 const userProfile = ref(null)
@@ -475,6 +499,7 @@ const moreMenuRef = ref(null)
 const showMoreMenu = ref(false)
 const showReportModal = ref(false)
 const showUploadModal = ref(false)
+const showCoverModal = ref(false)
 const showHobbiesModal = ref(false)
 const showFollowersModal = ref(false)
 const followersModalTab = ref('followers')
@@ -499,6 +524,17 @@ const isOwnProfile = computed(() => {
   const currentUser = JSON.parse(localStorage.getItem('user') || '{}')
   return route.params.username === currentUser.username
 })
+// Portada: null = fondo verde por defecto
+const coverUrl = computed(() => profileData.value?.foto_portada || null)
+const coverPos = computed(() => {
+  const p = Number(profileData.value?.foto_portada_pos)
+  return Number.isFinite(p) ? Math.min(100, Math.max(0, p)) : 50
+})
+const handleCoverSaved = ({ url, pos }) => {
+  if (profileData.value) {
+    profileData.value = { ...profileData.value, foto_portada: url, foto_portada_pos: pos }
+  }
+}
 const isGooglePhoto = computed(() => {
   return userProfile.value?.foto?.includes('googleusercontent.com') || 
          userProfile.value?.foto?.includes('http')
@@ -936,7 +972,41 @@ onUnmounted(() => {
   background: linear-gradient(135deg, #03837b 0%, #006a55 100%);
   position: relative;
 }
+.profile-cover {
+  overflow: hidden;
+}
+.cover-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer;
+}
+.edit-cover-btn {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.15s;
+}
+.edit-cover-btn:hover {
+  background: rgba(0, 0, 0, 0.75);
+}
 .cover-gradient {
+  pointer-events: none;
   position: absolute;
   bottom: 0;
   left: 0;
@@ -1507,6 +1577,12 @@ onUnmounted(() => {
 @media (max-width: 640px) {
   .profile-cover {
     height: 200px;
+  }
+  .edit-cover-btn {
+    right: 10px;
+    bottom: 10px;
+    padding: 7px 10px;
+    font-size: 0.82rem;
   }
   .profile-avatar {
     width: 120px;

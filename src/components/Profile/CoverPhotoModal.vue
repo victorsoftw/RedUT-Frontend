@@ -1,432 +1,451 @@
 <!-- frontend/src/components/Profile/CoverPhotoModal.vue -->
+<!--
+  Foto de portada (banner) del perfil.
+  - Subir una foto nueva (se comprime en el navegador antes de subirla).
+  - Arrastrar la foto hacia arriba/abajo para elegir qué parte se ve.
+  - Eliminarla: vuelve el fondo verde por defecto.
+-->
 <template>
-  <div class="modal-overlay" @click="handleClose">
-    <div class="modal-container" @click.stop>
-      
-      <!-- Header -->
-      <div class="modal-header">
-        <h3>Actualizar foto de portada</h3>
-        <button class="close-btn" @click="handleClose">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
-          </svg>
+  <div class="cover-overlay" @click.self="cerrar">
+    <div class="cover-modal" role="dialog" aria-modal="true" aria-labelledby="cover-titulo">
+      <div class="cover-header">
+        <h3 id="cover-titulo">Foto de portada</h3>
+        <button class="cover-close" aria-label="Cerrar" @click="cerrar">
+          <X :size="20" />
         </button>
       </div>
 
-      <!-- Body -->
-      <div class="modal-body">
-        
-        <!-- Preview de la imagen -->
-        <div class="preview-section">
-          <div class="preview-container">
-            <img 
-              :src="previewUrl || '/default-cover.jpg'" 
-              alt="Preview" 
-              class="preview-image"
-            />
+      <div class="cover-body">
+        <!-- Vista previa con el mismo recorte que el perfil -->
+        <div
+          ref="marcoRef"
+          class="cover-preview"
+          :class="{ 'puede-arrastrar': imagenActual && sobrante > 0, arrastrando }"
+          @pointerdown="iniciarArrastre"
+          @pointermove="moverArrastre"
+          @pointerup="terminarArrastre"
+          @pointercancel="terminarArrastre"
+        >
+          <img
+            v-if="imagenActual"
+            :src="imagenActual"
+            alt="Vista previa de la portada"
+            class="cover-preview-img"
+            :style="{ objectPosition: `center ${posicion}%` }"
+            draggable="false"
+            @load="medir"
+          />
+          <div v-else class="cover-preview-default">
+            <ImageIcon :size="32" />
+            <span>Sin foto: se muestra el fondo verde</span>
           </div>
-          <p class="preview-hint">La imagen se mostrará en formato panorámico</p>
+
+          <div v-if="imagenActual && sobrante > 0" class="cover-drag-hint">
+            <Move :size="16" /> Arrastra para acomodar
+          </div>
         </div>
 
-        <!-- Botones de acción -->
-        <div class="action-buttons">
-          <button class="btn-select" @click="triggerFileInput">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
-            </svg>
-            {{ selectedFile ? 'Cambiar imagen' : 'Seleccionar imagen' }}
-          </button>
+        <!-- Ajuste fino (también sirve en celulares y con teclado) -->
+        <label v-if="imagenActual && sobrante > 0" class="cover-slider">
+          <span>Posición</span>
+          <input type="range" min="0" max="100" step="1" v-model.number="posicion" aria-label="Posición vertical de la portada" />
+        </label>
 
-          <button 
-            v-if="selectedFile"
-            class="btn-remove"
-            @click="removeSelection"
+        <div class="cover-actions">
+          <button class="cover-btn cover-btn-outline" :disabled="cargando" @click="elegirArchivo">
+            <ImagePlus :size="18" />
+            {{ imagenActual ? 'Elegir otra foto' : 'Subir foto' }}
+          </button>
+          <button
+            v-if="urlActual && !archivo"
+            class="cover-btn cover-btn-danger"
+            :disabled="cargando"
+            @click="eliminar"
           >
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
-            </svg>
+            <Trash2 :size="18" />
+            Quitar portada
+          </button>
+          <button
+            v-if="archivo"
+            class="cover-btn cover-btn-ghost"
+            :disabled="cargando"
+            @click="cancelarSeleccion"
+          >
             Cancelar selección
           </button>
         </div>
 
-        <!-- Input oculto -->
         <input
-          ref="fileInputRef"
+          ref="inputRef"
           type="file"
-          accept="image/*"
-          @change="handleFileSelect"
+          accept="image/jpeg,image/png,image/webp"
           style="display: none"
+          @change="alSeleccionar"
         />
 
-        <!-- Información -->
-        <div class="info-box">
-          <p><strong>Requisitos:</strong></p>
-          <ul>
-            <li>Formato: JPG, JPEG o PNG</li>
-            <li>Tamaño máximo: 5MB</li>
-            <li>Recomendado: Imagen horizontal (1920x1080)</li>
-          </ul>
-        </div>
-
-        <!-- Error -->
-        <p v-if="error" class="error-msg">{{ error }}</p>
-
+        <p class="cover-info">JPG, PNG o WEBP. Se ve mejor una foto horizontal.</p>
+        <p v-if="error" class="cover-error">{{ error }}</p>
       </div>
 
-      <!-- Footer -->
-      <div class="modal-footer">
-        <button class="btn-secondary" @click="handleClose">
-          Cancelar
-        </button>
-        <button 
-          class="btn-primary" 
-          @click="handleUpload"
-          :disabled="!selectedFile || loading"
-        >
-          {{ loading ? 'Subiendo...' : 'Guardar cambios' }}
+      <div class="cover-footer">
+        <button class="cover-btn cover-btn-ghost" :disabled="cargando" @click="cerrar">Cancelar</button>
+        <button class="cover-btn cover-btn-primary" :disabled="!hayCambios || cargando" @click="guardar">
+          {{ cargando ? (archivo ? 'Subiendo...' : 'Guardando...') : 'Guardar' }}
         </button>
       </div>
-
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { updateCoverPhoto } from '../../services/profile'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { X, ImagePlus, Trash2, Move, Image as ImageIcon } from 'lucide-vue-next'
+import { updateCoverPhoto, updateCoverPosition, deleteCoverPhoto } from '../../services/profile'
 
-const emit = defineEmits(['close', 'uploaded'])
+const props = defineProps({
+  currentUrl: { type: String, default: null },
+  currentPos: { type: Number, default: 50 }
+})
+const emit = defineEmits(['close', 'saved'])
 
-const fileInputRef = ref(null)
-const selectedFile = ref(null)
+const MAX_LADO = 1920          // se reduce a este ancho/alto máximo
+const MAX_BYTES = 10 * 1024 * 1024
+const FORMATOS = ['image/jpeg', 'image/png', 'image/webp']
+
+const inputRef = ref(null)
+const marcoRef = ref(null)
+const urlActual = ref(props.currentUrl)
+const archivo = ref(null)
 const previewUrl = ref(null)
-const loading = ref(false)
+const posicion = ref(Number.isFinite(props.currentPos) ? props.currentPos : 50)
+const cargando = ref(false)
 const error = ref(null)
 
-// Métodos
-const handleClose = () => {
-  if (!loading.value) {
-    emit('close')
-  }
+const imagenActual = computed(() => previewUrl.value || urlActual.value)
+const hayCambios = computed(() => !!archivo.value || (urlActual.value && posicion.value !== props.currentPos))
+
+// --- Arrastre vertical ---
+// sobrante = cuántos px de la imagen quedan fuera del marco (arriba + abajo)
+const sobrante = ref(0)
+const arrastrando = ref(false)
+let inicioY = 0
+let inicioPos = 50
+
+const medir = () => {
+  const marco = marcoRef.value
+  const img = marco?.querySelector('img')
+  if (!marco || !img || !img.naturalWidth) { sobrante.value = 0; return }
+  const altoMostrado = marco.clientWidth * (img.naturalHeight / img.naturalWidth)
+  sobrante.value = Math.max(0, altoMostrado - marco.clientHeight)
 }
 
-const triggerFileInput = () => {
-  if (fileInputRef.value) {
-    fileInputRef.value.click()
-  }
+const iniciarArrastre = (e) => {
+  if (!imagenActual.value || sobrante.value <= 0 || cargando.value) return
+  arrastrando.value = true
+  inicioY = e.clientY
+  inicioPos = posicion.value
+  e.currentTarget.setPointerCapture?.(e.pointerId)
 }
+const moverArrastre = (e) => {
+  if (!arrastrando.value) return
+  // Arrastrar hacia abajo muestra la parte de arriba de la foto
+  const delta = ((e.clientY - inicioY) / sobrante.value) * 100
+  posicion.value = Math.round(Math.min(100, Math.max(0, inicioPos - delta)))
+}
+const terminarArrastre = () => { arrastrando.value = false }
 
-const handleFileSelect = (event) => {
-  const file = event.target.files[0]
+// --- Archivo ---
+const elegirArchivo = () => inputRef.value?.click()
+
+const comprimir = (file) => new Promise((resolve) => {
+  const url = URL.createObjectURL(file)
+  const img = new Image()
+  img.onload = () => {
+    const escala = Math.min(1, MAX_LADO / Math.max(img.width, img.height))
+    // Si ya es chica y ligera, se sube tal cual
+    if (escala === 1 && file.size <= 1.5 * 1024 * 1024) { URL.revokeObjectURL(url); resolve(file); return }
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(img.width * escala)
+    canvas.height = Math.round(img.height * escala)
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+    URL.revokeObjectURL(url)
+    canvas.toBlob((blob) => {
+      if (!blob || blob.size >= file.size) { resolve(file); return }
+      resolve(new File([blob], 'portada.jpg', { type: 'image/jpeg' }))
+    }, 'image/jpeg', 0.85)
+  }
+  img.onerror = () => { URL.revokeObjectURL(url); resolve(file) }
+  img.src = url
+})
+
+const alSeleccionar = async (e) => {
+  const file = e.target.files?.[0]
+  e.target.value = ''
   if (!file) return
-
   error.value = null
 
-  // Validar tipo de archivo
-  if (!file.type.startsWith('image/')) {
-    error.value = 'Por favor selecciona una imagen válida'
+  if (!FORMATOS.includes(file.type)) {
+    error.value = 'Solo se permiten imágenes JPG, PNG o WEBP.'
     return
   }
 
-  // Validar tamaño (5MB)
-  if (file.size > 5 * 1024 * 1024) {
-    error.value = 'La imagen no debe superar los 5MB'
+  const listo = await comprimir(file)
+  if (listo.size > MAX_BYTES) {
+    error.value = 'La imagen no debe superar los 10 MB.'
     return
   }
 
-  // Validar formato
-  const validFormats = ['image/jpeg', 'image/jpg', 'image/png']
-  if (!validFormats.includes(file.type)) {
-    error.value = 'Solo se permiten imágenes JPG, JPEG o PNG'
-    return
-  }
-
-  selectedFile.value = file
-
-  // Crear preview
-  const reader = new FileReader()
-  reader.onload = (e) => {
-    previewUrl.value = e.target.result
-  }
-  reader.readAsDataURL(file)
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+  archivo.value = listo
+  previewUrl.value = URL.createObjectURL(listo)
+  posicion.value = 50
 }
 
-const removeSelection = () => {
-  selectedFile.value = null
+const cancelarSeleccion = () => {
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+  archivo.value = null
   previewUrl.value = null
+  posicion.value = props.currentPos
   error.value = null
-  if (fileInputRef.value) {
-    fileInputRef.value.value = ''
-  }
 }
 
-const handleUpload = async () => {
-  if (!selectedFile.value) return
+const mensajeError = (err, porDefecto) => {
+  const errores = err.response?.data?.errors
+  if (errores) return Object.values(errores).flat()[0]
+  return err.response?.data?.message || porDefecto
+}
 
+const guardar = async () => {
+  if (!hayCambios.value || cargando.value) return
+  cargando.value = true
   error.value = null
-  loading.value = true
-
   try {
-    const response = await updateCoverPhoto(selectedFile.value)
-    
-    // Emitir evento de éxito con la URL completa
-    emit('uploaded', response.url)
-    emit('close')
-
-  } catch (err) {
-    console.error('Error al subir foto de portada:', err)
-    
-    if (err.response?.data?.errors) {
-      const errors = err.response.data.errors
-      error.value = Object.values(errors).flat().join(', ')
-    } else if (err.response?.data?.message) {
-      error.value = err.response.data.message
+    if (archivo.value) {
+      const res = await updateCoverPhoto(archivo.value, posicion.value)
+      emit('saved', { url: res.foto_portada, pos: res.foto_portada_pos })
     } else {
-      error.value = 'Error al subir la foto. Intenta nuevamente.'
+      const res = await updateCoverPosition(posicion.value)
+      emit('saved', { url: urlActual.value, pos: res.foto_portada_pos })
     }
+    emit('close')
+  } catch (err) {
+    error.value = mensajeError(err, 'No se pudo guardar la portada. Intenta de nuevo.')
   } finally {
-    loading.value = false
+    cargando.value = false
   }
 }
+
+const eliminar = async () => {
+  if (!confirm('¿Quitar tu foto de portada? Se mostrará el fondo verde.')) return
+  cargando.value = true
+  error.value = null
+  try {
+    await deleteCoverPhoto()
+    emit('saved', { url: null, pos: 50 })
+    emit('close')
+  } catch (err) {
+    error.value = mensajeError(err, 'No se pudo quitar la portada. Intenta de nuevo.')
+  } finally {
+    cargando.value = false
+  }
+}
+
+const cerrar = () => { if (!cargando.value) emit('close') }
+const onKey = (e) => { if (e.key === 'Escape') cerrar() }
+
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  window.addEventListener('resize', medir)
+})
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKey)
+  window.removeEventListener('resize', medir)
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+})
 </script>
 
 <style scoped>
-/* Reutilizamos los estilos del PhotoUploadModal */
-.modal-overlay {
+.cover-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.75);
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 16px;
   z-index: 9999;
-  padding: 1rem;
 }
 
-.modal-container {
-  background: white;
-  border-radius: 12px;
+.cover-modal {
   width: 100%;
-  max-width: 600px;
-  max-height: 90vh;
+  max-width: 640px;
+  max-height: calc(100vh - 32px);
   overflow-y: auto;
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.3);
+  background: var(--bg-card, #fff);
+  color: var(--text-main, #111827);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px var(--shadow-color, rgba(0, 0, 0, 0.3));
 }
 
-.modal-header {
+.cover-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid #e4e6eb;
-  position: sticky;
-  top: 0;
-  background: white;
-  z-index: 1;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
 }
+.cover-header h3 { margin: 0; font-size: 1.15rem; }
 
-.modal-header h3 {
-  margin: 0;
-  font-size: 1.25rem;
-  color: #050505;
-}
-
-.close-btn {
-  background: #e4e6eb;
-  border: none;
-  width: 36px;
-  height: 36px;
+.cover-close {
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
+  border: none;
+  background: var(--hover-bg, #f3f4f6);
+  color: var(--text-main, #111827);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.2s;
 }
 
-.close-btn:hover {
-  background: #d8dadf;
-}
+.cover-body { padding: 18px; }
 
-.close-btn svg {
-  width: 20px;
-  height: 20px;
-  color: #050505;
-}
-
-.modal-body {
-  padding: 1.5rem;
-}
-
-.preview-section {
-  text-align: center;
-  margin-bottom: 1.5rem;
-}
-
-.preview-container {
+/* Misma proporción que la portada del perfil (≈ 713 × 280 en computadora, 390 × 200 en celular) */
+.cover-preview {
+  position: relative;
   width: 100%;
-  height: 200px;
-  margin: 0 auto 1rem;
-  border-radius: 8px;
+  aspect-ratio: 5 / 2;
+  min-height: 130px;
+  border-radius: 10px;
   overflow: hidden;
-  border: 4px solid #e4e6eb;
-  background: #f0f2f5;
+  background: linear-gradient(135deg, #03837b 0%, #006a55 100%);
+  touch-action: none;
+  user-select: none;
 }
+.cover-preview.puede-arrastrar { cursor: grab; }
+.cover-preview.arrastrando { cursor: grabbing; }
 
-.preview-image {
+.cover-preview-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+  pointer-events: none;
 }
 
-.preview-hint {
-  font-size: 0.85rem;
-  color: #65676b;
-  margin: 0;
-}
-
-.action-buttons {
+.cover-preview-default {
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-}
-
-.btn-select,
-.btn-remove {
-  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  border: none;
-  font-size: 0.95rem;
-}
-
-.btn-select {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-}
-
-.btn-select:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-}
-
-.btn-select svg,
-.btn-remove svg {
-  width: 20px;
-  height: 20px;
-}
-
-.btn-remove {
-  background: #f0f2f5;
-  color: #050505;
-}
-
-.btn-remove:hover {
-  background: #e4e6eb;
-}
-
-.info-box {
-  background: #f0f2f5;
-  border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 1rem;
-}
-
-.info-box p {
-  margin: 0 0 0.5rem 0;
-  font-size: 0.9rem;
-  color: #050505;
-}
-
-.info-box ul {
-  margin: 0;
-  padding-left: 1.5rem;
-  font-size: 0.85rem;
-  color: #65676b;
-}
-
-.info-box li {
-  margin-bottom: 0.25rem;
-}
-
-.error-msg {
-  color: #c41e3a;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.9);
   font-size: 0.9rem;
   text-align: center;
-  padding: 0.75rem;
-  background: #fee;
-  border-radius: 6px;
-  border: 1px solid #c41e3a;
-  margin: 0;
+  padding: 0 12px;
 }
 
-.modal-footer {
+.cover-drag-hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  padding: 1rem 1.5rem;
-  border-top: 1px solid #e4e6eb;
-  position: sticky;
-  bottom: 0;
-  background: white;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 0.82rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.cover-preview.arrastrando .cover-drag-hint { opacity: 0; }
+
+.cover-slider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 0.88rem;
+  color: var(--text-secondary, #6b7280);
+}
+.cover-slider input { flex: 1; accent-color: #03837b; }
+
+.cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
 }
 
-.btn-primary,
-.btn-secondary {
-  padding: 0.75rem 1.5rem;
+.cover-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
   border-radius: 8px;
   font-weight: 600;
+  font-size: 0.92rem;
   cursor: pointer;
-  transition: all 0.2s;
-  font-size: 0.95rem;
-  border: none;
+  border: 1px solid transparent;
+  transition: background 0.15s, opacity 0.15s;
+}
+.cover-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.cover-btn-primary { background: #03837b; color: #fff; }
+.cover-btn-primary:hover:not(:disabled) { background: #026b65; }
+
+.cover-btn-outline {
+  background: transparent;
+  color: #03837b;
+  border-color: #03837b;
+}
+.cover-btn-outline:hover:not(:disabled) { background: rgba(3, 131, 123, 0.1); }
+
+.cover-btn-danger {
+  background: transparent;
+  color: var(--danger-color, #ef4444);
+  border-color: var(--danger-color, #ef4444);
+}
+.cover-btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.1); }
+
+.cover-btn-ghost {
+  background: var(--hover-bg, #f3f4f6);
+  color: var(--text-main, #111827);
+}
+.cover-btn-ghost:hover:not(:disabled) { background: var(--border-color, #e5e7eb); }
+
+.cover-info {
+  margin: 14px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary, #6b7280);
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+.cover-error {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: var(--danger-color, #ef4444);
+  background: rgba(239, 68, 68, 0.1);
 }
 
-.btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-}
-
-.btn-primary:disabled {
-  background: #ccd0d5;
-  cursor: not-allowed;
-}
-
-.btn-secondary {
-  background: #e4e6eb;
-  color: #050505;
-}
-
-.btn-secondary:hover {
-  background: #d8dadf;
+.cover-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border-color, #e5e7eb);
 }
 
 @media (max-width: 640px) {
-  .modal-container {
-    max-width: 100%;
-    border-radius: 0;
-    max-height: 100vh;
-  }
-
-  .preview-container {
-    height: 150px;
-  }
+  .cover-preview { aspect-ratio: 2 / 1; }
+  .cover-actions .cover-btn { flex: 1 1 100%; }
 }
 </style>
-
-

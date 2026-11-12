@@ -46,10 +46,11 @@ const props = defineProps({
 const emit = defineEmits(['registrarse'])
 
 // Cambia este valor cuando haya nuevas novedades para que vuelva a aparecer
-const VERSION = '2026-11-videos-utnay'
+const VERSION = '2026-11-portada'
 const STORAGE_KEY = 'redut_novedades_vistas'
 
 const novedades = [
+  { icono: '🖼️', titulo: 'Foto de portada', texto: 'Ponle una foto de fondo a tu perfil con el botón «Agregar portada». Sugerencia del buzón: ¡gracias!' },
   { icono: '🎬', titulo: 'Videos cortos', texto: 'Ahora puedes publicar videos de hasta 15 segundos en el feed.' },
   { icono: '🏫', titulo: 'Llegamos a la UT de Nayarit', texto: 'RedUT ya no es solo de la UT de la Costa. Muy pronto se sumarán más UT.' },
   { icono: '🧭', titulo: 'Nuevos filtros', texto: 'En el feed y en las sugerencias elige entre Todo, Mi Universidad y Mi Carrera.' },
