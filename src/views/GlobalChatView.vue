@@ -1076,7 +1076,25 @@ input:checked + .slider:before { transform: translateX(20px); }
     padding: 1rem;
   }
 }
+
+/* Celular y tablet: el chat ocupa exactamente lo que queda debajo de la barra
+   superior, para que la caja de escribir siempre se vea sin hacer scroll.
+   --navbar-h la calcula MainLayout; 2rem = padding de arriba y abajo del contenedor.
+   100dvh = alto visible real (sin la barra del navegador); 100vh queda de respaldo. */
+@media (max-width: 1024px) {
+  .global-chat-page {
+    height: calc(100vh - var(--navbar-h, 160px) - 2rem);
+    height: calc(100dvh - var(--navbar-h, 160px) - 2rem);
+  }
+}
 </style>
 
-
-
+<style>
+/* Sin "scoped" a propósito: en celular el contenedor del layout tiene un alto mínimo
+   (80vh) que dejaba la página con scroll extra debajo del chat. */
+@media (max-width: 1024px) {
+  .main-content:has(.global-chat-page) {
+    min-height: 0;
+  }
+}
+</style>

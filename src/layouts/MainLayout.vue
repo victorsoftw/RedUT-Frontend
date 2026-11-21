@@ -3,7 +3,7 @@
   <div class="main-layout">
     
     <!-- Navbar superior -->
-    <header class="main-navbar">
+    <header ref="navbarRef" class="main-navbar">
       <div class="navbar-container">
         
         <!-- Botón Menú Izquierdo (Móvil) -->
@@ -289,6 +289,24 @@ const updateUserData = () => {
     user.value = JSON.parse(userData)
   }
 }
+
+// Altura real de la barra superior → variable CSS --navbar-h.
+// En celular la barra ocupa 2 renglones (logo/iconos + buscador), así que su
+// altura cambia; los chats la usan para que la caja de escribir quepa en pantalla.
+const navbarRef = ref(null)
+let navbarObserver = null
+const publicarAlturaNavbar = () => {
+  const h = navbarRef.value?.offsetHeight
+  if (h) document.documentElement.style.setProperty('--navbar-h', `${h}px`)
+}
+onMounted(() => {
+  publicarAlturaNavbar()
+  if (typeof ResizeObserver !== 'undefined' && navbarRef.value) {
+    navbarObserver = new ResizeObserver(publicarAlturaNavbar)
+    navbarObserver.observe(navbarRef.value)
+  }
+})
+onUnmounted(() => navbarObserver?.disconnect())
 
 onMounted(async () => {
   updateUserData()
